@@ -1,0 +1,42 @@
+[
+ {
+  "id": "inicio",
+  "ruta": "/",
+  "quien": "ana",
+  "ancho": 1360,
+  "alto": 860
+ },
+ {
+  "id": "ia",
+  "ruta": "/ajustes/ia/conectar",
+  "quien": "ana",
+  "ancho": 1360,
+  "alto": 900,
+  "pasos": [
+   [
+    "va",
+    "main a:has-text(\"Conectar otro proveedor\")"
+   ],
+   [
+    "abre",
+    "main details"
+   ]
+  ],
+  "recorte": "main article",
+  "margen": 0
+ },
+ {
+  "id": "correo",
+  "ruta": "/buzon",
+  "quien": "ana",
+  "ancho": 1360,
+  "alto": 860
+ },
+ {
+  "id": "movil",
+  "ruta": "/",
+  "quien": "ana",
+  "movil": true,
+  "alto": 844
+ }
+]

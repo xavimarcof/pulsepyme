@@ -1,0 +1,879 @@
+{
+ "revisado": "2026-12-25",
+ "proveedores": [
+  {
+   "clave": "groq",
+   "nombre": "Groq",
+   "logo": "groq",
+   "para": "Gratis para empezar. Modelos abiertos, con límites por minuto y por día.",
+   "gratis": "Tiene un plan gratuito con límites de peticiones y de texto. Los tuyos, en console.groq.com/settings/limits.",
+   "formato": "openai",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "modelos_url": "https://api.groq.com/openai/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile"
+   ],
+   "consola": "https://console.groq.com/keys",
+   "saldo": "https://console.groq.com/settings/billing",
+   "limites": "Los límites se consultan en console.groq.com/settings/limits.",
+   "consumo_url": "",
+   "validacion_url": "https://api.groq.com/openai/v1/models",
+   "ayuda": [
+    "Entra en [console.groq.com](https://console.groq.com/) con tu cuenta.",
+    "Abre [API Keys](https://console.groq.com/keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Groq no guarda lo que envías, salvo registros de hasta 30 días para averiguar fallos o abusos. Se pueden desactivar en Data Controls.",
+    "Los límites del plan gratuito son ajustados: con textos largos puede pedir que esperes un minuto."
+   ],
+   "fuentes": [
+    "https://console.groq.com/docs/models",
+    "https://console.groq.com/docs/rate-limits",
+    "https://console.groq.com/docs/billing-faqs",
+    "https://console.groq.com/docs/your-data",
+    "https://console.groq.com/docs/openai"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "zai",
+   "nombre": "Z.ai (GLM)",
+   "logo": "zai",
+   "para": "Gratis con el modelo GLM-4.7-Flash. Trata los datos en Singapur.",
+   "gratis": "GLM-4.7-Flash no cuesta nada. Los demás modelos se pagan por uso.",
+   "gratis_modelo": "glm-4.7-flash",
+   "formato": "openai",
+   "url": "https://api.z.ai/api/paas/v4/chat/completions",
+   "modelos_url": "https://api.z.ai/api/paas/v4/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "glm-4.7-flash",
+    "glm-5.3-flash",
+    "glm-5.4"
+   ],
+   "consola": "https://z.ai/manage-apikey/apikey-list",
+   "saldo": "https://z.ai/manage-apikey/billing",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://api.z.ai/api/paas/v4/models",
+   "ayuda": [
+    "Entra en [z.ai](https://z.ai/manage-apikey/apikey-list) con tu cuenta.",
+    "Crea una clave de API en esa página.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Z.ai trata los datos en Singapur. Comprueba si puedes enviarle datos de clientes antes de usarlo.",
+    "Indica que no entrena sus modelos con lo que envías por la API, salvo para evitar abusos o si le mandas comentarios.",
+    "Las claves de GLM Coding Plan son para programas de código y no sirven aquí."
+   ],
+   "fuentes": [
+    "https://docs.z.ai/api-reference/introduction",
+    "https://docs.z.ai/api-reference/llm/chat-completion",
+    "https://docs.z.ai/guides/overview/pricing",
+    "https://docs.z.ai/api-reference/api-code",
+    "https://docs.z.ai/legal-agreement/privacy-policy"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "cohere",
+   "nombre": "Cohere",
+   "logo": "cohere",
+   "para": "Gratis para probar: 1.000 peticiones al mes.",
+   "gratis": "La clave de prueba admite 1.000 peticiones al mes y 20 por minuto.",
+   "formato": "openai",
+   "url": "https://api.cohere.ai/compatibility/v1/chat/completions",
+   "modelos_url": "https://api.cohere.com/v1/models",
+   "modelos_formato": "cohere",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "command-a-03-2025",
+    "command-r7b-12-2024",
+    "command-a-plus-05-2026"
+   ],
+   "consola": "https://dashboard.cohere.com/api-keys",
+   "saldo": "https://dashboard.cohere.com/billing",
+   "limites": "Una clave de prueba admite 1.000 peticiones al mes.",
+   "consumo_url": "",
+   "validacion_url": "https://api.cohere.com/v1/models",
+   "ayuda": [
+    "Entra en [dashboard.cohere.com](https://dashboard.cohere.com/) con tu cuenta.",
+    "Abre [API keys](https://dashboard.cohere.com/api-keys). La clave de prueba (Trial) es gratuita.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Cohere puede entrenar con lo que envías. Para evitarlo, entra en Settings → Data Controls y desactívalo.",
+    "La clave de prueba es para probar. Para trabajar a diario pide una de producción, que se paga por uso."
+   ],
+   "fuentes": [
+    "https://docs.cohere.com/docs/compatibility-api",
+    "https://docs.cohere.com/docs/models",
+    "https://docs.cohere.com/reference/list-models",
+    "https://docs.cohere.com/docs/rate-limits",
+    "https://docs.cohere.com/docs/going-live",
+    "https://cohere.com/data-usage-policy"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "qwen",
+   "nombre": "Qwen (Alibaba)",
+   "logo": "qwen",
+   "para": "Los modelos de Alibaba Cloud. Con cuota gratuita los 90 primeros días.",
+   "gratis": "En Singapur, cada modelo trae cuota gratuita durante 90 días: normalmente, 1 millón de tokens.",
+   "zona": ".maas.aliyuncs.com",
+   "formato": "openai",
+   "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+   "modelos_url": "https://dashscope-intl.aliyuncs.com/api/v1/models",
+   "modelos_formato": "dashscope",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "qwen3.8-flash",
+    "qwen3.7-plus",
+    "qwen4-max"
+   ],
+   "consola": "https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key",
+   "saldo": "https://usercenter2-intl.console.alibabacloud.com/",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://dashscope-intl.aliyuncs.com/api/v1/models",
+   "ayuda": [
+    "Entra en [Model Studio](https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key) con tu cuenta de Alibaba Cloud, en la región de Singapur.",
+    "Activa «Free Quota Only» en la consola si no quieres pagar cuando se acabe la cuota gratuita.",
+    "Pulsa Create API Key y copia la clave entera. Solo se muestra una vez."
+   ],
+   "avisos": [
+    "Cada clave vale solo en su región. Para usar otra, como Fráncfort, escribe también la dirección de tu espacio de trabajo.",
+    "Alibaba Cloud indica que no entrena sus modelos con tus datos, pero guarda los que generan las llamadas."
+   ],
+   "fuentes": [
+    "https://www.alibabacloud.com/help/en/model-studio/base-url",
+    "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope",
+    "https://www.alibabacloud.com/help/en/model-studio/models",
+    "https://www.alibabacloud.com/help/en/model-studio/list-models",
+    "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
+    "https://www.alibabacloud.com/help/en/model-studio/get-api-key",
+    "https://www.alibabacloud.com/help/en/model-studio/error-code",
+    "https://www.alibabacloud.com/help/en/model-studio/privacy-notice"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "openrouter",
+   "nombre": "OpenRouter",
+   "logo": "openrouter",
+   "para": "Una sola clave para modelos de muchas empresas, algunos gratuitos.",
+   "gratis": "Los modelos gratuitos admiten 20 peticiones por minuto y 50 al día sin haber comprado saldo.",
+   "gratis_modelo": "openrouter/free",
+   "formato": "openai",
+   "url": "https://openrouter.ai/api/v1/chat/completions",
+   "modelos_url": "https://openrouter.ai/api/v1/models/user",
+   "modelos_formato": "openrouter",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "openai/gpt-6-luna",
+    "anthropic/claude-haiku-5.5",
+    "mistralai/mistral-small-2603",
+    "openrouter/auto"
+   ],
+   "consola": "https://openrouter.ai/keys",
+   "saldo": "https://openrouter.ai/settings/credits",
+   "limites": "Puedes poner un límite de gasto a la clave en la web de OpenRouter.",
+   "consumo_url": "https://openrouter.ai/api/v1/key",
+   "validacion_url": "https://openrouter.ai/api/v1/key",
+   "ayuda": [
+    "Entra en [openrouter.ai](https://openrouter.ai/) con tu cuenta. Para los modelos de pago, [añade saldo](https://openrouter.ai/settings/credits).",
+    "Abre [Keys](https://openrouter.ai/keys) y crea una clave. Ponle un límite de gasto.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "OpenRouter reenvía tus mensajes a otros proveedores. Cada uno tiene sus propias condiciones.",
+    "En los ajustes de privacidad de OpenRouter puedes excluir a los proveedores que entrenan con tus datos. Hazlo antes de enviar datos de clientes.",
+    "El modelo openrouter/auto elige por ti y el coste de cada mensaje puede variar.",
+    "openrouter/free reparte entre modelos gratuitos de otras empresas. Úsalo para probar, no con datos de clientes, salvo que hayas revisado sus condiciones."
+   ],
+   "fuentes": [
+    "https://openrouter.ai/docs/quickstart.md",
+    "https://openrouter.ai/docs/api_reference/models.md",
+    "https://openrouter.ai/docs/api_reference/limits.md",
+    "https://openrouter.ai/docs/api_reference/authentication.md",
+    "https://openrouter.ai/docs/guides/privacy/provider-logging.md",
+    "https://openrouter.ai/docs/guides/routing/routers/auto-router.md",
+    "https://openrouter.ai/openai/gpt-6-luna",
+    "https://openrouter.ai/anthropic/claude-haiku-5.5",
+    "https://openrouter.ai/mistralai/mistral-small-2603",
+    "https://openrouter.ai/docs/guides/routing/routers/free-models-router.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "openai",
+   "nombre": "OpenAI",
+   "logo": "openai",
+   "para": "La empresa de ChatGPT. De pago por uso: la suscripción a ChatGPT no la incluye.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.openai.com/v1/chat/completions",
+   "modelos_url": "https://api.openai.com/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "gpt-6-luna",
+    "gpt-6.1-terra",
+    "gpt-6.2-sol"
+   ],
+   "consola": "https://platform.openai.com/api-keys",
+   "saldo": "https://platform.openai.com/settings/organization/billing/overview",
+   "limites": "El consumo se consulta en la web de OpenAI. La clave normal no permite verlo desde aquí.",
+   "consumo_url": "",
+   "validacion_url": "https://api.openai.com/v1/models",
+   "ayuda": [
+    "Entra en [platform.openai.com](https://platform.openai.com/) con tu cuenta. La primera vez pide verificar un número de teléfono.",
+    "Añade saldo en [Billing](https://platform.openai.com/settings/organization/billing/overview).",
+    "Abre [API keys](https://platform.openai.com/api-keys) y crea una clave. Solo se muestra una vez: cópiala entera."
+   ],
+   "avisos": [
+    "La API se paga aparte. Una suscripción a ChatGPT no la incluye.",
+    "OpenAI no usa los datos enviados por la API para entrenar sus modelos, salvo que tú lo autorices.",
+    "OpenAI puede conservar los mensajes hasta 30 días para detectar abusos."
+   ],
+   "fuentes": [
+    "https://developers.openai.com/api/docs/models.md",
+    "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+    "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+    "https://developers.openai.com/api/reference/resources/models/methods/list/index.md",
+    "https://developers.openai.com/api/docs/quickstart.md",
+    "https://developers.openai.com/api/docs/guides/your-data.md",
+    "https://developers.openai.com/api/docs/guides/data-residency.md",
+    "https://developers.openai.com/api/docs/guides/admin-apis.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "anthropic",
+   "nombre": "Anthropic (Claude)",
+   "logo": "anthropic",
+   "para": "La empresa de Claude. De pago por uso: el plan Pro de Claude no la incluye.",
+   "gratis": "",
+   "formato": "anthropic",
+   "url": "https://api.anthropic.com/v1/messages",
+   "modelos_url": "https://api.anthropic.com/v1/models",
+   "modelos_formato": "anthropic",
+   "cabecera": "x-api-key",
+   "sugeridos": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-6",
+    "claude-opus-5-6"
+   ],
+   "consola": "https://platform.claude.com/keys/api-keys",
+   "saldo": "https://platform.claude.com/settings/billing",
+   "limites": "El consumo se consulta en la consola de Claude. La clave normal no permite verlo desde aquí.",
+   "consumo_url": "",
+   "validacion_url": "https://api.anthropic.com/v1/models",
+   "ayuda": [
+    "Entra en [platform.claude.com](https://platform.claude.com/) con tu cuenta y activa el pago en [Billing](https://platform.claude.com/settings/billing).",
+    "Abre [API keys](https://platform.claude.com/keys/api-keys) y pulsa Create key. En Scope, elige un solo espacio de trabajo.",
+    "Copia la clave entera. Solo se muestra una vez."
+   ],
+   "avisos": [
+    "La API se paga aparte de la suscripción. Los planes Max y Ultra traen un crédito mensual para usarla, que hay que pedir en claude.ai → Settings → Billing; el plan Pro, no.",
+    "Anthropic no usa los datos conservados para entrenar sus modelos sin tu permiso expreso.",
+    "Con Claude Opus 5.6, Anthropic conserva los mensajes 30 días."
+   ],
+   "fuentes": [
+    "https://platform.claude.com/docs/en/models/overview.md",
+    "https://platform.claude.com/docs/en/api/models/list.md",
+    "https://platform.claude.com/docs/en/api/overview.md",
+    "https://platform.claude.com/docs/en/api/versioning.md",
+    "https://platform.claude.com/docs/en/get-api-key.md",
+    "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md",
+    "https://platform.claude.com/docs/en/build-with-claude/thinking.md",
+    "https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "gemini",
+   "nombre": "Google Gemini",
+   "logo": "gemini",
+   "para": "La IA de Google, con una cuenta de Google. En España, Google pide activar el pago.",
+   "gratis": "",
+   "formato": "gemini",
+   "url": "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+   "modelos_url": "https://generativelanguage.googleapis.com/v1beta/models",
+   "modelos_formato": "gemini",
+   "cabecera": "x-goog-api-key",
+   "sugeridos": [
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-4-neon"
+   ],
+   "consola": "https://aistudio.google.com/apikey",
+   "saldo": "https://aistudio.google.com/apikey",
+   "limites": "Los límites y el consumo se consultan en Google AI Studio.",
+   "consumo_url": "",
+   "validacion_url": "https://generativelanguage.googleapis.com/v1beta/models",
+   "ayuda": [
+    "Entra en [Google AI Studio](https://aistudio.google.com/apikey) con una cuenta de Google.",
+    "Crea una clave de API.",
+    "Activa la facturación del proyecto, en esa misma página.",
+    "Copia la clave. Una nueva puede tardar un minuto en funcionar."
+   ],
+   "avisos": [
+    "El nivel gratuito de Google usa lo que envías para mejorar sus productos y, en el Espacio Económico Europeo, no sirve para programas que usan otras personas. Activa la facturación antes de meter datos de clientes.",
+    "Con el servicio de pago, Google no usa tus datos para mejorar sus productos."
+   ],
+   "fuentes": [
+    "https://aistudio.google.com/docs/models.md",
+    "https://aistudio.google.com/docs/models/gemini-helium.md",
+    "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+    "https://aistudio.google.com/api-reference/models.md",
+    "https://aistudio.google.com/api-reference/generate-content.md",
+    "https://aistudio.google.com/docs/api-key.md",
+    "https://aistudio.google.com/docs/pricing.md",
+    "https://aistudio.google.com/docs/terms",
+    "https://aistudio.google.com/docs/rate-limits.md",
+    "https://aistudio.google.com/docs/openai.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "mistral",
+   "nombre": "Mistral AI",
+   "logo": "mistral",
+   "para": "Empresa francesa. De pago por uso.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.mistral.ai/v1/chat/completions",
+   "modelos_url": "https://api.mistral.ai/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "mistral-small-latest",
+    "mistral-small-2603"
+   ],
+   "consola": "https://console.mistral.ai/api-keys",
+   "saldo": "https://admin.mistral.ai/",
+   "limites": "Los límites y el gasto se consultan en admin.mistral.ai.",
+   "consumo_url": "",
+   "validacion_url": "https://api.mistral.ai/v1/models",
+   "ayuda": [
+    "Entra en [console.mistral.ai](https://console.mistral.ai/) con tu cuenta y activa el pago por uso: el modo gratuito no incluye la API.",
+    "Abre [API Keys](https://console.mistral.ai/api-keys) y pulsa New key. Ponle nombre y fecha de caducidad.",
+    "Copia la clave entera. Solo se muestra una vez."
+   ],
+   "avisos": [
+    "Mistral puede usar los datos de la API para entrenar. Para evitarlo, entra en admin.mistral.ai, abre Privacy y desactiva Anonymous improvement data.",
+    "La clave caduca en la fecha que elijas. Ese día tendrás que crear otra."
+   ],
+   "fuentes": [
+    "https://docs.mistral.ai/models",
+    "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+    "https://docs.mistral.ai/models/mistral-large-4-0",
+    "https://docs.mistral.ai/api/endpoint/models",
+    "https://docs.mistral.ai/api/endpoint/chat",
+    "https://docs.mistral.ai/llms/getting-started/quickstarts/studio/activate-and-generate-api-key/llms.txt",
+    "https://docs.mistral.ai/llms/inference/conversations/reasoning/llms.txt",
+    "https://docs.mistral.ai/llms/admin/billing-usage/usage-limits/llms.txt",
+    "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "deepseek",
+   "nombre": "DeepSeek",
+   "logo": "deepseek",
+   "para": "Empresa china. De pago, con saldo por adelantado. Guarda los datos en China.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.deepseek.com/chat/completions",
+   "modelos_url": "https://api.deepseek.com/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+   ],
+   "consola": "https://platform.deepseek.com/api_keys",
+   "saldo": "https://platform.deepseek.com/top_up",
+   "limites": "El precio se duplica en las horas punta de lunes a viernes: de 1:00 a 4:00 y de 6:00 a 10:00, hora UTC.",
+   "consumo_url": "https://api.deepseek.com/user/balance",
+   "validacion_url": "https://api.deepseek.com/user/balance",
+   "ayuda": [
+    "Entra en [platform.deepseek.com](https://platform.deepseek.com/) con tu cuenta y [añade saldo](https://platform.deepseek.com/top_up).",
+    "Abre [API keys](https://platform.deepseek.com/api_keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "DeepSeek guarda y trata los datos personales en China. Comprueba si puedes enviarle datos de clientes antes de usarlo.",
+    "Su política permite usar datos para entrenar sus modelos y reconoce el derecho a oponerse.",
+    "Necesitas saldo cargado por adelantado."
+   ],
+   "fuentes": [
+    "https://api-docs.deepseek.com/",
+    "https://api-docs.deepseek.com/quick_start/pricing",
+    "https://api-docs.deepseek.com/api/list-models",
+    "https://api-docs.deepseek.com/api/get-user-balance",
+    "https://api-docs.deepseek.com/quick_start/rate_limit",
+    "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "xai",
+   "nombre": "xAI (Grok)",
+   "logo": "xai",
+   "para": "La empresa de Grok. De pago, con saldo por adelantado.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.grok.com/v1/chat/completions",
+   "modelos_url": "https://api.grok.com/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "grok-4.7",
+    "grok-4.3"
+   ],
+   "consola": "https://console.x.ai/team/default/api-keys",
+   "saldo": "https://console.x.ai/",
+   "limites": "El consumo se consulta en console.x.ai.",
+   "consumo_url": "",
+   "validacion_url": "https://api.grok.com/v1/api-key",
+   "ayuda": [
+    "Entra en [console.x.ai](https://console.x.ai/) con tu cuenta y añade saldo.",
+    "Abre [API Keys](https://console.x.ai/team/default/api-keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "xAI no usa los datos de la API para entrenar sin tu permiso expreso.",
+    "Conserva las peticiones 30 días para detectar abusos.",
+    "No garantiza en qué país se tratan los datos."
+   ],
+   "fuentes": [
+    "https://docs.grok.com/developers/models.md",
+    "https://docs.grok.com/developers/quickstart.md",
+    "https://docs.grok.com/developers/rest-api-reference/inference/models.md",
+    "https://docs.grok.com/developers/rest-api-reference/inference/other.md",
+    "https://docs.grok.com/developers/rest-api-reference/inference/chat-completions.md",
+    "https://docs.grok.com/developers/model-capabilities/legacy/chat-completions.md",
+    "https://docs.grok.com/developers/advanced-api-usage/regions.md",
+    "https://docs.grok.com/developers/faq/security.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "perplexity",
+   "nombre": "Perplexity",
+   "logo": "perplexity",
+   "para": "Una sola clave para modelos de varias empresas. De pago, con saldo por adelantado.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.perplexity.ai/orchestrator/v1/chat/completions",
+   "modelos_url": "https://api.perplexity.ai/orchestrator/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "perplexity/glm-5.3-flash",
+    "openai/gpt-6-luna",
+    "anthropic/claude-haiku-5-5"
+   ],
+   "consola": "https://console.perplexity.ai/project/keys",
+   "saldo": "https://console.perplexity.ai/project/billing",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://api.perplexity.ai/orchestrator/v1/models",
+   "ayuda": [
+    "Entra en [console.perplexity.ai](https://console.perplexity.ai/) con tu cuenta y [añade saldo](https://console.perplexity.ai/project/billing).",
+    "Abre [API Keys](https://console.perplexity.ai/project/keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Se usa su servicio Orchestrator, que escribe textos pero no busca en internet.",
+    "Los modelos de OpenAI y Anthropic piden haber comprado 50 USD de saldo en total."
+   ],
+   "fuentes": [
+    "https://docs.perplexity.ai/docs/orchestrator/quickstart.md",
+    "https://docs.perplexity.ai/docs/orchestrator/models.md",
+    "https://docs.perplexity.ai/docs/orchestrator/faq.md",
+    "https://docs.perplexity.ai/api-reference/gateway-models-get.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "together",
+   "nombre": "Together AI",
+   "logo": "together",
+   "para": "Modelos abiertos sin guardar lo que envías. La primera compra es de 15 USD.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.together.ai/v1/chat/completions",
+   "modelos_url": "https://api.together.ai/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "zai-org/GLM-5.3-Flash",
+    "Qwen/Qwen3.5-9B",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   ],
+   "consola": "https://api.together.ai/settings/api-keys",
+   "saldo": "https://api.together.ai/settings/billing",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://api.together.ai/v1/models",
+   "ayuda": [
+    "Entra en [together.ai](https://api.together.ai/) con tu cuenta y compra saldo. La primera vez, 15 USD como mínimo.",
+    "Abre [API keys](https://api.together.ai/settings/api-keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Las cuentas nuevas empiezan sin guardar lo que envías, y Together no entrena con ello si no lo autorizas."
+   ],
+   "fuentes": [
+    "https://docs.together.ai/docs/openai-api-compatibility",
+    "https://docs.together.ai/docs/serverless-models",
+    "https://docs.together.ai/docs/inference/recommended-models.md",
+    "https://docs.together.ai/docs/administration/credits.md",
+    "https://docs.together.ai/docs/administration/privacy.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "huggingface",
+   "nombre": "Hugging Face",
+   "logo": "huggingface",
+   "para": "Muchos modelos abiertos con una sola clave, al precio de quien los sirve. De pago por uso.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://router.huggingface.co/v1/chat/completions",
+   "modelos_url": "https://router.huggingface.co/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "zai-org/GLM-5.3-Flash",
+    "deepseek-ai/DeepSeek-V4.1-Flash",
+    "openai/gpt-oss-120b"
+   ],
+   "consola": "https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained",
+   "saldo": "https://huggingface.co/settings/billing",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://huggingface.co/api/whoami-v2",
+   "ayuda": [
+    "Entra en [huggingface.co](https://huggingface.co/) con tu cuenta y [compra saldo](https://huggingface.co/settings/billing). El plan PRO trae 2 USD al mes.",
+    "Abre [esta página](https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained), que ya marca el permiso «Make calls to Inference Providers», y crea la clave.",
+    "Copia la clave entera. Empieza por hf_."
+   ],
+   "avisos": [
+    "Hugging Face reenvía tus mensajes a otras empresas. Él no los guarda, pero cada una tiene sus condiciones."
+   ],
+   "fuentes": [
+    "https://huggingface.co/docs/inference-providers/index",
+    "https://huggingface.co/docs/inference-providers/pricing",
+    "https://huggingface.co/docs/inference-providers/security"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "cerebras",
+   "nombre": "Cerebras",
+   "logo": "cerebras",
+   "para": "Modelos abiertos. Prueba de 5 USD durante 30 días, con una tarjeta.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.cerebras.ai/v1/chat/completions",
+   "modelos_url": "https://api.cerebras.ai/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "gpt-oss-120b",
+    "qwen-3.8-27b"
+   ],
+   "consola": "https://cloud.cerebras.ai/",
+   "saldo": "https://cloud.cerebras.ai/",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://api.cerebras.ai/v1/models",
+   "ayuda": [
+    "Entra en [cloud.cerebras.ai](https://cloud.cerebras.ai/) con tu cuenta. Para la prueba de 5 USD hay que añadir una tarjeta.",
+    "Abre API Keys y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Cuando se acaba la prueba, deja de contestar hasta que compres saldo."
+   ],
+   "fuentes": [
+    "https://inference-docs.cerebras.ai/resources/openai",
+    "https://inference-docs.cerebras.ai/api-reference/models/list-models.md",
+    "https://inference-docs.cerebras.ai/support/rate-limits",
+    "https://www.cerebras.ai/pricing"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "kimi",
+   "nombre": "Kimi (Moonshot AI)",
+   "logo": "kimi",
+   "para": "Empresa china. De pago, con una recarga mínima de 1 USD.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.moonshot.ai/v1/chat/completions",
+   "modelos_url": "https://api.moonshot.ai/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "kimi-k3.1-pro",
+    "kimi-k3",
+    "kimi-k3.1-pro-highspeed"
+   ],
+   "extra": {
+    "reasoning_effort": "low"
+   },
+   "consola": "https://platform.kimi.ai/console/api-keys",
+   "saldo": "https://platform.kimi.ai/console/",
+   "limites": "",
+   "consumo_url": "https://api.moonshot.ai/v1/users/me/balance",
+   "validacion_url": "https://api.moonshot.ai/v1/models",
+   "ayuda": [
+    "Entra en [platform.kimi.ai](https://platform.kimi.ai/) con tu cuenta y añade saldo. El mínimo es 1 USD.",
+    "Abre [API Keys](https://platform.kimi.ai/console/api-keys) y crea una clave.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Puede guardar los datos fuera de tu país y su política permite usarlos para entrenar, salvo acuerdo de empresa. Compruébalo antes de enviarle datos de clientes.",
+    "Sus modelos piensan antes de contestar: tardan más y ese texto también se paga."
+   ],
+   "fuentes": [
+    "https://platform.kimi.ai/docs/api/overview",
+    "https://platform.kimi.ai/docs/models",
+    "https://platform.kimi.ai/docs/overview",
+    "https://platform.kimi.ai/docs/api/chat",
+    "https://platform.kimi.ai/docs/api/balance",
+    "https://platform.kimi.ai/docs/api/errors",
+    "https://platform.kimi.ai/docs/pricing/limits",
+    "https://platform.kimi.ai/docs/agreement/userprivacy"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "minimax",
+   "nombre": "MiniMax",
+   "logo": "minimax",
+   "para": "Empresa china. De pago, con saldo por adelantado.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://api.minimax.io/v1/chat/completions",
+   "modelos_url": "https://api.minimax.io/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "MiniMax-M3.1-Flash",
+    "MiniMax-M4"
+   ],
+   "consola": "https://platform.minimax.io/user-center/basic-information/interface-key",
+   "saldo": "https://platform.minimax.io/user-center/payment/balance",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "https://api.minimax.io/v1/models",
+   "ayuda": [
+    "Entra en [platform.minimax.io](https://platform.minimax.io/) con tu cuenta y [añade saldo](https://platform.minimax.io/user-center/payment/balance).",
+    "Abre [API Keys](https://platform.minimax.io/user-center/basic-information/interface-key) y pulsa Create new secret key.",
+    "Copia la clave entera."
+   ],
+   "avisos": [
+    "Su documentación de la API no dice dónde guarda los datos ni si entrena con ellos. Revisa su política de privacidad antes de enviarle datos de clientes."
+   ],
+   "fuentes": [
+    "https://platform.minimax.io/docs/api-reference/text-openai-api",
+    "https://platform.minimax.io/docs/api-reference/models/openai/list-models.md",
+    "https://platform.minimax.io/docs/guides/quickstart-preparation.md",
+    "https://platform.minimax.io/docs/pricing/overview.md",
+    "https://platform.minimax.io/docs/api-reference/errorcode"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "ollama",
+   "nombre": "Ollama Cloud",
+   "logo": "ollama",
+   "para": "Modelos abiertos en los servidores de Ollama, sin instalar nada. De pago por uso.",
+   "gratis": "",
+   "formato": "openai",
+   "url": "https://ollama.com/v1/chat/completions",
+   "modelos_url": "https://ollama.com/v1/models",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "gemma4:31b",
+    "gpt-oss:120b"
+   ],
+   "consola": "https://ollama.com/settings/keys",
+   "saldo": "https://ollama.com/settings",
+   "limites": "El saldo se consulta también en ollama.com/settings.",
+   "consumo_url": "https://ollama.com/api/balance",
+   "validacion_url": "https://ollama.com/api/balance",
+   "ayuda": [
+    "Entra en [ollama.com](https://ollama.com/) con tu cuenta y añade saldo en [Settings](https://ollama.com/settings).",
+    "Abre [Keys](https://ollama.com/settings/keys) y crea una clave.",
+    "Copia la clave entera. No hace falta instalar nada."
+   ],
+   "avisos": [
+    "Ollama indica que no guarda los mensajes de su servicio en la nube ni entrena con ellos."
+   ],
+   "fuentes": [
+    "https://docs.ollama.com/cloud.md",
+    "https://docs.ollama.com/cloud/api.md",
+    "https://docs.ollama.com/api/authentication.md",
+    "https://docs.ollama.com/api/openai-compatibility.md",
+    "https://docs.ollama.com/api/tags.md",
+    "https://docs.ollama.com/api/balance.md",
+    "https://docs.ollama.com/cloud/usage.md",
+    "https://docs.ollama.com/cloud/faq.md",
+    "https://docs.ollama.com/cloud/model-lifecycle.md",
+    "https://docs.ollama.com/faq.md",
+    "https://ollama.com/pricing"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "ollama-local",
+   "nombre": "Ollama en tu equipo",
+   "logo": "ollama",
+   "para": "Todo se queda en tu ordenador. Gratis: la máquina la pones tú.",
+   "gratis": "",
+   "local": true,
+   "formato": "openai",
+   "url": "http://localhost:11434/v1",
+   "modelos_url": "",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [
+    "gemma4:e2b"
+   ],
+   "consola": "",
+   "saldo": "",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "",
+   "ayuda": [
+    "Instala [Ollama](https://ollama.com/download) en este ordenador, o en otro de tu red, y ábrelo.",
+    "Descarga un modelo: abre una consola y escribe «ollama pull gemma4:e2b». Ocupa 7,2 GB y pide unos 8 GB de memoria de gráfica, o un Mac con 8 GB.",
+    "En los ajustes de Ollama, sube la longitud de contexto. De serie puede ser de 4.000 tokens, y a una ficha larga le hace falta más."
+   ],
+   "avisos": [
+    "Las respuestas se escriben en ese equipo: si va lento o no tiene memoria suficiente, tardan.",
+    "Ollama no pide contraseña. Si lo abres a tu red (OLLAMA_HOST), lo puede usar cualquiera que esté en ella."
+   ],
+   "fuentes": [
+    "https://docs.ollama.com/quickstart.md",
+    "https://docs.ollama.com/api/openai-compatibility.md",
+    "https://docs.ollama.com/faq.md",
+    "https://docs.ollama.com/context-length.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "lmstudio",
+   "nombre": "LM Studio",
+   "logo": "lmstudio",
+   "para": "Todo se queda en tu ordenador, con un programa de ventanas. Gratis: la máquina la pones tú.",
+   "gratis": "",
+   "local": true,
+   "formato": "openai",
+   "url": "http://localhost:1234/v1",
+   "modelos_url": "",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [],
+   "consola": "",
+   "saldo": "",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "",
+   "ayuda": [
+    "Instala [LM Studio](https://lmstudio.ai/) en este ordenador, o en otro de tu red.",
+    "Descarga un modelo desde el propio programa.",
+    "Abre la pestaña Developer y activa «Start server»."
+   ],
+   "avisos": [
+    "Las respuestas se escriben en ese equipo: si va lento o no tiene memoria suficiente, tardan.",
+    "Para usarlo desde otro equipo, activa «Serve on Local Network» y la autenticación, y pega aquí la clave que te dé."
+   ],
+   "fuentes": [
+    "https://lmstudio.ai/docs/developer/openai-compat",
+    "https://lmstudio.ai/docs/developer/core/server",
+    "https://lmstudio.ai/docs/developer/core/server/serve-on-network",
+    "https://lmstudio.ai/docs/developer/core/authentication"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "llamacpp",
+   "nombre": "llama.cpp",
+   "logo": "llamacpp",
+   "para": "Todo se queda en tu ordenador. Para quien se maneja con la consola.",
+   "gratis": "",
+   "local": true,
+   "formato": "openai",
+   "url": "http://localhost:9931/v1",
+   "modelos_url": "",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [],
+   "consola": "",
+   "saldo": "",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "",
+   "ayuda": [
+    "Instala [llama.cpp](https://github.com/ggml-org/llama.cpp) y descarga un modelo en formato GGUF.",
+    "Arráncalo con «llama-server -m modelo.gguf -c 16384».",
+    "Si lo arrancas con --api-key, pega aquí esa clave."
+   ],
+   "avisos": [
+    "Las respuestas se escriben en ese equipo: si va lento o no tiene memoria suficiente, tardan.",
+    "Las versiones anteriores usan el puerto 8080. Si es tu caso, cambia la dirección."
+   ],
+   "fuentes": [
+    "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "compatible",
+   "nombre": "Otro compatible con OpenAI",
+   "logo": "servidor",
+   "para": "Un servidor tuyo o de tu empresa que hable como OpenAI: vLLM, LocalAI, LiteLLM…",
+   "gratis": "Si es tuyo y no llama a ningún servicio de pago, no cuesta nada.",
+   "local": true,
+   "formato": "openai",
+   "url": "",
+   "modelos_url": "",
+   "modelos_formato": "openai",
+   "cabecera": "bearer",
+   "sugeridos": [],
+   "consola": "",
+   "saldo": "",
+   "limites": "",
+   "consumo_url": "",
+   "validacion_url": "",
+   "ayuda": [
+    "Busca en su documentación la dirección de la API «compatible con OpenAI». Suele acabar en /v1.",
+    "Escríbela abajo y, si pide clave, pégala también."
+   ],
+   "avisos": [
+    "Si está en tu red, la dirección puede empezar por http://. Si está en internet, tiene que ser https://."
+   ],
+   "fuentes": [
+    "https://platform.openai.com/docs/api-reference/chat"
+   ],
+   "verificado": true
+  }
+ ]
+}

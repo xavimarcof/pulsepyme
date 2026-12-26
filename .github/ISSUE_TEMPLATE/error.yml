@@ -1,0 +1,38 @@
+name: Algo no funciona
+description: Un error, una pantalla rara o una instalación que no arranca
+labels: [error]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por contarlo. **No pegues datos de clientes, contraseñas ni enlaces de acceso**: esto lo lee todo el mundo.
+        Si es un fallo de seguridad, no lo cuentes aquí: usa [este formulario privado](https://github.com/xavimarcof/mostrador/security/advisories/new).
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué ha pasado
+      description: Qué hacías, qué esperabas y qué ha salido.
+    validations: { required: true }
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo repetirlo
+      placeholder: "1. Entro en Ventas\n2. Pulso…"
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      description: La dice «mostrador version», y también Ajustes, al final.
+    validations: { required: true }
+  - type: dropdown
+    id: como
+    attributes:
+      label: Cómo está instalado
+      options: [Docker en mi ordenador, Docker en un servidor, Sin Docker, Compilado desde el código]
+    validations: { required: true }
+  - type: textarea
+    id: avisos
+    attributes:
+      label: Avisos del programa
+      description: Si no arranca, lo que sale con «mostrador estado» y «mostrador registro».
+      render: text

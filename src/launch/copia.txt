@@ -1,0 +1,22 @@
+Esto es una copia de seguridad de Mostrador.
+
+Para recuperarla, en un servidor con Mostrador instalado:
+
+    mostrador restaurar mostrador-AAAAMMDD-HHMMSS.tar.gz.age
+
+Pide la clave de las copias, la que enseña «mostrador clave».
+
+Qué hay dentro:
+
+    datos.jsonl   contactos, presupuestos, facturas, proyectos, correo, personas y registro de actividad.
+                  La primera línea es un JSON con las fichas; detrás van, uno por línea, los PDF, las fotos
+                  (en base64), el registro y los mensajes.
+    crm/          quién puede entrar, claves de los proveedores de IA y archivos de los proyectos.
+    buzones/      cuentas de correo conectadas.
+    google/       cuentas de Google conectadas.
+    claves/       las claves que abren lo anterior. Quien tenga este archivo abierto lo tiene todo:
+                  guárdalo como guardarías una contraseña.
+
+Sin Mostrador también se abre, con age (https://age-encryption.org):
+
+    age -d mostrador-AAAAMMDD-HHMMSS.tar.gz.age | tar xz

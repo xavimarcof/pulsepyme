@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Una pregunta
+    url: https://github.com/xavimarcof/mostrador/discussions
+    about: Cómo se hace algo, dudas de instalación o contar cómo lo usas.
+  - name: Un fallo de seguridad
+    url: https://github.com/xavimarcof/mostrador/security/advisories/new
+    about: En privado. No lo cuentes en una incidencia pública.
