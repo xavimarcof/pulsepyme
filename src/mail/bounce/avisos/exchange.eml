@@ -1,0 +1,63 @@
+Received: from DB9PR00MB0001.eurprd00.prod.outlook.example ([fe80::1])
+ by DB9PR00MB0001.eurprd00.prod.outlook.example with Microsoft SMTP Server
+From: <postmaster@talleres.onmicrosoft.example>
+To: <hola@talleres.example>
+Date: Tue, 22 Dec 2026 09:12:14 +0000
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="af1b2c3d-0000-4444-8888-0123456789ab"
+Content-Language: es-ES
+Message-ID: <2f3e4d5c-0000-4444-8888-0123456789ab@DB9PR00MB0001.eurprd00.prod.outlook.example>
+In-Reply-To: <DB9PR00MB0001A1B2C3@DB9PR00MB0001.eurprd00.prod.outlook.example>
+References: <DB9PR00MB0001A1B2C3@DB9PR00MB0001.eurprd00.prod.outlook.example>
+Thread-Topic: Propuesta
+Subject: No se puede entregar: Propuesta
+Auto-Submitted: auto-replied
+X-MS-Exchange-Message-Is-Ndr:
+MIME-Version: 1.0
+
+--af1b2c3d-0000-4444-8888-0123456789ab
+Content-Type: multipart/alternative; differences=Content-Type;
+	boundary="bf1b2c3d-0000-4444-8888-0123456789ab"
+
+--bf1b2c3d-0000-4444-8888-0123456789ab
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+Tm8gc2UgcHVkbyBlbnRyZWdhciBlbCBtZW5zYWplIGEgbWFydGFAY2xpZW50ZS1ncmFuZGUuZXhh
+bXBsZS4NCg==
+
+--bf1b2c3d-0000-4444-8888-0123456789ab
+Content-Type: text/html; charset="utf-8"
+
+<html><body><b>No se pudo entregar</b></body></html>
+
+--bf1b2c3d-0000-4444-8888-0123456789ab--
+
+--af1b2c3d-0000-4444-8888-0123456789ab
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns;DB9PR00MB0001.eurprd00.prod.outlook.example
+Received-From-MTA: dns;AM0PR00MB0002.eurprd00.prod.outlook.example
+Arrival-Date: Tue, 22 Dec 2026 09:12:12 +0000
+
+Original-Recipient: rfc822;marta@cliente-grande.example
+Final-Recipient: rfc822;marta@cliente-grande.example
+Action: failed
+Status: 5.1.10
+Diagnostic-Code: smtp;550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient marta@cliente-grande.example not found by SMTP address lookup
+X-Display-Name: Marta
+
+--af1b2c3d-0000-4444-8888-0123456789ab
+Content-Type: message/rfc822
+
+Received: from AM0PR00MB0002.eurprd00.prod.outlook.example ([fe80::2])
+From: Talleres <hola@talleres.example>
+To: Marta <marta@cliente-grande.example>
+Subject: Propuesta
+Message-ID:
+	<DB9PR00MB0001A1B2C3@DB9PR00MB0001.eurprd00.prod.outlook.example>
+Content-Type: text/plain
+
+Hola.
+
+--af1b2c3d-0000-4444-8888-0123456789ab--

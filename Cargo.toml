@@ -1,0 +1,58 @@
+[package]
+name="mostrador"
+version="0.1.0"
+edition="2024"
+[dependencies]
+axum={version="0.8",features=["multipart"]}
+tokio={version="1",features=["rt","net","macros","io-util","time","sync","process","signal","fs"]}
+serde={version="1",features=["derive"]}
+serde_json="1"
+redb="3"
+chrono="0.4"
+genpdf="0.2"
+lopdf="0.26"
+sha2="0.10"
+subtle="2.6"
+base64="0.22"
+mailparse="0.16"
+ureq={version="3",default-features=false,features=["rustls-no-provider","rustls-webpki-roots","json"]}
+rustix={version="1",features=["net","process"]}
+getrandom="0.2"
+argon2={version="0.5",default-features=false,features=["alloc","password-hash"]}
+totp-rs={version="5",features=["otpauth"]}
+qrcode={version="0.14",default-features=false,features=["svg"]}
+chacha20poly1305="0.10"
+calamine={version="0.40",features=["dates"]}
+csv="1"
+encoding_rs="0.8"
+rust_xlsxwriter={version="0.106",features=["chrono","constant_memory"]}
+zip={version="9.10",default-features=false,features=["deflate"]}
+ammonia="4"
+# La puerta: HTTPS y certificados automáticos.
+hyper={version="1",features=["http1","server","client"]}
+hyper-util={version="0.1",features=["tokio"]}
+http-body-util="0.1"
+tokio-rustls={version="0.26",default-features=false,features=["aws_lc_rs","tls12","logging"]}
+rcgen={version="0.14",default-features=false,features=["aws_lc_rs"]}
+instant-acme={version="0.8",default-features=false,features=["aws-lc-rs","rcgen"]}
+# Las copias de seguridad, en el formato de age (https://age-encryption.org).
+flate2="1"
+tar={version="0.4",default-features=false}
+scrypt={version="0.11",default-features=false}
+hkdf="0.12"
+hmac="0.12"
+# Los avisos del navegador.
+web-push-native="0.6.0"
+[target.'cfg(target_os = "linux")'.dependencies]
+# Cada proceso se queda solo con lo que necesita.
+seccompiler="0.5"
+libc="0.2"
+landlock="0.4"
+[profile.release]
+opt-level=1
+strip=true
+# Con el nivel general, comprobar una contraseña tardaría varias veces más.
+[profile.release.package.argon2]
+opt-level=3
+[profile.release.package.blake2]
+opt-level=3

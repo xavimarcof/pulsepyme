@@ -1,0 +1,1281 @@
+{
+ "revisado": "2026-12-25",
+ "logos": [
+  {
+   "clave": "gmail",
+   "nombre": "Gmail",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "gmail.svg",
+   "oscuro": null,
+   "origen": "https://www.gstatic.com/images/branding/productlogos/gmail_2026/v2/web/192px.svg",
+   "licencia": "de la marca",
+   "guia": "https://partnermarketinghub.withgoogle.com/brands/google/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    7.893,
+    7.893,
+    176.213
+   ],
+   "sha256_original": "0a242131424b796a26247a8edd41d66fa294da6d177897526a19b7e81aedfdb8",
+   "sha256": "44428af6b51a0bb57ad9f3f8b81484395324edf30eee745338202474e4ac301e"
+  },
+  {
+   "clave": "google",
+   "nombre": "Google",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "google.svg",
+   "oscuro": null,
+   "origen": "https://www.gstatic.com/images/branding/productlogos/googleg/v6/192px.svg",
+   "licencia": "de la marca",
+   "guia": "https://developers.google.com/identity/branding-guidelines",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    6.08,
+    7.893,
+    176.213
+   ],
+   "sha256_original": "21d0adda4aaf75159aaab4f401f3f1855e8920a0c6b34fd4bb58ee733b406106",
+   "sha256": "24ad9cc3b9d5ad783b0db3acf5beb33145a089478081c5a56b0ec086e4d60b3a"
+  },
+  {
+   "clave": "workspace",
+   "nombre": "Google Workspace",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "google.svg",
+   "oscuro": null,
+   "origen": "https://www.gstatic.com/images/branding/productlogos/googleg/v6/192px.svg",
+   "licencia": "de la marca",
+   "guia": "https://partnermarketinghub.withgoogle.com/brands/google/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    6.08,
+    7.893,
+    176.213
+   ],
+   "sha256_original": "21d0adda4aaf75159aaab4f401f3f1855e8920a0c6b34fd4bb58ee733b406106",
+   "sha256": "24ad9cc3b9d5ad783b0db3acf5beb33145a089478081c5a56b0ec086e4d60b3a"
+  },
+  {
+   "clave": "google-calendar",
+   "nombre": "Google Calendar",
+   "grupo": "otros",
+   "fuente": "marca",
+   "archivo": "google-calendar.svg",
+   "oscuro": null,
+   "origen": "https://www.gstatic.com/images/branding/productlogos/calendar_2026/v2/web/192px.svg",
+   "licencia": "de la marca",
+   "guia": "https://partnermarketinghub.withgoogle.com/brands/google/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    3.398,
+    -2.468,
+    184.99
+   ],
+   "sha256_original": "7f55cd877b2261948168db3d2e9468c0cf3f07766789489e853a0f9931dff8ea",
+   "sha256": "8d2a8fe64f9ffc8b8945c6dc5e56e3eae85f06caf3d1d2318e2f279150e49f5a"
+  },
+  {
+   "clave": "gemini",
+   "nombre": "Google Gemini",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "gemini.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/gemini-color.svg",
+   "licencia": "MIT",
+   "guia": "https://partnermarketinghub.withgoogle.com/brands/google/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.987,
+    0.987,
+    22.027
+   ],
+   "sha256_original": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602",
+   "sha256": "f796d836bd61896a6e1e906753f540c1b2088e3e97bbc7e70876d9846cc33a5e"
+  },
+  {
+   "clave": "microsoft",
+   "nombre": "Microsoft",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "microsoft.svg",
+   "oscuro": null,
+   "origen": "https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -0.414,
+    -0.414,
+    21.828
+   ],
+   "sha256_original": "929f48f88c8ca7f3f5d294be47ec4caf51acc28ac25340c19a903125d7ecd84a",
+   "sha256": "ea92d8a3f7a661e447fb3b3100e052662ec9784b71c6e6cbbf368aab7d15bc7d"
+  },
+  {
+   "clave": "outlook",
+   "nombre": "Microsoft Outlook",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "outlook.svg",
+   "oscuro": null,
+   "origen": "https://res-1.cdn.office.net/files/fabric-cdn-prod_20251107.003/assets/brand-icons/product/svg/outlook_48x1.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    2.579,
+    3.592,
+    40.868
+   ],
+   "sha256_original": "81bfb24bb128298a9ed0ea6fe8d9ba8cff703b26d6a7cbd18cc4314cecba8f1f",
+   "sha256": "741822df441195261364ff68ea242d165909ab602a611fd01131da4e16e2996a"
+  },
+  {
+   "clave": "microsoft365",
+   "nombre": "Microsoft 365",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "microsoft365.svg",
+   "oscuro": null,
+   "origen": "https://res-1.cdn.office.net/files/fabric-cdn-prod_20251107.003/assets/brand-icons/product/svg/m365_48x1.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    1.973,
+    1.973,
+    44.053
+   ],
+   "sha256_original": "e602157ff7063845d2e6befafc8319121dda9fd22b65844f3bed8024c72fd57c",
+   "sha256": "633f894198e4a493bf6d0496b08740f6f8163d0f8e17ca2610cd64e660fb7ba8"
+  },
+  {
+   "clave": "microsoft-calendar",
+   "nombre": "Calendario de Microsoft",
+   "grupo": "otros",
+   "fuente": "marca",
+   "archivo": "outlook.svg",
+   "oscuro": null,
+   "origen": "https://res-1.cdn.office.net/files/fabric-cdn-prod_20251107.003/assets/brand-icons/product/svg/outlook_48x1.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    2.579,
+    3.592,
+    40.868
+   ],
+   "sha256_original": "81bfb24bb128298a9ed0ea6fe8d9ba8cff703b26d6a7cbd18cc4314cecba8f1f",
+   "sha256": "741822df441195261364ff68ea242d165909ab602a611fd01131da4e16e2996a"
+  },
+  {
+   "clave": "hostinger",
+   "nombre": "Hostinger",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "hostinger.svg",
+   "oscuro": null,
+   "origen": "https://www.hostinger.com/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.hostinger.com/brand-guidelines",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -41.674,
+    -41.674,
+    595.349
+   ],
+   "sha256_original": "7f52f6ab0e0b0e78cecbeb1da5ea0c48ebec08df99728e055551f3bf6b8856fc",
+   "sha256": "401efe9cc0c16e1036691ba4691a8b7b79756a284be02e0d715fc3ace1ac0a82"
+  },
+  {
+   "clave": "icloud",
+   "nombre": "Apple iCloud",
+   "grupo": "correo",
+   "fuente": "simple-icons",
+   "archivo": "icloud.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.41.0.tgz",
+   "dentro": "package/icons/icloud.svg",
+   "licencia": "CC0 1.0",
+   "guia": "https://www.apple.com/legal/intellectual-property/guidelinesfor3rdparties.html",
+   "tintas": {
+    "currentColor": "#3693F3"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -0.013,
+    24
+   ],
+   "sha256_original": "52044c50a9c97d2995507f0f68c13944597a69d1acf2bf7dea6718b5edfb444c",
+   "sha256": "76565905ae806a4c134a62f449ce9a100010be89afddaf94ce34360604319edf"
+  },
+  {
+   "clave": "yahoo",
+   "nombre": "Yahoo Mail",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "yahoo.png",
+   "oscuro": null,
+   "origen": "https://s.yimg.com/cv/apiv2/icons/yahoo.png",
+   "licencia": "de la marca",
+   "guia": "https://legal.yahoo.com/us/en/yahoo/permissions/requests/index.html",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -41.674,
+    -41.674,
+    595.349
+   ],
+   "sha256_original": "51d4f1be8a9d95ac0d0e31a8ecceb954d5c0b9578591930541242dc2a4f060cb",
+   "sha256": "ed350f4a811f40ff7e01e95e43dfb6747c8d3ae214e630e878a1680783480360"
+  },
+  {
+   "clave": "zoho",
+   "nombre": "Zoho Mail",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "zoho.svg",
+   "oscuro": null,
+   "origen": "https://www.zohowebstatic.com/sites/zweb/images/productlogos/mail.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.zoho.com/branding/",
+   "solo": [
+    8,
+    9
+   ],
+   "fecha": "2026-12-25",
+   "encuadre": [
+    5.258,
+    2.629,
+    290.68
+   ],
+   "sha256_original": "3cb38a0c323bd83d2233453d98e049ab2543e198076d636e17ee126640609d3d",
+   "sha256": "4a5684b283df0762de8e3dfb07f72eb92f6d57dc2b3a416bf625773ad6fd790a"
+  },
+  {
+   "clave": "proton",
+   "nombre": "Proton Mail",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "proton.svg",
+   "oscuro": null,
+   "origen": "https://pmecdn.protonweb.com/image-transformation/?s=c&image=image/upload/v1776940263/static/logos/mail/mail-badge.svg",
+   "licencia": "de la marca",
+   "guia": "https://proton.me/media/kit",
+   "solo": [
+    1,
+    2,
+    3
+   ],
+   "fecha": "2026-12-25",
+   "encuadre": [
+    7,
+    7.22,
+    22
+   ],
+   "sha256_original": "a57cd810a02dc8902dce4e718f43b416ca676d736fbc4c46b889be2a420935c7",
+   "sha256": "63a17d4579be454eaafc46983843a1a56bf7e82f5b4c0f46de9ceffbed571670"
+  },
+  {
+   "clave": "ionos",
+   "nombre": "IONOS",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "ionos.svg",
+   "oscuro": "ionos-oscuro.svg",
+   "origen": "https://www.ionos.com/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.ionos.com/newsroom/",
+   "esquinas": true,
+   "tintas_oscuro": {
+    "#0b2a63": "#FFFFFF",
+    "#fff": "#0b2a63"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -2.605,
+    -2.605,
+    37.209
+   ],
+   "placa": [
+    0.0,
+    0.0,
+    32.0
+   ],
+   "sha256_original": "97da294e25287b9ae1b8a598e6469f07c5ee5795c5330d144d9563e6a596ea56",
+   "sha256": "eae68e9ea11f09a07efad2788b8898bc9cc4c0354aaebb87809d040f0bef7da4",
+   "sha256_oscuro": "ec02ce49d7ecc1f8e3c175a73b09163041d2ee9f4883d75b3499cf08e2635c06"
+  },
+  {
+   "clave": "ovh",
+   "nombre": "OVHcloud",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "ovh.svg",
+   "oscuro": "ovh-oscuro.svg",
+   "origen": "https://www.ovhcloud.com/icon.svg",
+   "licencia": "de la marca",
+   "guia": "https://corporate.ovhcloud.com/en/newsroom/",
+   "tintas_oscuro": {
+    "#000e9c": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    32
+   ],
+   "sha256_original": "902908101d7548a4444ba267a457239e730aedc6edd0251a01aaeddfb25329df",
+   "sha256": "b4cccbbe43dd1aff3f84a34f125ee0d9192eb98c0dcce357062ab92fcc149320",
+   "sha256_oscuro": "3035210a1819b15e31602f459ecf52d2f5884e8039440da170909a2a70426333"
+  },
+  {
+   "clave": "arsys",
+   "nombre": "Arsys",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "arsys.svg",
+   "oscuro": "arsys-oscuro.svg",
+   "origen": "https://www.arsys.es/get/favicon/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.arsys.es/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF",
+    "#FFFFFF": "#111111"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -8.996,
+    -8.996,
+    380.793
+   ],
+   "sha256_original": "b5540b31b094a803aa77a0dcd28aa4d7d77ec18cdee58ae914786abc58bfa320",
+   "sha256": "0c986870ab5c175734a4d8c5a690739fa78a460193ed22ccbfd6d79950ac95ea",
+   "sha256_oscuro": "3968fd44fc601531c017aa96eed19ad0d37cf096478c2a2075161b8053df4ea1"
+  },
+  {
+   "clave": "dinahosting",
+   "nombre": "Dinahosting",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "dinahosting.svg",
+   "oscuro": null,
+   "origen": "https://dinahosting.com/moura/img-dina/logo-color.svg",
+   "licencia": "de la marca",
+   "guia": "https://dinahosting.com/",
+   "solo": [
+    15
+   ],
+   "fecha": "2026-12-25",
+   "encuadre": [
+    16.346,
+    9.73,
+    29.32
+   ],
+   "sha256_original": "640ab3b868d2fe54b37b70bc1dd0dcdc9cf5b63cb0a0b048ff857a87074c3429",
+   "sha256": "6d880556c17d6e3f0121be9a9ff3402a6e2331390cac7949fdddc24e846de517"
+  },
+  {
+   "clave": "cdmon",
+   "nombre": "cdmon",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "cdmon.png",
+   "oscuro": null,
+   "origen": "https://www.cdmon.com/images/favicon-256.png",
+   "licencia": "de la marca",
+   "guia": "https://www.cdmon.com/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    256
+   ],
+   "sha256_original": "bf9c76fd858ddffe4c45b81602ba555a0acec132664cb349ad26a0dedab6a505",
+   "sha256": "fb719a6623d63f718d1ce525dd01037c38019700aaa42f822abf96b316d20355"
+  },
+  {
+   "clave": "nominalia",
+   "nombre": "Nominalia",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "nominalia.svg",
+   "oscuro": "nominalia-oscuro.svg",
+   "origen": "https://cdn-teamblue.services/nominalia.com/img/nominalia_com_logo_black.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.nominalia.com/",
+   "solo": [
+    0,
+    1
+   ],
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -4.522,
+    54.022
+   ],
+   "sha256_original": "65da75b01b872c87b0e5e6e3ba8dbab81ebfdedf3acf586d26df01d72bd557a4",
+   "sha256": "a9c92ef4632e4ef9c8504d8f11e6cdecd6f7271df773290515633b92f24e5eba",
+   "sha256_oscuro": "c6bb164dcff6b908e6b7863a2f2e6f3d5b0f9b8becbbcf90102db4021328550d"
+  },
+  {
+   "clave": "movistar",
+   "nombre": "Movistar",
+   "grupo": "correo",
+   "fuente": "simple-icons",
+   "archivo": "movistar.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.41.0.tgz",
+   "dentro": "package/icons/movistar.svg",
+   "licencia": "CC0 1.0",
+   "guia": "https://brandfactory.telefonica.com/",
+   "tintas": {
+    "currentColor": "#019DF4"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "fab8ae1e889489940012c9967ea994118a050116472d3b612ab3886dbf352830",
+   "sha256": "a697a19caf3d0cb1d6e468f3c7e731860d8e2b73bd3bd3bc0a7622eb5be37503"
+  },
+  {
+   "clave": "telefonica",
+   "nombre": "Telefónica",
+   "grupo": "correo",
+   "fuente": "simple-icons",
+   "archivo": "telefonica.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.41.0.tgz",
+   "dentro": "package/icons/telefonica.svg",
+   "licencia": "CC0 1.0",
+   "guia": "https://brandfactory.telefonica.com/",
+   "tintas": {
+    "currentColor": "#0066FF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "9fb38afa377c1a71f554d83d6cf0b18e186af3fee1605e50233c0eee93d78c5b",
+   "sha256": "b052d759c40b91cbd06ead3ae09e72f56dfeb728c19b74636c414f05f644b2eb"
+  },
+  {
+   "clave": "gmx",
+   "nombre": "GMX",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "gmx.svg",
+   "oscuro": null,
+   "origen": "https://s.uicdn.com/mampkg/@mamdev/core.assets/gmx/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://newsroom.gmx.net/downloads/logos/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -41.674,
+    -41.674,
+    595.349
+   ],
+   "sha256_original": "b6887032057960f00a53f5890e6485ed069d550dc45073f2bb23e28afe9453f6",
+   "sha256": "3b220661c485848fa3f9156cd7ab25f0898e790ba1166dee8be95a7abc841eb8"
+  },
+  {
+   "clave": "aol",
+   "nombre": "AOL",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "aol.png",
+   "oscuro": null,
+   "origen": "https://assets.aolcdn.com/uploader/aolfp/images/favicon/v4/180.png",
+   "licencia": "de la marca",
+   "guia": "https://legal.aol.com/terms/index.html?locale=en-gb",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -14.651,
+    -14.651,
+    209.302
+   ],
+   "sha256_original": "a472c3a5e4f5920dcb880f27ada91f9af4a645f8381b1dbcc163893522be265c",
+   "sha256": "c3f7ae4725040c0e456e1125985bbe1858977dce89fb4be2c7f7c7b849fc8a60"
+  },
+  {
+   "clave": "fastmail",
+   "nombre": "Fastmail",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "fastmail.svg",
+   "oscuro": null,
+   "origen": "https://www.fastmail.com/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.fastmail.com/policies/brand-guidelines/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -1.493,
+    -1.493,
+    42.985
+   ],
+   "sha256_original": "5843ac656fddc88853a287f1cbd92a8a91eb707074b75a14ec28d2bec6c51ba7",
+   "sha256": "f4c0b931ab43d82f1dc9ba79949235570820f2788520d3c06437a04889353b1b"
+  },
+  {
+   "clave": "aruba",
+   "nombre": "Aruba",
+   "grupo": "correo",
+   "fuente": "marca",
+   "archivo": "aruba.png",
+   "oscuro": null,
+   "origen": "https://www.aruba.it/favicon.ico",
+   "licencia": "de la marca",
+   "guia": "https://www.aruba.it/en/press-kit.aspx",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -3.167,
+    -3.167,
+    54.388
+   ],
+   "sha256_original": "98c2dd1f31adf1d6f7b8601a712d10382bde376e32cc0cb73548ca7a81fc9eac",
+   "sha256": "11bf9a121242a5d6a5922e117f7a857489c857dba58dee4bebab45e3139cfaa2"
+  },
+  {
+   "clave": "openai",
+   "nombre": "OpenAI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "openai.svg",
+   "oscuro": "openai-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/openai.svg",
+   "licencia": "MIT",
+   "guia": "https://openai.com/brand/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -0.107,
+    24
+   ],
+   "sha256_original": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+   "sha256": "995e369218c5fe0f31251762f9d0e16ecf942d46796c4c807689738e01cdbb26",
+   "sha256_oscuro": "402cb2e56d2c9ba5a6d5fe2d35417318c357157b2fa2041378128afdbbe5669f"
+  },
+  {
+   "clave": "anthropic",
+   "nombre": "Anthropic",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "anthropic.svg",
+   "oscuro": "anthropic-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/anthropic.svg",
+   "licencia": "MIT",
+   "guia": "https://www.anthropic.com/legal/trademark-guidelines",
+   "tintas": {
+    "currentColor": "#191919"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#F0EEE6"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -0.24,
+    24
+   ],
+   "sha256_original": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+   "sha256": "f3ae06801fad0af1ce50a12203fdf312786262a6dc9cf9c88567d8ea58796ce3",
+   "sha256_oscuro": "d10306eee894964ab3c95ab146d4750fbc8d2d8e4c04dbca0e94bd5ea3b8f330"
+  },
+  {
+   "clave": "claude",
+   "nombre": "Claude",
+   "grupo": "ia",
+   "fuente": "marca",
+   "archivo": "claude.svg",
+   "oscuro": null,
+   "origen": "https://claude.com/icon.svg",
+   "licencia": "de la marca",
+   "guia": "https://www.anthropic.com/legal/trademark-guidelines",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    6.062,
+    6.062,
+    235.876
+   ],
+   "sha256_original": "b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350",
+   "sha256": "1112d44a9f28441980528c41e1ed68c01daf9dea22f9222cf02b6be6c366f098"
+  },
+  {
+   "clave": "deepseek",
+   "nombre": "DeepSeek",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "deepseek.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/deepseek-color.svg",
+   "licencia": "MIT",
+   "guia": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -0.173,
+    24
+   ],
+   "sha256_original": "deba5f98a5c1796e20fcac3149bcd7eb8a32f0bdd04d048819400b1f28bd1439",
+   "sha256": "3482ece8cdb403d29df68232cfa615743fb4af61fe1d833b9080c0043c2a84c5"
+  },
+  {
+   "clave": "mistral",
+   "nombre": "Mistral AI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "mistral.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/mistral-color.svg",
+   "licencia": "MIT",
+   "guia": "https://mistral.ai/brand/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    -0.027,
+    24
+   ],
+   "sha256_original": "722f74b289d95486b43662fe24fa883b333701296f618406cd0ed502299170b6",
+   "sha256": "22e2430974bcfb1dec7c105c1a9f2a5b31ce3faf24ffb3d8b411401c9cf23132"
+  },
+  {
+   "clave": "xai",
+   "nombre": "xAI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "xai.svg",
+   "oscuro": "xai-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/xai.svg",
+   "licencia": "MIT",
+   "guia": "https://spacexsi.com/legal/brand-guidelines",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.987,
+    0.987,
+    22.027
+   ],
+   "sha256_original": "89eb7de9f0d02a41cfecd9109e253d7fd3529e27467dee4254faa67f3ac21451",
+   "sha256": "58f23740e4c049111006e833f884c9d331db39ba27e48d23de50658be2e22ae9",
+   "sha256_oscuro": "579074b7e98c5c9a6947fa980447455b4426bca7e68aeea72626153b5c0f9d96"
+  },
+  {
+   "clave": "grok",
+   "nombre": "Grok",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "grok.svg",
+   "oscuro": "grok-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/grok.svg",
+   "licencia": "MIT",
+   "guia": "https://spacexsi.com/legal/brand-guidelines",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0.027,
+    24
+   ],
+   "sha256_original": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95",
+   "sha256": "205aaa7a21f9ebe99711ce6c2b75380c0da25ad2eab9d3475888f61601ff8526",
+   "sha256_oscuro": "2d0ae70da6519835b0b890b88e3b7202663142b961d89c49439cb23b3a97ef05"
+  },
+  {
+   "clave": "openrouter",
+   "nombre": "OpenRouter",
+   "grupo": "ia",
+   "fuente": "marca",
+   "archivo": "openrouter.svg",
+   "oscuro": "openrouter-oscuro.svg",
+   "origen": "https://openrouter.ai/brand/logos/openrouter-logos.zip",
+   "dentro": "openrouter-logos/transparent/glyph/svg/glyph-grape-square.svg",
+   "licencia": "de la marca",
+   "guia": "https://openrouter.ai/brand",
+   "dentro_oscuro": "openrouter-logos/transparent/glyph/svg/glyph-volt-square.svg",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    121.742,
+    121.173,
+    780.516
+   ],
+   "sha256_original": "e57bf033b668c8bd284e6862d9a5a4c755f9949713205951107aec36f9bb7686",
+   "sha256": "c5b432d7316ba41ffe69686e62cf2381b7277e0704049003e85d3e2a7fb6eec9",
+   "sha256_oscuro": "0364bb83798447eddcf6c131162b9b8bb7c088eb7be0a0f8a66a6679638fb025"
+  },
+  {
+   "clave": "qwen",
+   "nombre": "Qwen",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "qwen.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/qwen-color.svg",
+   "licencia": "MIT",
+   "guia": "https://qwen.ai/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -0.2,
+    0,
+    24
+   ],
+   "sha256_original": "a158a0e3ed5b541e4f91384ece02c3acf0a0d81b7b11a46d77bafb248b09e32c",
+   "sha256": "efd779c30606863f1908c2f3ab20702047c0737e3ae5713aff58d0d81087b1ca"
+  },
+  {
+   "clave": "alibaba",
+   "nombre": "Alibaba Cloud",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "alibaba.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/alibabacloud-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.alibabacloud.com/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0.213,
+    24
+   ],
+   "sha256_original": "73ea97baf919edb3d888a77cd45b21574e190a80124a59e199ea6953a28a959c",
+   "sha256": "68e97d88a16d0810a99432093a3d54f8b1ddce60d7678253284888b123767c68"
+  },
+  {
+   "clave": "meta",
+   "nombre": "Meta",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "meta.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/meta-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.meta.com/brand/resources/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "adf9f2c1a646ccd3a37ca8c2e7e5985d64630cd633f4b95fba393d1d44e0578c",
+   "sha256": "692e63199abf320e2cb6fe5f7cd503ea75bad3e906b1612396364c36a5a245ff"
+  },
+  {
+   "clave": "groq",
+   "nombre": "Groq",
+   "grupo": "ia",
+   "fuente": "marca",
+   "archivo": "groq.svg",
+   "oscuro": null,
+   "origen": "https://groq.com/favicon.svg",
+   "licencia": "de la marca",
+   "guia": "https://groq.com/",
+   "esquinas": true,
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -2.055,
+    -2.22,
+    37.221
+   ],
+   "placa": [
+    0.55,
+    0.385,
+    32.01
+   ],
+   "sha256_original": "62f86752be058119931605a9b068496dc931ccb3d8210614ea373f11fdeef6a1",
+   "sha256": "e9ef6a4e3770882ad284fabd7f581f3aadce8eab3f4e03acbfda24c8737b2d79"
+  },
+  {
+   "clave": "kimi",
+   "nombre": "Kimi",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "kimi.svg",
+   "oscuro": "kimi-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/kimi-color.svg",
+   "licencia": "MIT",
+   "guia": "https://moonshotai.github.io/Branding-Guide",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    2.987,
+    -0.4,
+    20.8
+   ],
+   "sha256_original": "0bdb95375d7c6e90a1850e91cd36770da2bc98fa33ec2d783f4a8fed027da85f",
+   "sha256": "287c1107a0ef5e3339a6ca655d25e1bee871b5c23684dc5b302728b49037c224",
+   "sha256_oscuro": "8c1c83090f6a1cd5d84346c7000cfe0091ba869154f86354c1a4965cdf9b1009"
+  },
+  {
+   "clave": "moonshot",
+   "nombre": "Moonshot AI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "moonshot.svg",
+   "oscuro": "moonshot-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/moonshot.svg",
+   "licencia": "MIT",
+   "guia": "https://moonshotai.github.io/Branding-Guide",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "435f41b74e6a87639b6bf860e9628f20cbe7d6229bece412d548f4cea3081852",
+   "sha256": "e69b9e22b0a1ef37a880990f9015d94a071b7453efd0cbc211d5772b1550dab5",
+   "sha256_oscuro": "186b1a60c6df9ffb8d4f33bf3e47cf3886695f919d8dac66c0d3b2a0fdbd9c33"
+  },
+  {
+   "clave": "zai",
+   "nombre": "Z.ai",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "zai.svg",
+   "oscuro": "zai-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/zai.svg",
+   "licencia": "MIT",
+   "guia": "https://z.ai/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
+   "sha256": "957c3edc4fa91a8dfe7f7aa99e888e14c39629918ec1dec77e39fcd32b49d4fc",
+   "sha256_oscuro": "8b944221eafaf554f9964c403260e8b3582098db90b12655a91a1568b63858ee"
+  },
+  {
+   "clave": "zhipu",
+   "nombre": "Zhipu AI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "zhipu.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/zhipu-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.zhipuai.cn/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "8174e65ff71647d5c705c920c953a82bd723d9e3e42887bdd4ffc9dfe51207a0",
+   "sha256": "b1be5e00fc4f2447abacca3e3b698f0eef7470f36e552b8b2e74190d85ae4132"
+  },
+  {
+   "clave": "minimax",
+   "nombre": "MiniMax",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "minimax.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/minimax-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.minimax.io/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "7f7187fa6d9b341ac5f22f6c5a970523afb439dc45566d64eb4f4b9b604d6b01",
+   "sha256": "44ce50d2ccc82a9e6a35a459457a8e5180982ec8b05086f96955c854315edef5"
+  },
+  {
+   "clave": "cohere",
+   "nombre": "Cohere",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "cohere.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/cohere-color.svg",
+   "licencia": "MIT",
+   "guia": "https://cohere.com/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.201,
+    0.201,
+    23.599
+   ],
+   "sha256_original": "84d0ee3cbe66f030e5a18cb2c86da9166ab2137c7a98781693bb1fbf31e392b9",
+   "sha256": "407e69f4f175e3ffc8e7b77dad4dfec06dad1a9e70103d8cd2daa5821abb2020"
+  },
+  {
+   "clave": "perplexity",
+   "nombre": "Perplexity",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "perplexity.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/perplexity-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.perplexity.ai/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "8353f3ab20822f1a933224b0ea32cc39f0c32d5740f4af8c254b0f418e0a3a70",
+   "sha256": "86b590258666882f2e764c281474eb2a151e3546d2a4654e26792a9cf5489f79"
+  },
+  {
+   "clave": "huggingface",
+   "nombre": "Hugging Face",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "huggingface.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/huggingface-color.svg",
+   "licencia": "MIT",
+   "guia": "https://huggingface.co/brand",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.66,
+    0.66,
+    22.679
+   ],
+   "sha256_original": "5d39d66bb6c9b026d3cb5de7bd9978dad3906570df2aca8f00078a6f8a3d0f5e",
+   "sha256": "e44b80b7aa20faa83f20d03c04ddf99cffbb73ee5346dc886d5b9f4fe77c43fd"
+  },
+  {
+   "clave": "together",
+   "nombre": "Together AI",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "together.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/together-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.together.ai/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0.693,
+    24
+   ],
+   "sha256_original": "27ccaf118a431c386b88418a34a4346afd9638dde10e3f2295db2eec1fa5898a",
+   "sha256": "4ef2ca591b022e7880b43a72a8b48835a483731be3f027b8759bfa32c5b04d9b"
+  },
+  {
+   "clave": "cerebras",
+   "nombre": "Cerebras",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "cerebras.svg",
+   "oscuro": "cerebras-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/cerebras-color.svg",
+   "licencia": "MIT",
+   "guia": "https://www.cerebras.ai/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.88,
+    1.28,
+    21.44
+   ],
+   "sha256_original": "355c2225284cd06c9cf4246110b60cb21bc86039872981e1be6bb82deec2ffa7",
+   "sha256": "9f9f576870108cd57c5859b147349b07415c4b2123268d32f1105563586533de",
+   "sha256_oscuro": "a847c58db30e9356f38e25bfccd49cb7ececc36f2d45d92f8772df066bb365a6"
+  },
+  {
+   "clave": "ollama",
+   "nombre": "Ollama",
+   "grupo": "ia",
+   "fuente": "lobe-icons",
+   "archivo": "ollama.svg",
+   "oscuro": "ollama-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/ollama.svg",
+   "licencia": "MIT",
+   "guia": "https://ollama.com/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.987,
+    0.987,
+    22.027
+   ],
+   "sha256_original": "3a268218fb2e6e81fa31df70f70b51331625047794db81db21d35359428fae7a",
+   "sha256": "85bd0dd73da51e8e2f74b156a82cb3b98b72c5f1e41da969eb8542c3d7b31631",
+   "sha256_oscuro": "942eb2a4dfe7867050e8782d149a162d7052c2eaab72d3d193e43f4543bc329e"
+  },
+  {
+   "clave": "lmstudio",
+   "nombre": "LM Studio",
+   "grupo": "ia",
+   "fuente": "marca",
+   "archivo": "lmstudio.png",
+   "oscuro": null,
+   "origen": "https://lmstudio.ai/assets/marketing/logo-192x192.png",
+   "licencia": "de la marca",
+   "guia": "https://lmstudio.ai/",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -15.628,
+    -15.628,
+    223.256
+   ],
+   "sha256_original": "e79ff2ac0fece5c0a76fcb8b20a29226794d11824ee7c7a2f521dcde0f88e12b",
+   "sha256": "051b10b15497cf0a3b1bf093947d5894e8944bf701d3c0068d11e0b1a64c9e4a"
+  },
+  {
+   "clave": "llamacpp",
+   "nombre": "llama.cpp",
+   "grupo": "ia",
+   "fuente": "marca",
+   "archivo": "llamacpp.svg",
+   "oscuro": "llamacpp-oscuro.svg",
+   "origen": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/ui/lib/ui/static/favicon.svg",
+   "licencia": "MIT",
+   "guia": "https://github.com/ggml-org/llama.cpp",
+   "tintas_oscuro": {
+    "#111111": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    25.316,
+    17.636,
+    461.369
+   ],
+   "sha256_original": "5ab26e56914d750a73010b8a65f1cc81394ddcae46f90e4681023f459ab33b06",
+   "sha256": "807fc7eae44f0f019b095fd073216f2fabd313561bf06aa096fe93b13e8d4bd8",
+   "sha256_oscuro": "6d2e3078490b9c30a5c2ba3ad5f1f9964df63136fa6dcfd529e014093934cccf"
+  },
+  {
+   "clave": "whatsapp",
+   "nombre": "WhatsApp Business",
+   "grupo": "otros",
+   "fuente": "simple-icons",
+   "archivo": "whatsapp.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.41.0.tgz",
+   "dentro": "package/icons/whatsapp.svg",
+   "licencia": "CC0 1.0",
+   "guia": "https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/",
+   "tintas": {
+    "currentColor": "#25D366"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0,
+    24
+   ],
+   "sha256_original": "8fb209a53a61618c3483594b3e070481a35575d6aaecbe00a6fe386670c8fb1c",
+   "sha256": "1811e83296584ac21ec2508dd86ce267b6cacb33413fed90f06842b6b3a48b69"
+  },
+  {
+   "clave": "make",
+   "nombre": "Make",
+   "grupo": "otros",
+   "fuente": "lobe-icons",
+   "archivo": "make.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/make-color.svg",
+   "licencia": "MIT",
+   "guia": "https://cdn.make.com/cms/documents/brand-guidelines.pdf",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0,
+    0.12,
+    24
+   ],
+   "sha256_original": "d259980db0fe9cf65fc592779942f7bb411f33f636c8ca5ffd0801dc04837dbf",
+   "sha256": "ba290097351cfbe15076df81bdfab73771e82cd5bf350391951ab38c3c15a918"
+  },
+  {
+   "clave": "n8n",
+   "nombre": "n8n",
+   "grupo": "otros",
+   "fuente": "marca",
+   "archivo": "n8n.svg",
+   "oscuro": null,
+   "origen": "https://guidelines.n8n.design/downloads/logo/n8n-symbol-pack.zip",
+   "dentro": "symbol/n8n-symbol-black.svg",
+   "licencia": "de la marca",
+   "guia": "https://guidelines.n8n.design/logo",
+   "fondo": "#FF91AC",
+   "margen": 0.8,
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -54.0,
+    -126.0,
+    348.0
+   ],
+   "placa": [
+    -30.0,
+    -102.0,
+    300.0
+   ],
+   "sha256_original": "13339446e29ead0ee2d5b9cb134b5adf1bccf0ceac0af5007155dce869812ae1",
+   "sha256": "b681290db4a63647418124cf08b450c3353d1bd9847a2c61fb9a99a68dde83e0"
+  },
+  {
+   "clave": "zapier",
+   "nombre": "Zapier",
+   "grupo": "otros",
+   "fuente": "simple-icons",
+   "archivo": "zapier.svg",
+   "oscuro": null,
+   "origen": "https://registry.npmjs.org/simple-icons/-/simple-icons-16.41.0.tgz",
+   "dentro": "package/icons/zapier.svg",
+   "licencia": "CC0 1.0",
+   "guia": "https://brand.zapier.com/",
+   "tintas": {
+    "currentColor": "#FF4F00"
+   },
+   "fondo": "#FFFFFF",
+   "fecha": "2026-12-25",
+   "encuadre": [
+    -1.754,
+    -1.754,
+    27.508
+   ],
+   "placa": [
+    0.0,
+    0.0,
+    24.0
+   ],
+   "sha256_original": "51fa9cca6198c74f924600e6972520541261e2f74ff80b6bec5bbd60a4bdcc73",
+   "sha256": "cd03fbd63019f1b5a56ba86cb5646496941d42413adb5585ffc668f59fefb19d"
+  },
+  {
+   "clave": "mcp",
+   "nombre": "Model Context Protocol",
+   "grupo": "otros",
+   "fuente": "lobe-icons",
+   "archivo": "mcp.svg",
+   "oscuro": "mcp-oscuro.svg",
+   "origen": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+   "dentro": "package/icons/mcp.svg",
+   "licencia": "MIT",
+   "guia": "https://modelcontextprotocol.io/",
+   "tintas": {
+    "currentColor": "#111111"
+   },
+   "tintas_oscuro": {
+    "currentColor": "#FFFFFF"
+   },
+   "fecha": "2026-12-25",
+   "encuadre": [
+    0.027,
+    0,
+    23.947
+   ],
+   "sha256_original": "8670df38c9558de3cdd98d8b39ee6cbaf1c929377cffc5952e9b02f9bf9429b3",
+   "sha256": "360c07113464dfb4a2f8687042cf860c3aeced58e7165f9be90ed822ea644c69",
+   "sha256_oscuro": "ef939d68c1d25abde8fa27719706b81767f1ff116a822076460a1554fa935388"
+  },
+  {
+   "clave": "imap",
+   "nombre": "Correo por IMAP",
+   "grupo": "correo",
+   "fuente": "propio",
+   "archivo": "imap.svg",
+   "oscuro": null,
+   "origen": "",
+   "licencia": "la del proyecto",
+   "guia": "",
+   "fecha": "2026-12-25",
+   "sha256": "636a3600b9dd9375049ed082785f42520c9cc61a51583de1d154720939f18d86"
+  },
+  {
+   "clave": "servidor",
+   "nombre": "Servidor propio",
+   "grupo": "ia",
+   "fuente": "propio",
+   "archivo": "servidor.svg",
+   "oscuro": null,
+   "origen": "",
+   "licencia": "la del proyecto",
+   "guia": "",
+   "fecha": "2026-12-25",
+   "sha256": "4c7386a9eacb3a8427694b2de5a6e1d186163061b033ab23f3b561762c8c45d4"
+  }
+ ]
+}

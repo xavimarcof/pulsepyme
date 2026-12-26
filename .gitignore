@@ -1,0 +1,18 @@
+/target/
+/.cargo/
+/.rustup/
+/.test/
+*.log
+*.redb*
+*.sock
+*.env
+.env*
+*.key
+*.gpg
+*.pem
+*.eml
+# Avisos inventados con los que se prueban los correos devueltos.
+!/src/mail/bounce/avisos/*.eml
+*.pdf
+/import-tmp/
+__pycache__/

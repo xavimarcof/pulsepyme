@@ -1,0 +1,41 @@
+Return-Path: <>
+From: MAILER-DAEMON@mx.talleres.example (Mail Delivery System)
+Subject: Delayed Mail (still being retried)
+To: hola@talleres.example
+Auto-Submitted: auto-replied
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status; boundary="AAA.1766394734/mx.talleres.example"
+
+--AAA.1766394734/mx.talleres.example
+Content-Type: text/plain; charset=us-ascii
+
+####################################################################
+# THIS IS A WARNING ONLY.  YOU DO NOT NEED TO RESEND YOUR MESSAGE. #
+####################################################################
+
+<luis@gestoria-pardo.example>: connect to mx.gestoria-pardo.example[203.0.113.7]:25:
+    Connection timed out
+
+--AAA.1766394734/mx.talleres.example
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mx.talleres.example
+Arrival-Date: Tue, 22 Dec 2026 10:12:12 +0100 (CET)
+
+Final-Recipient: rfc822; luis@gestoria-pardo.example
+Original-Recipient: rfc822;luis@gestoria-pardo.example
+Action: delayed
+Status: 4.4.1
+Diagnostic-Code: X-Postfix; connect to mx.gestoria-pardo.example[203.0.113.7]:25: Connection timed out
+Will-Retry-Until: Sun, 27 Dec 2026 10:12:12 +0100 (CET)
+
+--AAA.1766394734/mx.talleres.example
+Content-Type: text/rfc822-headers
+
+Return-Path: <hola@talleres.example>
+From: Talleres <hola@talleres.example>
+To: luis@gestoria-pardo.example
+Subject: Tarifas
+Message-ID: <retraso.7@crm.mostrador>
+
+--AAA.1766394734/mx.talleres.example--

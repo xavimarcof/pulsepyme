@@ -1,0 +1,1390 @@
+{
+ "revisado": "2026-12-22",
+ "proveedores": [
+  {
+   "clave": "gmail",
+   "nombre": "Gmail",
+   "logo": "gmail",
+   "tarjeta": true,
+   "dominios": [
+    "gmail.com",
+    "googlemail.com"
+   ],
+   "mx": [],
+   "acceso": [
+    "google",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.gmail.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.gmail.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.gmail.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 587",
+     "imap": {
+      "host": "imap.gmail.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.gmail.com",
+      "puerto": 587,
+      "tls": "starttls"
+     },
+     "pop3": {
+      "host": "pop.gmail.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "server",
+   "ayuda": {
+    "titulo": "Conectar tu cuenta de Gmail",
+    "pasos": [
+     "Pulsa el botón para continuar en Google.",
+     "Elige la cuenta de Gmail que quieres conectar.",
+     "Revisa los permisos y acéptalos todos. Si dejas alguno sin marcar, el CRM no podrá leer o enviar tu correo."
+    ],
+    "url": "https://support.google.com/mail/answer/7126229?hl=es"
+   },
+   "ayuda_app": {
+    "titulo": "Crea una contraseña de aplicación",
+    "pasos": [
+     "Entra en tu cuenta de Google, en «Contraseñas de aplicaciones». Si no aparece, activa antes la verificación en dos pasos.",
+     "Escribe un nombre, por ejemplo «CRM», y pulsa «Crear».",
+     "Copia la contraseña de 16 letras que aparece y pégala aquí. No es la contraseña con la que entras en Google."
+    ],
+    "url": "https://myaccount.google.com/apppasswords"
+   },
+   "avisos": [
+    "Google anula las contraseñas de aplicación cuando cambias la de tu cuenta: entonces hay que crear otra.",
+    "Una cuenta de Gmail personal puede enviar hasta 500 mensajes al día."
+   ],
+   "fuentes": [
+    "https://developers.google.com/workspace/gmail/imap/imap-smtp",
+    "https://support.google.com/mail/answer/7126229?hl=es",
+    "https://support.google.com/mail/answer/7104828?hl=es",
+    "https://support.google.com/accounts/answer/185833?hl=es",
+    "https://support.google.com/mail/answer/22839?hl=es",
+    "https://support.google.com/mail/answer/78892?hl=es"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "workspace",
+   "nombre": "Google Workspace",
+   "logo": "workspace",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [
+    "google.com",
+    "googlemail.com"
+   ],
+   "acceso": [
+    "google",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.gmail.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.gmail.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.gmail.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 587",
+     "imap": {
+      "host": "imap.gmail.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.gmail.com",
+      "puerto": 587,
+      "tls": "starttls"
+     },
+     "pop3": {
+      "host": "pop.gmail.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "server",
+   "ayuda": {
+    "titulo": "Conectar el correo de tu empresa en Google",
+    "pasos": [
+     "Pulsa el botón para continuar en Google.",
+     "Elige la cuenta de tu empresa, no la personal.",
+     "Revisa los permisos y acéptalos todos."
+    ],
+    "url": "https://knowledge.workspace.google.com/admin/sync/set-up-gmail-with-a-third-party-email-client?hl=es"
+   },
+   "ayuda_app": {
+    "titulo": "Crea una contraseña de aplicación",
+    "pasos": [
+     "Quien administra Google Workspace tiene que permitir IMAP para todos los clientes de correo, en la consola de administración.",
+     "Entra en tu cuenta de Google, en «Contraseñas de aplicaciones». Si no aparece, activa antes la verificación en dos pasos.",
+     "Escribe un nombre, por ejemplo «CRM», y pulsa «Crear».",
+     "Copia la contraseña de 16 letras que aparece y pégala aquí. No es la contraseña con la que entras en Google."
+    ],
+    "url": "https://myaccount.google.com/apppasswords"
+   },
+   "avisos": [
+    "Si no aparece «Contraseñas de aplicaciones», tu organización las tiene desactivadas.",
+    "Google anula las contraseñas de aplicación cuando cambias la de tu cuenta: entonces hay que crear otra.",
+    "Google Workspace permite enviar hasta 2.000 mensajes al día por usuario. Las cuentas de prueba, hasta 500."
+   ],
+   "fuentes": [
+    "https://knowledge.workspace.google.com/admin/sync/set-up-gmail-with-a-third-party-email-client?hl=es",
+    "https://knowledge.workspace.google.com/admin/sync/turn-pop-and-imap-on-or-off-for-users?hl=es",
+    "https://knowledge.workspace.google.com/admin/sync/transition-from-less-secure-apps-to-oauth?hl=es",
+    "https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace?hl=es",
+    "https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace?hl=es",
+    "https://developers.google.com/workspace/gmail/imap/imap-smtp"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "outlook",
+   "nombre": "Outlook.com y Hotmail",
+   "logo": "outlook",
+   "tarjeta": true,
+   "dominios": [
+    "outlook.com",
+    "outlook.es",
+    "hotmail.com",
+    "hotmail.es",
+    "live.com",
+    "msn.com"
+   ],
+   "mx": [
+    "olc.protection.outlook.com"
+   ],
+   "acceso": [
+    "oauth"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "outlook.office365.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp-mail.outlook.com",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": {
+    "host": "outlook.office365.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Activa IMAP antes de conectar",
+    "pasos": [
+     "Entra en Outlook.com desde el navegador.",
+     "Abre Configuración, después Correo y Reenvío e IMAP.",
+     "Activa la opción que permite a dispositivos y aplicaciones usar IMAP.",
+     "Pulsa Guardar.",
+     "Vuelve aquí y continúa en Microsoft para dar permiso."
+    ],
+    "url": "https://support.microsoft.com/es-es/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040"
+   },
+   "avisos": [
+    "Microsoft ya no admite la contraseña normal en otras aplicaciones. Hay que dar permiso desde su página.",
+    "Las cuentas nuevas empiezan con un límite de envío bajo, que Microsoft amplía con el uso."
+   ],
+   "fuentes": [
+    "https://support.microsoft.com/es-es/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040",
+    "https://support.microsoft.com/en-us/office/modern-authentication-methods-now-needed-to-continue-syncing-outlook-email-in-non-microsoft-email-apps-c5d65390-9676-4763-b41f-d7986499a90d",
+    "https://support.microsoft.com/en-us/office/sending-limits-in-outlook-com-279ee200-594c-40f0-9ec8-bb6af7735c2e",
+    "https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "microsoft365",
+   "nombre": "Microsoft 365",
+   "logo": "microsoft365",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [
+    "mail.protection.outlook.com",
+    "mx.microsoft"
+   ],
+   "acceso": [
+    "oauth"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "outlook.office365.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.office365.com",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": {
+    "host": "outlook.office365.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "server",
+   "ayuda": {
+    "titulo": "Pide ayuda a quien administra Microsoft 365",
+    "pasos": [
+     "Pide que apruebe esta aplicación para tu empresa. Con la configuración por defecto, Microsoft exige esa aprobación.",
+     "Pide que active «SMTP autenticado» e IMAP en tu buzón.",
+     "Cuando esté hecho, continúa en Microsoft con la cuenta de tu empresa."
+    ],
+    "url": "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission"
+   },
+   "avisos": [
+    "Microsoft ya no admite la contraseña del buzón para leer el correo desde otras aplicaciones. Hay que dar permiso desde su página.",
+    "Si Microsoft te dice que necesitas la aprobación de un administrador, no es un error del CRM.",
+    "Microsoft permite 30 mensajes por minuto y 10.000 destinatarios al día por buzón."
+   ],
+   "fuentes": [
+    "https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+    "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",
+    "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/pop3-and-imap4/pop3-and-imap4",
+    "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-basic-authentication-exchange-online",
+    "https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078",
+    "https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835",
+    "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies",
+    "https://learn.microsoft.com/en-us/troubleshoot/exchange/send-emails/smtp-submission-improvements",
+    "https://learn.microsoft.com/en-us/office365/servicedescriptions/exchange-online-service-description/exchange-online-limits"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "hostinger",
+   "nombre": "Hostinger",
+   "logo": "hostinger",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [
+    "hostinger.com"
+   ],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.hostinger.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.hostinger.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.hostinger.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 587",
+     "imap": {
+      "host": "imap.hostinger.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.hostinger.com",
+      "puerto": 587,
+      "tls": "starttls"
+     },
+     "pop3": {
+      "host": "pop.hostinger.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón, no la de tu cuenta de Hostinger.",
+     "Si no la recuerdas, cámbiala en el panel de Hostinger, en el apartado de correo."
+    ],
+    "url": "https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/"
+   },
+   "avisos": [
+    "Según el plan, cada buzón puede enviar 1.000 o 3.000 mensajes al día. Las versiones de prueba, 100.",
+    "Si tu plan es Titan Mail o el correo de cPanel, los servidores son otros. Elige «Otro proveedor»."
+   ],
+   "fuentes": [
+    "https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/",
+    "https://www.hostinger.com/support/4625828-parameters-and-limits-of-hostinger-email/",
+    "https://www.hostinger.com/support/4407237-hostinger-email-mx-records/"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "icloud",
+   "nombre": "iCloud Mail",
+   "logo": "icloud",
+   "tarjeta": true,
+   "dominios": [
+    "icloud.com",
+    "me.com",
+    "mac.com"
+   ],
+   "mx": [
+    "mail.icloud.com"
+   ],
+   "acceso": [
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.mail.me.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.mail.me.com",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": null,
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Crea una contraseña específica para el CRM",
+    "pasos": [
+     "Comprueba que tu cuenta de Apple tiene activada la autenticación de doble factor.",
+     "Entra en account.apple.com con tu cuenta de Apple.",
+     "Abre Inicio de sesión y seguridad y pulsa Contraseñas específicas para apps.",
+     "Pulsa Generar una contraseña específica para la app y ponle un nombre, por ejemplo CRM.",
+     "Copia la contraseña y pégala aquí."
+    ],
+    "url": "https://support.apple.com/es-es/102654"
+   },
+   "avisos": [
+    "La contraseña normal de tu cuenta de Apple no funciona aquí.",
+    "Si cambias la contraseña de tu cuenta de Apple, tendrás que crear otra contraseña específica.",
+    "iCloud permite hasta 1.000 mensajes y 1.000 destinatarios al día. No admite POP3."
+   ],
+   "fuentes": [
+    "https://support.apple.com/es-es/102525",
+    "https://support.apple.com/es-es/102654",
+    "https://support.apple.com/es-es/102198",
+    "https://support.apple.com/es-es/102374"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "yahoo",
+   "nombre": "Yahoo Mail",
+   "logo": "yahoo",
+   "tarjeta": true,
+   "dominios": [
+    "yahoo.com",
+    "yahoo.es",
+    "ymail.com",
+    "rocketmail.com"
+   ],
+   "mx": [],
+   "acceso": [
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.mail.yahoo.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.mail.yahoo.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.mail.yahoo.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 587",
+     "imap": {
+      "host": "imap.mail.yahoo.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.mail.yahoo.com",
+      "puerto": 587,
+      "tls": "starttls"
+     },
+     "pop3": {
+      "host": "pop.mail.yahoo.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Crea una contraseña de aplicación",
+    "pasos": [
+     "Entra en la página de seguridad de tu cuenta de Yahoo.",
+     "En Conexiones externas pulsa Crear contraseña de aplicación.",
+     "Escribe un nombre, por ejemplo CRM, y pulsa Generar contraseña.",
+     "Copia la contraseña y pégala aquí."
+    ],
+    "url": "https://es.ayuda.yahoo.com/kb/SLN15241.html"
+   },
+   "avisos": [
+    "La contraseña normal de Yahoo no funciona aquí.",
+    "Yahoo no ofrece contraseñas de aplicación a todas las cuentas. Si no ves la opción, esa cuenta no se puede conectar así.",
+    "Hazlo desde un navegador que ya uses habitualmente con Yahoo, sin modo incógnito."
+   ],
+   "fuentes": [
+    "https://help.yahoo.com/kb/SLN4075.html",
+    "https://help.yahoo.com/kb/SLN4724.html",
+    "https://es.ayuda.yahoo.com/kb/SLN15241.html",
+    "https://help.yahoo.com/kb/SLN3353.html"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "zoho",
+   "nombre": "Zoho Mail",
+   "logo": "zoho",
+   "tarjeta": true,
+   "dominios": [
+    "zohomail.eu",
+    "zohomail.com",
+    "zoho.eu",
+    "zoho.com"
+   ],
+   "mx": [
+    "zoho.eu",
+    "zoho.com"
+   ],
+   "acceso": [
+    "clave",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imappro.zoho.eu",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtppro.zoho.eu",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "poppro.zoho.eu",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Unión Europea, cuenta personal o plan gratuito",
+     "imap": {
+      "host": "imap.zoho.eu",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.zoho.eu",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "pop.zoho.eu",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    },
+    {
+     "nombre": "Resto del mundo, empresa con dominio propio",
+     "imap": {
+      "host": "imappro.zoho.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtppro.zoho.com",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "poppro.zoho.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    },
+    {
+     "nombre": "Resto del mundo, cuenta personal o plan gratuito",
+     "imap": {
+      "host": "imap.zoho.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.zoho.com",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "pop.zoho.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Activa IMAP antes de conectar",
+    "pasos": [
+     "Entra en Zoho Mail desde el navegador.",
+     "Abre Configuración, después Cuentas de correo, y elige tu dirección.",
+     "En el apartado IMAP marca Acceso IMAP y pulsa Guardar.",
+     "En esa misma pantalla, mira los datos del servidor. Si terminan en .com, elige aquí la opción «Resto del mundo».",
+     "Si usas verificación en dos pasos, crea una contraseña de aplicación en tu cuenta de Zoho, en Seguridad, Contraseñas de aplicación, y pégala aquí."
+    ],
+    "url": "https://www.zoho.com/mail/help/imap-access.html"
+   },
+   "avisos": [
+    "El plan gratuito de Zoho no incluye IMAP ni POP3.",
+    "Hay servidores distintos según la región y el tipo de cuenta. Las cuentas personales y las de organizaciones gratuitas usan otros. Comprueba los tuyos en la configuración de Zoho.",
+    "Si entras en Zoho con Google, Facebook u otro servicio, crea antes una contraseña propia en Zoho.",
+    "Si es el correo de una empresa, quien administra Zoho puede tener que permitir IMAP."
+   ],
+   "fuentes": [
+    "https://www.zoho.com/mail/help/imap-access.html",
+    "https://www.zoho.com/mail/help/zoho-smtp.html",
+    "https://www.zoho.com/mail/help/pop-access.html",
+    "https://www.zoho.com/mail/help/adminconsole/two-factor-authentication.html",
+    "https://www.zoho.com/mail/help/adminconsole/configure-email-delivery.html",
+    "https://www.zoho.com/mail/help/usage-policy.html",
+    "https://www.zoho.com/mail/zohomail-pricing.html",
+    "https://help.zoho.com/portal/fr/community/topic/which-imap-settings-are-correct",
+    "https://help.zoho.com/portal/en/community/topic/suddenly-cant-send-outgoing-mail-smtp"
+   ],
+   "verificado": false
+  },
+  {
+   "clave": "proton",
+   "nombre": "Proton Mail",
+   "logo": "proton",
+   "tarjeta": false,
+   "dominios": [
+    "proton.me",
+    "protonmail.com",
+    "pm.me"
+   ],
+   "mx": [
+    "protonmail.ch"
+   ],
+   "acceso": [
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": null,
+   "smtp": {
+    "host": "smtp.protonmail.ch",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": null,
+   "alternativas": [],
+   "enviados": "server",
+   "ayuda": {
+    "titulo": "Por qué no se puede conectar",
+    "pasos": [
+     "Proton cifra el correo y solo permite leerlo desde sus aplicaciones o con Proton Mail Bridge.",
+     "Bridge es un programa que funciona en tu propio ordenador. El CRM está en un servidor y no puede llegar a él.",
+     "Si necesitas ese correo en el CRM, usa un buzón de otro proveedor."
+    ],
+    "url": "https://proton.me/support/imap-smtp-and-pop3-setup"
+   },
+   "avisos": [
+    "El CRM no puede leer el correo de Proton.",
+    "Proton sí permite que otra aplicación envíe correo con un token SMTP. Solo sirve para direcciones con dominio propio en planes de pago.",
+    "Los mensajes enviados con ese token no llevan cifrado de extremo a extremo."
+   ],
+   "fuentes": [
+    "https://proton.me/support/imap-smtp-and-pop3-setup",
+    "https://proton.me/support/smtp-submission",
+    "https://proton.me/mail/bridge"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "ionos",
+   "nombre": "IONOS",
+   "logo": "ionos",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [
+    "ionos.es"
+   ],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.ionos.es",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.ionos.es",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": {
+    "host": "pop.ionos.es",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón, no la de tu cuenta de cliente de IONOS.",
+     "Si no la recuerdas, cámbiala en tu cuenta de IONOS, en el apartado de correo."
+    ],
+    "url": "https://www.ionos.es/ayuda/correo/"
+   },
+   "avisos": [
+    "Estos servidores son los de IONOS España."
+   ],
+   "fuentes": [
+    "https://www.ionos.es/ayuda/correo/microsoftr-outlook/configurar-manualmente-una-cuenta-de-correo-en-microsoft-outlook-2013/",
+    "https://www.ionos.es/ayuda/correo/gestionar-correos-en-smartphones-android/configurar-una-cuenta-de-correo-en-un-dispositivo-android-android-6-marshmallow-y-android-5-lollipop/",
+    "https://www.ionos.es/ayuda/correo/solucion-de-problemas-correo-basiccorreo-profesional/modificar-los-registros-mx-para-la-recepcion-de-correo-electronico-con-los-servidores-de-correo-ionos/"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "ovh",
+   "nombre": "OVHcloud",
+   "logo": "ovh",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [
+    "mail.ovh.net"
+   ],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.mail.ovh.net",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.mail.ovh.net",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.mail.ovh.net",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Servidor clásico ssl0.ovh.net",
+     "imap": {
+      "host": "ssl0.ovh.net",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "ssl0.ovh.net",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "ssl0.ovh.net",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón, no la de tu cuenta de cliente de OVHcloud.",
+     "Estos datos sirven para MX Plan y Zimbra."
+    ],
+    "url": "https://docs.ovhcloud.com/es/guides/web-cloud/email-and-collaborative-solutions/mx-plan/email-generalities"
+   },
+   "avisos": [
+    "Si tienes Email Pro o Exchange, el servidor es otro. Lo encontrarás en tu área de cliente. Tiene la forma pro1.mail.ovh.net o ex1.mail.ovh.net, con el número que te corresponda. Escríbelo en Configuración avanzada, con salida por el puerto 587 y STARTTLS.",
+    "MX Plan permite enviar unos 200 mensajes por hora y buzón."
+   ],
+   "fuentes": [
+    "https://docs.ovhcloud.com/es/guides/web-cloud/email-and-collaborative-solutions/mx-plan/email-generalities",
+    "https://docs.ovhcloud.com/es/guides/web-cloud/email-and-collaborative-solutions/zimbra/mail-apps",
+    "https://docs.ovhcloud.com/es/guides/web-cloud/email-and-collaborative-solutions/email-pro/how-to-configure-thunderbird",
+    "https://docs.ovhcloud.com/es/guides/web-cloud/email-and-collaborative-solutions/microsoft-exchange/how-to-configure-thunderbird-windows",
+    "https://docs.ovhcloud.com/es/guides/web-cloud/domains/dns-zone-mx",
+    "https://docs.ovhcloud.com/en/guides/web-cloud/web-hosting/email-sending-best-practices"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "arsys",
+   "nombre": "Arsys",
+   "logo": "arsys",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.serviciodecorreo.es",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.serviciodecorreo.es",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.serviciodecorreo.es",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón, no la de tu área de cliente de Arsys."
+    ],
+    "url": "https://www.arsys.es/soporte/correo/correo-electronico-datos-configuracion"
+   },
+   "avisos": [],
+   "fuentes": [
+    "https://www.arsys.es/soporte/correo/correo-electronico-datos-configuracion",
+    "https://www.arsys.es/blog/configurar-correo-arsys-en-gmail"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "dinahosting",
+   "nombre": "Dinahosting",
+   "logo": "dinahosting",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": null,
+   "smtp": null,
+   "pop3": null,
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Busca tu servidor de correo seguro",
+    "pasos": [
+     "Entra en el Panel de Control de Dinahosting y comprueba que la opción TLS del correo está activada.",
+     "Anota el servidor de correo seguro. Tiene la forma tuempresa-es.correoseguro.dinaserver.com, con tu dominio y un guion en lugar del punto.",
+     "Escríbelo aquí como servidor de entrada con el puerto 993 y como servidor de salida con el puerto 465.",
+     "El usuario es tu dirección completa. La contraseña es la del buzón."
+    ],
+    "url": "https://dinahosting.com/ayuda/ios-18-como-configuro-mi-cuenta-de-correo-en-ios-18/"
+   },
+   "avisos": [
+    "Para envíos a muchas personas, Dinahosting pide no pasar de 180 destinatarios por hora."
+   ],
+   "fuentes": [
+    "https://dinahosting.com/ayuda/ios-18-como-configuro-mi-cuenta-de-correo-en-ios-18/",
+    "https://dinahosting.com/ayuda/por-que-mi-hosting-esta-en-cuarentena/"
+   ],
+   "verificado": true,
+   "plantilla": {
+    "imap": {
+     "host": "{dominio_guiones}.correoseguro.dinaserver.com",
+     "puerto": 993,
+     "tls": "tls"
+    },
+    "smtp": {
+     "host": "{dominio_guiones}.correoseguro.dinaserver.com",
+     "puerto": 465,
+     "tls": "tls"
+    },
+    "pop3": null
+   }
+  },
+  {
+   "clave": "cdmon",
+   "nombre": "cdmon",
+   "logo": "cdmon",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": null,
+   "smtp": null,
+   "pop3": null,
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Los servidores llevan tu propio dominio",
+    "pasos": [
+     "Servidor de entrada: imap. seguido de tu dominio, por ejemplo imap.tuempresa.es, con el puerto 993.",
+     "Servidor de salida: smtp. seguido de tu dominio, por ejemplo smtp.tuempresa.es, con el puerto 465.",
+     "El usuario es tu dirección completa. La contraseña es la del buzón."
+    ],
+    "url": "https://helpdesk.cdmon.com/portal/en/kb/articles/how-to-add-cdmon-email-in-outlook-new-version-2024"
+   },
+   "avisos": [
+    "Si la comprobación avisa de un certificado no válido, pregunta a cdmon qué nombre de servidor seguro te corresponde. El CRM no acepta certificados dudosos.",
+    "Si gestionas tu dominio en otro proveedor, tienen que existir los registros imap y smtp que indica cdmon."
+   ],
+   "fuentes": [
+    "https://helpdesk.cdmon.com/portal/en/kb/articles/how-to-add-cdmon-email-in-outlook-new-version-2024",
+    "https://helpdesk.cdmon.com/portal/es/kb/articles/c%C3%B3mo-configurar-los-servicios-de-cdmon-con-el-dns-externo"
+   ],
+   "verificado": true,
+   "plantilla": {
+    "imap": {
+     "host": "imap.{dominio}",
+     "puerto": 993,
+     "tls": "tls"
+    },
+    "smtp": {
+     "host": "smtp.{dominio}",
+     "puerto": 465,
+     "tls": "tls"
+    },
+    "pop3": null
+   }
+  },
+  {
+   "clave": "nominalia",
+   "nombre": "Nominalia",
+   "logo": "nominalia",
+   "tarjeta": true,
+   "dominios": [],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "pop.securemail.pro",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "authsmtp.securemail.pro",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.securemail.pro",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón, no la de tu área de cliente de Nominalia.",
+     "El servidor de entrada se llama pop.securemail.pro también para IMAP. Es correcto."
+    ],
+    "url": "https://www.nominalia.com/help/email-servidores-de-correo-de-nominalia/"
+   },
+   "avisos": [
+    "El plan Email Personal incluye 500 envíos al día desde otras aplicaciones y el plan Email Professional, 1.000."
+   ],
+   "fuentes": [
+    "https://www.nominalia.com/help/email-servidores-de-correo-de-nominalia/",
+    "https://www.nominalia.com/help/como-configurar-el-correo-en-outlook-2024-de-forma-manual/",
+    "https://www.nominalia.com/email/comparativa/"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "movistar",
+   "nombre": "Movistar",
+   "logo": "movistar",
+   "tarjeta": false,
+   "dominios": [
+    "movistar.es"
+   ],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.movistar.es",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": null,
+   "pop3": {
+    "host": "pop3.movistar.es",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Esta cuenta solo podrá recibir",
+    "pasos": [
+     "Usa la contraseña del buzón.",
+     "Marca «Solo recibir» en Configuración avanzada.",
+     "Para enviar desde el CRM, conecta además un buzón de otro proveedor."
+    ],
+    "url": "https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425"
+   },
+   "avisos": [
+    "Movistar solo ofrece el envío por el puerto 25. El CRM no lo admite por seguridad, así que esta cuenta no puede enviar."
+   ],
+   "fuentes": [
+    "https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "telefonica",
+   "nombre": "Telefónica",
+   "logo": "telefonica",
+   "tarjeta": false,
+   "dominios": [
+    "telefonica.net",
+    "infonegocio.com"
+   ],
+   "mx": [],
+   "acceso": [
+    "clave"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.telefonica.net",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": null,
+   "pop3": {
+    "host": "pop3.telefonica.net",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Esta cuenta solo podrá recibir",
+    "pasos": [
+     "Usa la contraseña del buzón.",
+     "Marca «Solo recibir» en Configuración avanzada.",
+     "Para enviar desde el CRM, conecta además un buzón de otro proveedor."
+    ],
+    "url": "https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425"
+   },
+   "avisos": [
+    "Movistar solo ofrece el envío por el puerto 25. El CRM no lo admite por seguridad, así que esta cuenta no puede enviar."
+   ],
+   "fuentes": [
+    "https://comunidad.movistar.es/kb/correo_movistar/c%C3%B3mo-puedo-acceder-a-mi-cuenta-de-correo-movistar-es-o-telefonica-net/3904425",
+    "https://comunidad.movistar.es/discussions/Correo/como-configurar-correo-telefonica-net-en-el-nuevo-outlook-de-windows-11/5039131"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "gmx",
+   "nombre": "GMX",
+   "logo": "gmx",
+   "tarjeta": false,
+   "dominios": [
+    "gmx.com",
+    "gmx.es"
+   ],
+   "mx": [],
+   "acceso": [
+    "clave",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.gmx.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "mail.gmx.com",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": {
+    "host": "pop.gmx.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 465",
+     "imap": {
+      "host": "imap.gmx.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "mail.gmx.com",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "pop.gmx.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Activa IMAP antes de conectar",
+    "pasos": [
+     "Entra en GMX desde el navegador.",
+     "En la pestaña Correo electrónico pulsa Configuración y después POP3 e IMAP.",
+     "Marca la casilla para enviar y recibir con un programa externo y pulsa Guardar.",
+     "Si usas autenticación de dos factores, crea una contraseña específica en Opciones de seguridad y pégala aquí."
+    ],
+    "url": "https://support.gmx.es/pop-imap/toggle.html"
+   },
+   "avisos": [
+    "GMX desactiva este acceso si pasa mucho tiempo sin usarse. Si deja de funcionar, vuelve a activarlo."
+   ],
+   "fuentes": [
+    "https://support.gmx.es/pop-imap/imap/server.html",
+    "https://support.gmx.es/pop-imap/toggle.html",
+    "https://support.gmx.es/security/2fa/application-specific-passwords.html",
+    "https://support.gmx.com/pop-imap/pop3/serverdata.html"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "gmx_net",
+   "nombre": "GMX Alemania, Austria y Suiza",
+   "logo": "gmx",
+   "tarjeta": false,
+   "dominios": [
+    "gmx.net",
+    "gmx.de",
+    "gmx.at",
+    "gmx.ch"
+   ],
+   "mx": [],
+   "acceso": [
+    "clave",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.gmx.net",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "mail.gmx.net",
+    "puerto": 587,
+    "tls": "starttls"
+   },
+   "pop3": {
+    "host": "pop.gmx.net",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 465",
+     "imap": {
+      "host": "imap.gmx.net",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "mail.gmx.net",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "pop.gmx.net",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Activa IMAP antes de conectar",
+    "pasos": [
+     "Entra en www.gmx.net desde un ordenador.",
+     "Pulsa tus iniciales en la barra superior y abre E-Mail-Einstellungen.",
+     "Abre POP3/IMAP y activa POP3- und IMAP-Zugriff erlauben.",
+     "Si usas autenticación de dos factores, crea una contraseña específica y pégala aquí."
+    ],
+    "url": "https://hilfe.gmx.net/pop-imap/einschalten.html"
+   },
+   "avisos": [],
+   "fuentes": [
+    "https://hilfe.gmx.net/pop-imap/imap/imap-serverdaten.html",
+    "https://hilfe.gmx.net/pop-imap/pop3/serverdaten.html",
+    "https://hilfe.gmx.net/pop-imap/einschalten.html",
+    "https://hilfe.gmx.net/sicherheit/2fa/anwendungsspezifisches-passwort.html"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "aol",
+   "nombre": "AOL Mail",
+   "logo": "aol",
+   "tarjeta": false,
+   "dominios": [
+    "aol.com",
+    "aol.es",
+    "aim.com"
+   ],
+   "mx": [],
+   "acceso": [
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.aol.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.aol.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.aol.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Crea una contraseña de aplicación",
+    "pasos": [
+     "Entra en la página de seguridad de tu cuenta de AOL.",
+     "Pulsa Generate app password.",
+     "Escribe un nombre, por ejemplo CRM, y pulsa Generate password.",
+     "Copia la contraseña y pégala aquí."
+    ],
+    "url": "https://help.aol.com/articles/create-and-manage-app-password"
+   },
+   "avisos": [
+    "La contraseña normal de AOL no funciona aquí.",
+    "AOL no ofrece contraseñas de aplicación a todas las cuentas. Hazlo desde un navegador que ya uses habitualmente con AOL."
+   ],
+   "fuentes": [
+    "https://help.aol.com/articles/how-do-i-use-other-email-applications-to-send-and-receive-my-aol-mail",
+    "https://help.aol.com/articles/create-and-manage-app-password"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "fastmail",
+   "nombre": "Fastmail",
+   "logo": "fastmail",
+   "tarjeta": false,
+   "dominios": [
+    "fastmail.com",
+    "fastmail.fm"
+   ],
+   "mx": [
+    "messagingengine.com"
+   ],
+   "acceso": [
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imap.fastmail.com",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtp.fastmail.com",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop.fastmail.com",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Salida por el puerto 587",
+     "imap": {
+      "host": "imap.fastmail.com",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.fastmail.com",
+      "puerto": 587,
+      "tls": "starttls"
+     },
+     "pop3": {
+      "host": "pop.fastmail.com",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Crea una contraseña de aplicación",
+    "pasos": [
+     "Entra en Fastmail y abre Settings, después Privacy & Security.",
+     "En Connected apps & API tokens pulsa Manage app passwords and access.",
+     "Pulsa New app password y ponle un nombre, por ejemplo CRM.",
+     "Copia la contraseña y pégala aquí."
+    ],
+    "url": "https://www.fastmail.com/help/articles/360058752854/"
+   },
+   "avisos": [
+    "La contraseña normal de Fastmail no funciona aquí.",
+    "El plan Basic no permite conectar otras aplicaciones."
+   ],
+   "fuentes": [
+    "https://www.fastmail.com/help/articles/1500000278342/",
+    "https://www.fastmail.com/help/articles/360058752854/",
+    "https://www.fastmail.com/help/articles/1500000277382/",
+    "https://www.fastmail.com/help/articles/360060591153/"
+   ],
+   "verificado": true
+  },
+  {
+   "clave": "aruba",
+   "nombre": "Aruba",
+   "logo": "aruba",
+   "tarjeta": false,
+   "dominios": [],
+   "mx": [],
+   "acceso": [
+    "clave",
+    "app"
+   ],
+   "usuario": "direccion",
+   "imap": {
+    "host": "imaps.aruba.it",
+    "puerto": 993,
+    "tls": "tls"
+   },
+   "smtp": {
+    "host": "smtps.aruba.it",
+    "puerto": 465,
+    "tls": "tls"
+   },
+   "pop3": {
+    "host": "pop3s.aruba.it",
+    "puerto": 995,
+    "tls": "tls"
+   },
+   "alternativas": [
+    {
+     "nombre": "Buzón gratuito de Aruba",
+     "imap": {
+      "host": "imap.aruba.it",
+      "puerto": 993,
+      "tls": "tls"
+     },
+     "smtp": {
+      "host": "smtp.aruba.it",
+      "puerto": 465,
+      "tls": "tls"
+     },
+     "pop3": {
+      "host": "pop3.aruba.it",
+      "puerto": 995,
+      "tls": "tls"
+     }
+    }
+   ],
+   "enviados": "auto",
+   "ayuda": {
+    "titulo": "Qué necesitas",
+    "pasos": [
+     "Usa la contraseña del buzón.",
+     "Si has activado la verificación en dos pasos, crea en Aruba una contraseña para programas de correo y pégala aquí."
+    ],
+    "url": "https://guide.aruba.it/hosting-e-domini/email/configurazione-posta/parametri-configurazione-posta"
+   },
+   "avisos": [
+    "IMAP es un servicio adicional en Aruba. Si no lo tienes contratado, usa POP3.",
+    "Aruba recomienda no enviar más de 250 mensajes cada 20 minutos."
+   ],
+   "fuentes": [
+    "https://guide.aruba.it/hosting-e-domini/email/configurazione-posta/parametri-configurazione-posta",
+    "https://guide.aruba.it/faq/email/errori-comuni-invio-e-ricezione-email"
+   ],
+   "verificado": true
+  }
+ ]
+}

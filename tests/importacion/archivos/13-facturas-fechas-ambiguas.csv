@@ -1,0 +1,9 @@
+﻿Número de factura;Serie;Cliente;NIF del cliente;Fecha de emisión;Fecha de vencimiento;Base imponible;IVA;Retención IRPF;Total;Estado de cobro;Importe cobrado;Observaciones
+2024-001;A;Clínica Ejemplo 1 S.L.;10000000Z;01/02/2024;01/10/2024;"1.000,00";"210,00";;"1.210,00";Cobrada;"1.210,00";Pago por transferencia
+2024-002;A;Talleres Ejemplo 2 S.L.;B10000370;02/03/2024;02/11/2024;"1.000,00";"210,00";"150,00";"1.060,00";Pendiente;"200,00";
+2024-003;A;Asesoría Ejemplo 3 S.L.;B10000743;03/04/2024;03/12/2024;"1.000,00";"210,00";;"1.210,00";Cobrada;"1.210,00";
+2024-004;A;Estudio Ejemplo 4 S.L.;10000303H;04/05/2024;04/10/2024;"1.000,00";"210,00";"150,00";"1.060,00";Pendiente;"200,00";Pago por transferencia
+2024-005;A;Panadería Ejemplo 5 S.L.;B10001485;05/06/2024;05/11/2024;"1.000,00";"210,00";;"1.210,00";Cobrada;"1.210,00";
+2024-006;A;Óptica Ejemplo 6 S.L.;B10001857;06/07/2024;06/12/2024;"1.000,00";"210,00";"150,00";"1.060,00";Pendiente;"200,00";
+2024-007;A;Librería Ejemplo 7 S.L.;10000606E;07/08/2024;07/10/2024;"1.000,00";"210,00";;"1.210,00";Cobrada;"1.210,00";Pago por transferencia
+2024-008;A;Reformas Ejemplo 8 S.L.;B10002590;08/09/2024;08/11/2024;"1.000,00";"210,00";"150,00";"1.060,00";Pendiente;"200,00";

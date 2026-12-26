@@ -1,0 +1,41 @@
+Return-path: <>
+Envelope-to: hola@talleres.example
+Received: from mailnull by servidor.alojamiento.example with local (Exim 4.96)
+	id 1tPabc-0001Xy-2Z
+	for hola@talleres.example;
+	Tue, 22 Dec 2026 10:12:14 +0100
+X-Failed-Recipients: noexiste@cliente.example, otra@cliente.example
+Auto-Submitted: auto-replied
+From: Mail Delivery System <Mailer-Daemon@servidor.alojamiento.example>
+To: hola@talleres.example
+Subject: Mail delivery failed: returning message to sender
+Message-Id: <E1tPabc-0001Xy-2Z@servidor.alojamiento.example>
+Date: Tue, 22 Dec 2026 10:12:14 +0100
+
+This message was created automatically by mail delivery software.
+
+A message that you sent could not be delivered to one or more of its
+recipients. This is a permanent error. The following address(es) failed:
+
+  noexiste@cliente.example
+    host mx.cliente.example [203.0.113.5]
+    SMTP error from remote mail server after RCPT TO:<noexiste@cliente.example>:
+    550 No such user here
+
+  otra@cliente.example
+    host mx.cliente.example [203.0.113.5]
+    SMTP error from remote mail server after end of data:
+    552 5.3.4 Message size exceeds fixed limit
+
+------ This is a copy of the message, including all the headers. ------
+
+Return-path: <hola@talleres.example>
+Received: from [198.51.100.4] (helo=crm.invalid)
+	by servidor.alojamiento.example with esmtpsa (Exim 4.96)
+	id 1tPabb-0001Xt-1A; Tue, 22 Dec 2026 10:12:12 +0100
+From: Talleres <hola@talleres.example>
+To: noexiste@cliente.example, otra@cliente.example
+Subject: Factura
+Message-ID: <exim.9@crm.mostrador>
+
+Hola.

@@ -1,0 +1,43 @@
+Return-Path: <>
+Delivered-To: hola@talleres.example
+Received: from fr-int-mx.hostinger.example ([203.0.113.40]) by fr-int-dovecot.hostinger.example with LMTP
+Received: by fr-int-smtpout7.hostinger.example (smtp.hostinger.example)
+	id 4c5d6e7f8g; Tue, 22 Dec 2026 09:12:14 +0000 (UTC)
+From: MAILER-DAEMON@fr-int-smtpout7.hostinger.example (Mail Delivery System)
+Subject: Undelivered Mail Returned to Sender
+To: hola@talleres.example
+Auto-Submitted: auto-replied
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="4c5d6e7f8g.1766394734/fr-int-smtpout7.hostinger.example"
+
+--4c5d6e7f8g.1766394734/fr-int-smtpout7.hostinger.example
+Content-Type: text/plain; charset=us-ascii
+
+This is the mail system at host fr-int-smtpout7.hostinger.example.
+
+<rosa@optica-mirda.example>: Host or domain name not found. Name service error for
+    name=optica-mirda.example type=A: Host not found
+
+--4c5d6e7f8g.1766394734/fr-int-smtpout7.hostinger.example
+Content-Type: message/global-delivery-status
+Content-Transfer-Encoding: base64
+
+UmVwb3J0aW5nLU1UQTogZG5zOyBmci1pbnQtc210cG91dDcuaG9zdGluZ2VyLmV4YW1wbGUNCkFy
+cml2YWwtRGF0ZTogVHVlLCAyMiBEZWMgMjAyNiAwOToxMjoxMiArMDAwMCAoVVRDKQ0KDQpGaW5h
+bC1SZWNpcGllbnQ6IHV0Zi04OyByb3NhQG9wdGljYS1taXJkYS5leGFtcGxlDQpBY3Rpb246IGZh
+aWxlZA0KU3RhdHVzOiA1LjQuNA0KRGlhZ25vc3RpYy1Db2RlOiBYLVBvc3RmaXg7IEhvc3Qgb3Ig
+ZG9tYWluIG5hbWUgbm90IGZvdW5kLiBOYW1lIHNlcnZpY2UgZXJyb3INCiAgICBmb3IgbmFtZT1v
+cHRpY2EtbWlyZGEuZXhhbXBsZSB0eXBlPUE6IEhvc3Qgbm90IGZvdW5kDQo=
+
+--4c5d6e7f8g.1766394734/fr-int-smtpout7.hostinger.example
+Content-Type: message/rfc822
+
+From: Talleres <hola@talleres.example>
+To: rosa@optica-mirda.example
+Subject: Hola
+Message-Id: <9f8e7d6c5b4a@smtp.hostinger.example>
+
+Hola.
+
+--4c5d6e7f8g.1766394734/fr-int-smtpout7.hostinger.example--

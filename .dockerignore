@@ -1,0 +1,11 @@
+*
+!Cargo.toml
+!Cargo.lock
+!src
+!buzones/*.py
+!buzones/*.json
+!google/*.py
+!manual/*.md
+!instalacion
+!dist
+**/__pycache__

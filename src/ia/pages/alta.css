@@ -1,0 +1,36 @@
+.aicon{display:grid;gap:var(--s3);min-width:0;scroll-margin-top:72px}
+.aicon>*{min-width:0;margin:0}
+.aicon h3{margin-top:var(--s3);font-size:15px}
+.aicon h3+p,.aicon header p,.aicon small{color:var(--text-2)}
+.aicon header{display:flex;align-items:center;gap:var(--s3)}
+.aicon header>div{min-width:0}
+.aicon header :is(h2,p){margin:0}
+.aicon header h2{font-size:18px}
+.aicon small{line-height:1.45}
+.aimore>.aicon{margin-top:var(--s3)}
+.aicon a:not(.btn){text-decoration:underline;text-underline-offset:2px}
+.aicon code{overflow-wrap:anywhere}
+.aiopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:var(--s2);padding:0;list-style:none}
+.aicon .aiopts a{display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 12px;align-content:start;height:100%;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);color:var(--text);text-decoration:none}
+.aicon .aiopts a:hover{border-color:var(--line-2);background:var(--fill)}
+.aiopts .logo{grid-row:1/3;margin-top:2px}
+.aicon details>.aiopts{margin-top:var(--s2)}
+.aisteps{display:grid;gap:var(--s3);padding-left:22px}
+.aisteps li{overflow-wrap:anywhere}
+.aisteps li::marker{font-weight:640}
+.aiform.aiform{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);max-width:520px;margin:var(--s3) 0 var(--s2)}
+.aicon>.aiform{margin:0}
+.aiform button:not([data-reveal]){justify-self:start}
+.aicon .wpass{display:flex;gap:6px}
+.aicon .wpass input{flex:1;min-width:0}
+html:not(.js) .aicon .wpass button{display:none}
+.aispend{display:flex;gap:10px;align-items:flex-start;color:var(--text-2)}
+.aispend .i{flex:none;margin-top:2px}
+.aispend a{white-space:nowrap}
+.aidone,.aiwrong{display:flex;gap:10px;align-items:flex-start;padding:var(--s3);border:1px solid var(--ok-line);border-radius:var(--r);background:var(--ok-bg)}
+.aidone .i,.aiwrong .i{flex:none;margin-top:2px;color:var(--ok)}
+.aiwrong{border-color:var(--warn-line);background:var(--warn-bg)}
+.aiwrong .i{color:var(--warn)}
+.aiwrong.info{border-color:var(--line);background:var(--fill)}
+.aiwrong.info .i{color:var(--text-2)}
+.ainotes{display:grid;gap:6px;padding-left:20px;color:var(--text-2)}
