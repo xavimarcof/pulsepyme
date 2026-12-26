@@ -22,7 +22,7 @@ COPY dist/mostrador-linux-${TARGETARCH} /mostrador
 
 FROM ${ORIGEN} AS programa
 
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates python3 py3-cryptography tzdata \
  && adduser -D -H -u 10001 mostrador \
  && install -d -o mostrador -g mostrador -m 700 /datos /run/mostrador
