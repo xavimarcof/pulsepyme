@@ -1,0 +1,14 @@
+name: Una idea
+description: Algo que te vendría bien en tu día a día
+labels: [idea]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué te pasa hoy
+      description: Cuenta el problema antes que la solución. A qué se dedica tu empresa ayuda a entenderlo.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Cómo te gustaría que fuera

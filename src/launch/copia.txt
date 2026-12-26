@@ -1,0 +1,22 @@
+Esto es una copia de seguridad de PulsePyme.
+
+Para recuperarla, en un servidor con PulsePyme instalado:
+
+    pulsepyme restaurar pulsepyme-AAAAMMDD-HHMMSS.tar.gz.age
+
+Pide la clave de las copias, la que enseña «pulsepyme clave».
+
+Qué hay dentro:
+
+    datos.jsonl   contactos, presupuestos, facturas, proyectos, correo, personas y registro de actividad.
+                  La primera línea es un JSON con las fichas; detrás van, uno por línea, los PDF, las fotos
+                  (en base64), el registro y los mensajes.
+    crm/          quién puede entrar, claves de los proveedores de IA y archivos de los proyectos.
+    buzones/      cuentas de correo conectadas.
+    google/       cuentas de Google conectadas.
+    claves/       las claves que abren lo anterior. Quien tenga este archivo abierto lo tiene todo:
+                  guárdalo como guardarías una contraseña.
+
+Sin PulsePyme también se abre, con age (https://age-encryption.org):
+
+    age -d pulsepyme-AAAAMMDD-HHMMSS.tar.gz.age | tar xz

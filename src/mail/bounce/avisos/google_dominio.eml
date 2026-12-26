@@ -1,0 +1,28 @@
+Return-Path: <>
+Content-Type: multipart/report; boundary="00000000000055aa"; report-type=delivery-status
+To: ventas@talleres.example
+From: Mail Delivery Subsystem <mailer-daemon@googlemail.com>
+Subject: Delivery Status Notification (Failure)
+References: <uno@mail.gmail.com> <dos@mail.gmail.com>
+In-Reply-To: <dos@mail.gmail.com>
+X-Failed-Recipients: info@optica-mirda.example
+Auto-Submitted: auto-replied
+
+--00000000000055aa
+Content-Type: text/plain; charset="UTF-8"
+
+Tu mensaje no se ha entregado a info@optica-mirda.example porque no se ha podido encontrar el dominio.
+
+--00000000000055aa
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; googlemail.com
+Arrival-Date: Tue, 22 Dec 2026 01:12:12 -0800 (PST)
+
+Final-Recipient: rfc822; info@optica-mirda.example
+Action: failed
+Status: 4.0.0
+Diagnostic-Code: smtp; DNS Error: 35871 DNS type 'mx' lookup of optica-mirda.example responded with code NXDOMAIN
+ Domain name not found: optica-mirda.example For more information, go to https://support.google.com/mail/?p=BadRcptDomain
+
+--00000000000055aa--

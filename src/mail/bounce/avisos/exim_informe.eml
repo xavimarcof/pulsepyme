@@ -1,0 +1,39 @@
+Return-path: <>
+X-Failed-Recipients: ana+web@cliente.example
+Auto-Submitted: auto-replied
+From: Mail Delivery System <Mailer-Daemon@servidor.alojamiento.example>
+To: hola@talleres.example
+References: <informe.3@pulsepyme.crm>
+Content-Type: multipart/report; report-type=delivery-status; boundary=1766394734-eximdsn-1804289383
+MIME-Version: 1.0
+Subject: Mail delivery failed: returning message to sender
+
+--1766394734-eximdsn-1804289383
+Content-type: text/plain; charset=us-ascii
+
+This message was created automatically by mail delivery software.
+
+  ana+web@cliente.example
+    Unrouteable address
+
+--1766394734-eximdsn-1804289383
+Content-type: message/delivery-status
+
+Reporting-MTA: dns; servidor.alojamiento.example
+
+Action: failed
+Original-Recipient: rfc822;ana+2Bweb@cliente.example
+Final-Recipient: rfc822;otro-buzon@cliente.example
+Status: 5.0.0
+Remote-MTA: dns; mx.cliente.example
+Diagnostic-Code: smtp; 550 5.1.1 The user does not exist
+
+--1766394734-eximdsn-1804289383
+Content-type: text/rfc822-headers
+
+From: Talleres <hola@talleres.example>
+To: ana+web@cliente.example
+Subject: Hola
+Message-ID: <informe.3@pulsepyme.crm>
+
+--1766394734-eximdsn-1804289383--

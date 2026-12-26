@@ -1,0 +1,39 @@
+# PulsePyme con Docker Compose, para quien prefiere escribirlo a mano. Lo normal es usar instalar.sh, que
+# pregunta y lo deja puesto.
+#
+#   docker compose up -d
+#   docker compose logs            # aquí sale el enlace para estrenarlo
+#
+# Así tal cual es una prueba: se abre en http://localhost:8080 y solo desde este ordenador.
+#
+# En un servidor, con el https puesto y renovado solo:
+#   1. Cambia PULSEPYME_DIRECCION por tu dominio (https://crm.tuempresa.com) o por la IP del servidor.
+#   2. Cambia los puertos por los dos de abajo.
+# Detrás de otro servidor web: deja el puerto como está y añade PULSEPYME_HTTPS: otro
+services:
+  pulsepyme:
+    image: ghcr.io/xavimarcof/pulsepyme:latest
+    container_name: pulsepyme
+    restart: unless-stopped
+    environment:
+      PULSEPYME_DIRECCION: http://localhost:8080
+      TZ: Europe/Madrid
+    ports:
+      - "127.0.0.1:8080:8080"
+      # - "80:8080"
+      # - "443:8443"
+    volumes:
+      - datos:/datos
+    # Para poder usar un modelo de IA que tengas en este mismo equipo (Ollama, LM Studio…).
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # Todo lo que sigue es para que un fallo del programa no pueda llegar a nada más.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/pulsepyme:uid=10001,gid=10001,mode=700
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 20s
+volumes:
+  datos:
+    name: pulsepyme

@@ -1,0 +1,9 @@
+﻿Referencia;Nombre;Descripción;Categoría;Precio unitario;IVA %;Activo
+00042;Página web corporativa;Diseño y desarrollo;Web;1.234,56 €;21 %;Sí
+00043;Tienda online;;Web;1,234.56;21%;Sí
+A-7;Mantenimiento mensual;Soporte;Soporte;1234,56;10;sí
+A-8;Hora de consultoría;;Consultoría;1234.56;0,21;No
+A-9;Dominio anual;;Web;12;4 %;Sí
+A-10;Formación;Medio día;Formación;350,005;21;Sí
+A-11;Precio mal escrito;;Web;doce euros;21;Sí
+A-12;IVA imposible;;Web;10;121;Sí

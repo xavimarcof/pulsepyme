@@ -1,0 +1,84 @@
+Delivered-To: ventas@talleres.example
+Received: by 2002:a05:6402:0:b0:000:0:0 with SMTP id x1csp000001; Tue, 22 Dec 2026 01:12:15 -0800 (PST)
+Return-Path: <>
+Received: from mail-sor-f69.google.com (mail-sor-f69.google.com. [203.0.113.69])
+        by mx.google.com with SMTPS id a640c23a62f3a-000000000sor1.2026.12.22.01.12.14
+        for <ventas@talleres.example>; Tue, 22 Dec 2026 01:12:14 -0800 (PST)
+Content-Type: multipart/report; boundary="0000000000001a2b3c06463a11bc"; report-type=delivery-status
+To: ventas@talleres.example
+From: Mail Delivery Subsystem <mailer-daemon@googlemail.com>
+Subject: Delivery Status Notification (Failure)
+Message-ID: <6769d5fe.050a0220.1a2b3c.0001.GMR@mx.google.com>
+References: <CAF0001abcdef=presupuesto-de-la-web@mail.gmail.com>
+In-Reply-To: <CAF0001abcdef=presupuesto-de-la-web@mail.gmail.com>
+X-Failed-Recipients: Rosa.Marin@optica-mirada.example
+Auto-Submitted: auto-replied
+Date: Tue, 22 Dec 2026 01:12:14 -0800 (PST)
+
+--0000000000001a2b3c06463a11bc
+Content-Type: multipart/related; boundary="0000000000001a2b4006463a11bf"
+
+--0000000000001a2b4006463a11bf
+Content-Type: multipart/alternative; boundary="0000000000001a2b4306463a11c0"
+
+--0000000000001a2b4306463a11c0
+Content-Type: text/plain; charset="UTF-8"
+
+
+** No se ha encontrado la direcci=C3=B3n **
+
+Tu mensaje no se ha entregado a rosa.marin@optica-mirada.example porque no se ha encontrado la direcci=C3=B3n.
+
+La respuesta del servidor remoto ha sido:
+
+550 5.1.1 <rosa.marin@optica-mirada.example>: Recipient address rejected: User unknown in virtual mailbox table
+
+--0000000000001a2b4306463a11c0
+Content-Type: text/html; charset="UTF-8"
+
+<html><body><p>Tu mensaje no se ha entregado</p></body></html>
+
+--0000000000001a2b4306463a11c0--
+--0000000000001a2b4006463a11bf
+Content-Type: image/png; name="icon.png"
+Content-Disposition: attachment; filename="icon.png"
+Content-Transfer-Encoding: base64
+Content-ID: <icon.png>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+--0000000000001a2b4006463a11bf--
+--0000000000001a2b3c06463a11bc
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; googlemail.com
+Received-From-MTA: dns; ventas@talleres.example
+Arrival-Date: Tue, 22 Dec 2026 01:12:12 -0800 (PST)
+X-Original-Message-ID: <CAF0001abcdef=presupuesto-de-la-web@mail.gmail.com>
+
+Final-Recipient: rfc822; rosa.marin@optica-mirada.example
+Action: failed
+Status: 5.1.1
+Remote-MTA: dns; mx.optica-mirada.example. (203.0.113.25, the server for the
+ domain optica-mirada.example.)
+Diagnostic-Code: smtp; 550 5.1.1 <rosa.marin@optica-mirada.example>: Recipient address rejected: User unknown in virtual mailbox table
+Last-Attempt-Date: Tue, 22 Dec 2026 01:12:14 -0800 (PST)
+
+--0000000000001a2b3c06463a11bc
+Content-Type: message/rfc822
+
+MIME-Version: 1.0
+From: Ventas <ventas@talleres.example>
+Date: Tue, 22 Dec 2026 10:12:12 +0100
+Message-ID: <CAF0001abcdef=presupuesto-de-la-web@mail.gmail.com>
+References: <anterior-de-la-conversacion@optica-mirada.example>
+Subject: Presupuesto de la web
+To: rosa.marin@optica-mirada.example
+Content-Type: text/plain; charset="UTF-8"
+
+Hola, Rosa:
+
+Message-ID: <no-es-la-cabecera@talleres.example>
+
+----- Message truncated -----
+
+--0000000000001a2b3c06463a11bc--

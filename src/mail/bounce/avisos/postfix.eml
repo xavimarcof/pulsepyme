@@ -1,0 +1,80 @@
+Return-Path: <>
+X-Original-To: hola@talleres.example
+Delivered-To: hola@talleres.example
+Received: by mx.talleres.example (Postfix)
+	id 4XyZ120AbCz9; Tue, 22 Dec 2026 10:12:14 +0100 (CET)
+Date: Tue, 22 Dec 2026 10:12:14 +0100 (CET)
+From: MAILER-DAEMON@mx.talleres.example (Mail Delivery System)
+Subject: Undelivered Mail Returned to Sender
+To: hola@talleres.example
+Auto-Submitted: auto-replied
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="4XyZ105KqWz8.1766394734/mx.talleres.example"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261222091214.4XyZ120AbCz9@mx.talleres.example>
+
+This is a MIME-encapsulated message.
+
+--4XyZ105KqWz8.1766394734/mx.talleres.example
+Content-Description: Notification
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+This is the mail system at host mx.talleres.example.
+
+I'm sorry to have to inform you that your message could not
+be delivered to one or more recipients. It's attached below.
+
+<luis@gestoria-pardo.example>: host mx.gestoria-pardo.example[203.0.113.7] said:
+    552 5.2.2 <luis@gestoria-pardo.example>: Recipient address rejected: Mailbox is
+    full (in reply to RCPT TO command)
+
+<ana@ferreteria-soler.example>: host mx.ferreteria-soler.example[203.0.113.8] said:
+    554 5.7.1 Service unavailable; Client host [198.51.100.4] blocked using
+    zen.lista-negra.example (in reply to RCPT TO command)
+
+--4XyZ105KqWz8.1766394734/mx.talleres.example
+Content-Description: Delivery report
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mx.talleres.example
+X-Postfix-Queue-ID: 4XyZ105KqWz8
+X-Postfix-Sender: rfc822; hola@talleres.example
+Arrival-Date: Tue, 22 Dec 2026 10:12:12 +0100 (CET)
+
+Final-Recipient: rfc822; luis@gestoria-pardo.example
+Original-Recipient: rfc822;luis@gestoria-pardo.example
+Action: failed
+Status: 5.2.2
+Remote-MTA: dns; mx.gestoria-pardo.example
+Diagnostic-Code: smtp; 552 5.2.2 <luis@gestoria-pardo.example>: Recipient
+    address rejected: Mailbox is full
+
+Final-Recipient: rfc822; ana@ferreteria-soler.example
+Original-Recipient: rfc822;ana@ferreteria-soler.example
+Action: failed
+Status: 5.7.1
+Remote-MTA: dns; mx.ferreteria-soler.example
+Diagnostic-Code: smtp; 554 5.7.1 Service unavailable; Client host
+    [198.51.100.4] blocked using zen.lista-negra.example
+
+--4XyZ105KqWz8.1766394734/mx.talleres.example
+Content-Description: Undelivered Message
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+
+Return-Path: <hola@talleres.example>
+Received: from crm (localhost [127.0.0.1])
+	by mx.talleres.example (Postfix) with ESMTPSA id 4XyZ105KqWz8;
+	Tue, 22 Dec 2026 10:12:12 +0100 (CET)
+From: Talleres <hola@talleres.example>
+To: luis@gestoria-pardo.example, ana@ferreteria-soler.example, bien@cliente.example
+Subject: =?utf-8?q?Tarifas_de_dise=C3=B1o?=
+Message-ID: <0123456789abcdef01234567.42@pulsepyme.crm>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hola.
+
+--4XyZ105KqWz8.1766394734/mx.talleres.example--

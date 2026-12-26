@@ -1,0 +1,6 @@
+﻿Nombre;Empresa;Correo electrónico;Observaciones
+=cmd|' /C calc'!A0;Inyección Uno S.L.;uno@inyeccion.example;normal
+Berta;=HYPERLINK("http://malicioso.example","x");berta@inyeccion.example;normal
+Carlos;Inyección Tres S.L.;carlos@inyeccion.example;"@SUM(1+1)*cmd|' /C calc'!A0"
+Diana;Inyección Cuatro S.L.;diana@inyeccion.example;-12,50 de saldo
+Elsa;+Plus Ejemplo S.L.;elsa@inyeccion.example;+34 600 000 000
