@@ -25,7 +25,7 @@ chacha20poly1305="0.10"
 calamine={version="0.40",features=["dates"]}
 csv="1"
 encoding_rs="0.8"
-rust_xlsxwriter={version="0.106",features=["chrono","constant_memory"]}
+rust_xlsxwriter={version="0.107",features=["chrono","constant_memory"]}
 zip={version="9.10",default-features=false,features=["deflate"]}
 ammonia="4"
 # La puerta: HTTPS y certificados automáticos.
