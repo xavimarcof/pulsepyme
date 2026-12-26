@@ -1999,7 +1999,7 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "genpdf",
- "getrandom 0.2.17",
+ "getrandom 0.4.4",
  "hkdf 0.12.4",
  "hmac 0.12.1",
  "http-body-util",
