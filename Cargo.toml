@@ -38,7 +38,7 @@ instant-acme={version="0.8",default-features=false,features=["aws-lc-rs","rcgen"
 # Las copias de seguridad, en el formato de age (https://age-encryption.org).
 flate2="1"
 tar={version="0.4",default-features=false}
-scrypt={version="0.11",default-features=false}
+scrypt={version="0.12",default-features=false}
 hkdf="0.12"
 hmac="0.12"
 # Los avisos del navegador.
