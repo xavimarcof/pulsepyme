@@ -2,6 +2,11 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.3
+
+- Con Docker, `pulsepyme actualizar` ya cambia de versión. En la beta 1 y la beta 2 se volvía a la que tenías, sin perder nada. Para llegar a esta basta con repetir la orden.
+- En algunos servidores en hora universal, el instalador seguía sin poner la hora de España.
+
 ## 0.1.0-beta.2
 
 - Al dar de alta un contacto puedes decir que ya es cliente. Antes había que cambiarlo después, en su ficha.

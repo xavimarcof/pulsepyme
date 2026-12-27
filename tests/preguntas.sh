@@ -33,5 +33,12 @@ va si 'con Intro, que es lo que se propone, también' '\n' --local
 va si 'eligiendo 1 y diciendo que sí'              '1\ns\n'
 va si 'con --si no pregunta'                       ''     --local --si
 va si 'con --si no pregunta, tampoco sin Docker'   ''     --local --sin-docker --si
+# El huso: el del equipo, o el de España si está en hora universal, se escriba como se escriba.
+eval "$(sed -n '/^huso(){/,/^}/p' /instalar.sh)"
+for caso in /UTC=Europe/Madrid Etc/UTC=Europe/Madrid UTC=Europe/Madrid America/Bogota=America/Bogota Atlantic/Canary=Atlantic/Canary; do
+  echo "${caso%%=*}" >/etc/timezone
+  [ "$(huso)" = "${caso#*=}" ] || { echo "MAL: con ${caso%%=*} pone $(huso)"; exit 1; }
+done
+echo 'bien  la hora de España si el equipo está en hora universal'
 DENTRO
 echo 'Todo bien.'

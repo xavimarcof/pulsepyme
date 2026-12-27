@@ -6,6 +6,18 @@ umask 077
 
 CASA=${PULSEPYME_CASA:-__CASA__}
 IMAGEN=${PULSEPYME_IMAGEN:-__IMAGEN__}
+# Pone la carpeta y la imagen en una orden recién sacada del programa. «_[_]» es «__»: escrito así, no se cambia
+# a sí mismo al pasar por aquí.
+rellena(){ sed "s|_[_]CASA__|$CASA|; s|_[_]IMAGEN__|$IMAGEN|"; }
+# La orden de la beta 1 y la de la beta 2 dejaban esta sin rellenar al actualizar. Se rellena ella, con lo que
+# dice el contenedor.
+case $CASA$IMAGEN in *_[_]*)
+  de(){ docker inspect -f "$1" pulsepyme 2>/dev/null || true; }
+  case $CASA in _[_]*) CASA=$(de '{{index .Config.Labels "com.docker.compose.project.working_dir"}}');; esac
+  case $IMAGEN in _[_]*) IMAGEN=$(de '{{.Config.Image}}') IMAGEN=${IMAGEN%:*};; esac
+  CASA=${CASA:-/opt/pulsepyme} IMAGEN=${IMAGEN:-ghcr.io/xavimarcof/pulsepyme}
+  if rellena <"$0" >"$0.nueva" 2>/dev/null; then chmod 755 "$0.nueva" && mv -f "$0.nueva" "$0"; fi;;
+esac
 AJUSTES=$CASA/ajustes.env
 
 fallo(){ printf '\n%s\n' "$*" >&2; exit 1; }
@@ -126,7 +138,7 @@ actualizar(){
 }
 renueva(){
   local nueva=$0.nueva
-  docker run --rm "$IMAGEN:$(valor VERSION)" orden | sed "s|__CASA__|$CASA|; s|__IMAGEN__|$IMAGEN|" >"$nueva"
+  docker run --rm "$IMAGEN:$(valor VERSION)" orden | rellena >"$nueva"
   [ -s "$nueva" ] && chmod 755 "$nueva" && mv -f "$nueva" "$0"
 }
 restaurar(){

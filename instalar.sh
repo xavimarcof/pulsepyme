@@ -32,7 +32,7 @@ pregunta(){
 huso(){
   local h
   h=$( (cat /etc/timezone 2>/dev/null || readlink /etc/localtime 2>/dev/null | sed 's|.*zoneinfo/||') | head -n1)
-  case $h in Etc/*) ;; */*) printf '%s' "$h"; return;; esac
+  case ${h#/} in Etc/*) ;; */*) printf '%s' "$h"; return;; esac
   printf 'Europe/Madrid'
 }
 # Con permisos de administración, vengan de donde vengan.
