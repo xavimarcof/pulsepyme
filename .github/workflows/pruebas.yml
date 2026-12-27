@@ -37,5 +37,7 @@ jobs:
           tags: pulsepyme:prueba
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Lo que pregunta el instalador
+        run: tests/preguntas.sh
       - name: Instalar, usar, copiar, recuperar y quitar
         run: tests/instalacion.sh pulsepyme:prueba

@@ -21,11 +21,19 @@ if [ -t 1 ]; then N=$(printf '\033[1m') F=$(printf '\033[0m') G=$(printf '\033[2
 di(){ printf '%s\n' "$*"; }
 fallo(){ printf '\n%s\n' "$*" >&2; exit 1; }
 hay(){ command -v "$1" >/dev/null 2>&1; }
+# Deja la respuesta en $R. No se llama dentro de $(…): ahí «fallo» no pararía la instalación.
 pregunta(){
-  local r
-  [ ! "$si" ] || { printf ''; return; }
-  { read -r -p "$1" r </dev/tty; } 2>/dev/null || fallo 'No hay teclado para contestar. Usa las opciones: --local, --dominio…'
-  printf '%s' "$r"
+  R=''
+  [ ! "$si" ] || return 0
+  { read -r -p "$1" R </dev/tty; } 2>/dev/null ||
+    fallo 'No hay teclado para contestar y no se ha instalado nada. Di cómo lo quieres (--local, --dominio…) y añade --si para aceptar lo que haga falta instalar.'
+}
+# El huso del equipo. Casi todos los servidores vienen en UTC, y las horas saldrían mal.
+huso(){
+  local h
+  h=$( (cat /etc/timezone 2>/dev/null || readlink /etc/localtime 2>/dev/null | sed 's|.*zoneinfo/||') | head -n1)
+  case $h in Etc/*) ;; */*) printf '%s' "$h"; return;; esac
+  printf 'Europe/Madrid'
 }
 # Con permisos de administración, vengan de donde vengan.
 raiz(){ if [ "$(id -u)" = 0 ]; then "$@"; elif hay sudo; then sudo "$@"; else fallo 'Hacen falta permisos de administración para esto, y no está sudo.'; fi; }
@@ -72,12 +80,14 @@ elige(){
   ${N}3${F}  Ponerlo detrás de un servidor web que ya tengo
      ${G}nginx, Caddy, Traefik… El https lo pones tú.${F}
 "
-  case $(pregunta 'Escribe 1, 2 o 3 > ') in
+  pregunta 'Escribe 1, 2 o 3 > '
+  case $R in
     1|'') modo=local;;
     2) modo=servidor;;
     3)
       modo=detras
-      direccion=$(pregunta 'Dirección con la que se abrirá (https://crm.tuempresa.com) > ')
+      pregunta 'Dirección con la que se abrirá (https://crm.tuempresa.com) > '
+      direccion=$R
       [ "$direccion" ] || fallo 'Sin dirección no se puede seguir.';;
     *) fallo 'Escribe 1, 2 o 3.';;
   esac
@@ -98,7 +108,7 @@ mi_ip(){
   if publica "$ip"; then printf '%s' "$ip"; fi
 }
 con_dominio(){
-  local ip suya r
+  local ip suya
   ip=$(mi_ip)
   if [ ! "$direccion" ]; then
     di "
@@ -110,8 +120,8 @@ con_dominio(){
   Si no tienes ninguno, pulsa Intro y se abrirá en https://$ip
   ${G}Lleva https igual. Podrás poner un dominio después con «pulsepyme direccion».${F}"
     di
-    direccion=$(pregunta 'Dirección > ')
-    direccion=${direccion:-$ip}
+    pregunta 'Dirección > '
+    direccion=${R:-$ip}
     [ "$direccion" ] || fallo 'No se sabe la IP de este servidor. Escribe un dominio.'
   fi
   direccion=${direccion#https://} direccion=${direccion%/}
@@ -127,8 +137,8 @@ Se puede instalar ya: en cuanto el dominio funcione, pondrá el https solo."
 $direccion apunta a $suya, y este servidor es $ip. Si no hay nada en medio, cámbialo en el panel de tu dominio."
   fi
   if [ ! "$suya" ] || [ "$suya" != "$ip" ]; then
-    r=$(pregunta '¿Seguimos? [S/n] > ')
-    case $r in [nN]*) fallo 'No se ha instalado nada.';; esac
+    pregunta '¿Seguimos? [S/n] > '
+    case $R in [nN]*) fallo 'No se ha instalado nada.';; esac
   fi
   direccion=https://$direccion
 }
@@ -154,7 +164,9 @@ docker_listo(){
     [ "$sistema" = Linux ] || fallo 'Instala antes Docker Desktop (https://www.docker.com/products/docker-desktop), ábrelo y repite esta orden.'
     di '
 Hace falta Docker, que es donde se ejecuta, y no está instalado.'
-    case $(pregunta '¿Lo instalo con su instalador oficial (get.docker.com)? [S/n] > ') in [nN]*) fallo 'Instala Docker y repite, o usa --sin-docker.';; esac
+    [ "$si" ] || di 'Si no lo quieres, di que no y repite la orden con --sin-docker.'
+    pregunta '¿Lo instalo con su instalador oficial (get.docker.com)? [S/n] > '
+    case $R in [nN]*) fallo 'Instala Docker y repite, o usa --sin-docker.';; esac
     guion=$(mktemp)
     curl -fsSL https://get.docker.com -o "$guion" || fallo 'No se ha podido descargar Docker.'
     raiz sh "$guion" >/dev/null || fallo 'Docker no se ha podido instalar.'
@@ -197,8 +209,6 @@ Descargando…"
   $D pull -q "$IMAGEN:$version" >/dev/null || fallo 'No se ha podido descargar. Comprueba la conexión y repite.'
   https=''; [ "$modo" != detras ] || https=otro
   $D run --rm -e "PULSEPYME_DIRECCION=$direccion" -e "PULSEPYME_HTTPS=$https" "$IMAGEN:$version" comprobar >/dev/null || exit 1
-  huso=$( (cat /etc/timezone 2>/dev/null || readlink /etc/localtime 2>/dev/null | sed 's|.*zoneinfo/||') | head -n1)
-  case $huso in */*) ;; *) huso=Europe/Madrid;; esac
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   $D run --rm "$IMAGEN:$version" orden | sed "s|__CASA__|$casa|; s|__IMAGEN__|$IMAGEN|" >"$tmp/orden"
@@ -210,7 +220,7 @@ PULSEPYME_DIRECCION=$direccion
 PULSEPYME_HTTPS=$https
 PUERTO=$puerto
 VERSION=$version
-TZ=$huso
+TZ=$(huso)
 FIN
   $con mkdir -p "$casa" "$(dirname "$orden")"
   $con chmod 700 "$casa"
@@ -236,7 +246,8 @@ instala_nativo(){
   if ! python3 -I -c 'import cryptography.fernet' 2>/dev/null || [ ! -d /usr/share/zoneinfo/Europe ]; then
     di '
 Faltan Python 3 y su módulo de cifrado, que se usan para conectar el correo.'
-    case $(pregunta '¿Los instalo? [S/n] > ') in [nN]*) fallo 'Instala python3, python3-cryptography y tzdata, y repite.';; esac
+    pregunta '¿Los instalo? [S/n] > '
+    case $R in [nN]*) fallo 'Instala python3, python3-cryptography y tzdata, y repite.';; esac
     if hay apt-get; then raiz apt-get update -qq && raiz env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 python3-cryptography tzdata >/dev/null
     elif hay dnf; then raiz dnf install -y -q python3 python3-cryptography tzdata
     elif hay pacman; then raiz pacman -S --noconfirm --needed python python-cryptography tzdata
@@ -264,7 +275,7 @@ Descargando…'
     echo "PULSEPYME_DIRECCION=$direccion"
     echo "PULSEPYME_HTTPS=$https"
     [ "$modo" != detras ] || echo "PULSEPYME_ESCUCHA=127.0.0.1:$puerto"
-    echo "TZ=$(cat /etc/timezone 2>/dev/null || readlink /etc/localtime | sed 's|.*zoneinfo/||')"
+    echo "TZ=$(huso)"
   } >"$tmp/env"
   "$programa" orden nativa >"$tmp/orden"
   # Si ya estuvo instalado, sus ajustes y sus datos siguen ahí y se dejan como están.

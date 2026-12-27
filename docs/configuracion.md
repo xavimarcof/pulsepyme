@@ -13,7 +13,7 @@ Con `instalar.sh` se escribe en `/opt/pulsepyme/ajustes.env` (o `~/.pulsepyme/aj
 | `PULSEPYME_COPIAS_HORA` | A qué hora se hace la copia de cada día | `03:15` |
 | `PULSEPYME_COPIAS_DIAS` | Cuántos días se guardan. Las tres últimas no se borran nunca | `30` |
 | `PULSEPYME_AVISO_VERSIONES` | `no` para que no mire si hay una versión nueva | Mira una vez al día |
-| `TZ` | El huso horario, como `Europe/Madrid` | El del equipo |
+| `TZ` | El huso horario, como `Europe/Madrid` | El del equipo; si está en UTC, `Europe/Madrid` |
 
 ## Para casos especiales
 
