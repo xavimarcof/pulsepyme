@@ -21,7 +21,7 @@ fn review_email(c: &Contact) -> String {
 }
 pub(super) fn contact(c: &Contact) -> String {
     format!(
-        r#"{}<label>Nombre<input name=name required maxlength=160 value="{}"></label><label>Empresa<input name=company maxlength=160 value="{}"></label><label>Correo<input name=email type=email value="{}"></label>{}<label>Teléfono<input name=phone type=tel value="{}"></label><button class=primary>Guardar</button></form>"#,
+        r#"{}<label>Nombre<input name=name required maxlength=160 value="{}"></label><label>Empresa<input name=company maxlength=160 value="{}"></label><label>Correo<input name=email type=email value="{}"></label>{}<label>Teléfono<input name=phone type=tel value="{}"></label>{}<button class=primary>Guardar</button></form>"#,
         start(c.id, if c.id == 0 { Op::Create } else { Op::Edit }),
         esc(&c.name),
         esc(&c.company),
@@ -31,7 +31,16 @@ pub(super) fn contact(c: &Contact) -> String {
         } else {
             ""
         },
-        esc(&c.phone)
+        esc(&c.phone),
+        if c.id == 0 && cards::may_start_as_client() {
+            format!(
+                "<label>¿Ya es cliente?<select name=stage><option value={}>Todavía no</option><option value={}>Sí</option></select></label>",
+                Stage::Lead,
+                Stage::Client
+            )
+        } else {
+            String::new()
+        }
     )
 }
 /// La ficha tal como la ve quien la abre.
@@ -117,7 +126,7 @@ impl Card<'_> {
                 _ => None,
             };
             if let Some(what) = c.quotes.iter().enumerate().find_map(lacks) {
-                s += &mail::missing(what)
+                s += &mail::missing(what, false)
             }
             let trips = mail::quote_rows(db, c);
             for (i, q) in c.quotes.iter().enumerate() {
@@ -147,21 +156,14 @@ impl Card<'_> {
         if !self.may(M::Presupuestos, A::Aprobar) {
             return s;
         }
-        let options = match q.status {
-            QuoteStatus::Draft => "<option>Enviado</option>",
-            QuoteStatus::Sent => "<option>Aceptado</option><option>Rechazado</option>",
-            _ => return s,
-        };
+        let form = quotes::mark(q, id, i);
+        if form.is_empty() {
+            return s;
+        }
         let send = quotes::send(q, &mail::way(self.c, i), " sm");
         if !send.is_empty() {
             s += &format!("<p class=toolbar>{send}</p>")
         }
-        let form = format!(
-            "{}<input type=hidden name=index value={i}><select aria-label='Estado del presupuesto {}' name=status required><option value=''>Marcar {} como…</option>{options}</select><button>Actualizar</button></form>",
-            start(id, Op::QuoteStatus),
-            q.number,
-            q.number
-        );
         if q.status != QuoteStatus::Draft {
             return s + &form;
         }

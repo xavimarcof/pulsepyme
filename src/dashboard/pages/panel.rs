@@ -346,7 +346,9 @@ fn ask(db: &Database) -> String {
 }
 /// Agentes de IA y correo.
 fn machines(see: &See, hub: &bots::Hub, mails: &Mails) -> String {
-    if !see.bots && !see.mail {
+    // En sencillo no se enseña hasta que haya algo que contar.
+    let idle = mails.list.is_empty() && (!see.bots || hub.pulse().is_empty());
+    if (!see.bots && !see.mail) || (nivel::simple() && idle) {
         return String::new();
     }
     let mut s = format!(

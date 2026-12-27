@@ -39,9 +39,12 @@ pub(crate) fn ask(op: Value) -> Res<Blocking> {
     ask_to(SOCKET, op)
 }
 fn ask_to(socket: &str, op: Value) -> Res<Blocking> {
-    let key = std::fs::read_to_string(key_file()).map_err(
-        |_| "No se puede leer la clave de servicio: hazlo con el usuario que ejecuta PulsePyme",
-    )?;
+    let key = std::fs::read_to_string(key_file()).map_err(|e| match e.kind() {
+        std::io::ErrorKind::NotFound => {
+            "PulsePyme no está en marcha, o está arrancando: espera unos segundos y repite"
+        }
+        _ => "No se puede leer la clave de servicio: hazlo con el usuario que ejecuta PulsePyme",
+    })?;
     let mut stream = Blocking::connect(run_dir().join(format!("{socket}.sock")))
         .map_err(|_| "PulsePyme no está en marcha")?;
     let line = json!({"key":key.trim(),"op":op});

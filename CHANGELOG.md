@@ -2,8 +2,19 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
-## Sin publicar
+## 0.1.0-beta.2
 
+- Al dar de alta un contacto puedes decir que ya es cliente. Antes había que cambiarlo después, en su ficha.
+- En un presupuesto, el catálogo ya no viene con un servicio elegido: no se crea uno sin querer. Y se dice arriba cómo quitar la palabra «Borrador» del PDF.
+- En nivel sencillo, Inicio es más corto y «Primeros pasos» va de tres en tres. Con los datos de ejemplo, explica por qué no cuentan.
+- En el móvil, la ayuda de cada pantalla ocupa la mitad.
+- Si una pieza no funciona, el aviso dice qué falta en lugar de un código.
+- Al importar, las filas que solo se parecen a un registro se pueden decidir todas a la vez.
+- La respuesta del cliente se marca también en el propio presupuesto, sin volver a su ficha.
+- En la agenda se puede cambiar la fecha de una actividad o cancelarla, y al completarla sigues en la agenda.
+- En el móvil, la página de copias ya no se sale de la pantalla. Explica además cuándo se pide la clave.
+- En una instalación de prueba, al entrar ya no se anuncia un código que no se va a pedir.
+- Lo que hacen las personas de ejemplo ya no sale a tu nombre.
 - Al instalar sin un teclado con el que contestar, se para sin instalar nada. Antes avisaba y seguía adelante: podía instalar Docker o Python sin permiso.
 - En un servidor puesto en hora universal, las horas salen con la de España. Se cambia con `TZ` en los ajustes.
 

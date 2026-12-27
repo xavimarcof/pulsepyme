@@ -147,7 +147,8 @@ fn row(db: &Database, id: u64, i: usize, today: &str) -> Result<String, StatusCo
         .get(i)
         .filter(|t| t.pending())
         .ok_or(StatusCode::CONFLICT)?;
-    let complete = if team::on(M::Seguimientos, A::Editar, &c) {
+    let may = |a| team::on(M::Seguimientos, a, &c);
+    let complete = if may(A::Editar) {
         format!(
             "{}<button class=sm name=index value={i}>{}Completar</button></form>",
             start(c.id, Op::Done),
@@ -157,11 +158,12 @@ fn row(db: &Database, id: u64, i: usize, today: &str) -> Result<String, StatusCo
         String::new()
     };
     Ok(format!(
-        "<div class=row><div><span>{}</span><small><a href='/crm/f/{}'>{}</a> · {} · {}</small></div>{complete}</div>",
+        "<div class=row><div><span>{}</span><small><a href='/crm/f/{}'>{}</a> · {} · {}</small></div>{complete}</div>{}",
         esc(&t.text),
         c.id,
         esc(&c.name),
         esc(&t.when()),
-        ui::relative(&t.date, today)
+        ui::relative(&t.date, today),
+        activities::actions(c.id, i, t, may(A::Editar), may(A::Eliminar))
     ))
 }

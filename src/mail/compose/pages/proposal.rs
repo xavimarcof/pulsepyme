@@ -56,14 +56,25 @@ fn connect_button() -> &'static str {
     }
 }
 /// En el presupuesto y en la ficha, en lugar del botón que no serviría.
-pub fn missing(what: &str) -> String {
+/// Con `mark`, además, el camino de quien lo manda por su cuenta: marcarlo, para que el PDF deje de ser un borrador.
+pub fn missing(what: &str, mark: bool) -> String {
+    let (more, link) = if mark {
+        (
+            "<p>¿Lo mandas tú por otro lado? Márcalo antes como enviado: hasta entonces, el PDF lleva la palabra «Borrador».</p>",
+            "<a class=btn href='#otro'>Marcarlo como enviado</a>",
+        )
+    } else {
+        ("", "")
+    };
+    let acts = format!("{}{link}", connect_button());
     format!(
-        "<div class=note>{}<div><p><b>{what}</b> {}</p>{}</div></div>",
+        "<div class=note>{}<div><p><b>{what}</b> {}</p>{more}{}</div></div>",
         ui::icon("mail"),
         how(),
-        match connect_button() {
-            "" => String::new(),
-            b => format!("<div class=acts>{b}</div>"),
+        if acts.is_empty() {
+            acts
+        } else {
+            format!("<div class=acts>{acts}</div>")
         }
     )
 }

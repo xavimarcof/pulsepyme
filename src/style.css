@@ -61,6 +61,7 @@ b,strong{font-weight:620}
 a{color:var(--link);text-decoration:none;text-underline-offset:3px;transition:color var(--t)}
 a:hover{text-decoration:underline}
 code{font:500 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--fill);border:1px solid var(--line);border-radius:var(--r-s);padding:2px 6px;color:var(--text)}
+pre{max-width:100%;margin:var(--s3) 0;padding:var(--s3);white-space:pre-wrap;overflow-wrap:anywhere;font:500 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--fill);border:1px solid var(--line);border-radius:var(--r-s)}
 hr{border:0;border-top:1px solid var(--line);margin:var(--s4) 0}
 img{max-width:100%}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-s)}
@@ -355,6 +356,9 @@ a.kpi:hover{border-color:var(--line-2);box-shadow:var(--sh-2);text-decoration:no
 .attn .row.ai>.i:first-child{background:var(--ai-bg);color:var(--ai)}
 .attn .row small{color:var(--text-2)}
 .attn details>summary{padding:4px var(--s5);border-top:1px solid var(--line);color:var(--text-2);font-size:13px}
+.attn>details:has(>form){border-top:0;padding:0 var(--s5) var(--s2)}
+.attn>details:has(>form) summary{padding-inline:0;border-top:0}
+.attn>details:has(>form)[open]{padding-bottom:var(--s5)}
 .attn .empty{padding:var(--s6) var(--s4)}
 .bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:8px}
 .bars>div{flex:1;display:grid;grid-template-rows:1fr auto;gap:6px;height:100%;min-width:0;text-align:center}
@@ -464,7 +468,7 @@ main>aside>.back{margin-right:auto}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi.lead{grid-column:1/-1}
   .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-  .attn>header,.attn .row{padding-inline:var(--s4)}
+  .attn>header,.attn .row,.attn>details:has(>form){padding-inline:var(--s4)}
   .attn .row{gap:var(--s2)}
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -1015,6 +1019,11 @@ main>.helpcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items
 .helpcard .foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);font-size:13px}
 .helpcard .foot button{padding:0;color:var(--text-2);font-weight:520}
 .helpcard .asks{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){
+  main>.helpcard{gap:10px;padding:12px}
+  .helpcard .asks{flex-wrap:nowrap;margin:0 -12px 0 0;padding-right:12px;overflow-x:auto;scrollbar-width:none}
+  .helpcard .hint{flex:none}
+}
 .helpcard .hint{min-height:max(32px,var(--hit));padding:4px 12px;background:var(--surface);font-size:13px}
 /* Elegir entre pocas cosas: para quién es cada una y qué cambia. */
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--s3);align-items:stretch}

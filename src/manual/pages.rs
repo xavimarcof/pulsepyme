@@ -241,9 +241,15 @@ pub fn help(url: &str) -> String {
     let Some((screen, s)) = MANUAL.about(url) else {
         return String::new();
     };
+    // Con el formulario de alta delante, la ayuda de Inicio no viene a cuento: la suya, a mano y sin ocupar.
+    const NEW: &str = "/crm?new=1";
+    let own = (url.split('#').next() == Some(NEW))
+        .then(|| MANUAL.sections.iter().find(|s| s.path == Some(NEW)))
+        .flatten();
     let live = org::live();
     let closed = (live.org.by_login(&team::login())).is_none_or(|u| u.closed.contains(screen));
-    if level == Level::Middle || closed {
+    let s = own.unwrap_or(s);
+    if level == Level::Middle || closed || own.is_some() {
         return format!(
             "<p class=howto><a href='{HERE}/{}'>{}¿Cómo funciona?</a></p>",
             s.slug,

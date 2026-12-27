@@ -15,6 +15,8 @@ choices! {
         /// Elegir qué se hace con una fila que coincide con un registro.
         Decide = "decidir",
         ExcludeFailed = "excluir_errores",
+        /// Qué se hace con todas las que solo se parecen a un registro, sin tocar las demás opciones.
+        Similar = "parecidas",
         Dates = "fechas",
         Numbers = "numeros",
         /// Criterios de duplicados y de tolerancia.
@@ -54,6 +56,7 @@ fn choose(d: &mut Draft, f: &Fields) {
             };
         }
         ReviewOp::ExcludeFailed => exclude_errors(d),
+        ReviewOp::Similar => d.policy.weak = weak(val(f, "act")),
         ReviewOp::Dates => {
             d.dates = match Dates::parse(val(f, "valor")) {
                 Dates::MonthFirst => Dates::MonthFirst,
@@ -99,6 +102,12 @@ fn exclude_errors(d: &mut Draft) {
         d.excluded.extend(rows.iter().map(|r| r.n));
     }
 }
+/// Lo que se hace con una fila que solo se parece a un registro. Con lo que no se reconoce, decidirlo una a una.
+fn weak(asked: &str) -> Action {
+    Action::parse(asked)
+        .filter(|a| matches!(a, Action::Review | Action::Skip | Action::Create))
+        .unwrap_or(Action::Review)
+}
 /// Criterios elegidos en las opciones. Lo que no se reconoce vuelve al valor prudente.
 fn policy(kind: Kind, f: &Fields) -> Policy {
     let fields = updatable(kind);
@@ -107,9 +116,7 @@ fn policy(kind: Kind, f: &Fields) -> Policy {
         dup: Action::parse(val(f, "dup"))
             .filter(|a| *a != Action::Create)
             .unwrap_or(Action::Skip),
-        weak: Action::parse(val(f, "weak"))
-            .filter(|a| matches!(a, Action::Review | Action::Skip | Action::Create))
-            .unwrap_or(Action::Review),
+        weak: weak(val(f, "weak")),
         own_ids: on(f, "own_ids"),
         update: f
             .iter()

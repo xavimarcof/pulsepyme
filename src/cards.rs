@@ -61,6 +61,11 @@ pub(crate) fn stages(from: Stage, assigned: &str, shared: &[String]) -> Vec<Stag
         .filter(|to| *to == from || may(to))
         .collect()
 }
+/// ¿Puede dar de alta a alguien que ya es cliente? Es crear la ficha y pasarla de fase a la vez: pide lo mismo.
+pub(crate) fn may_start_as_client() -> bool {
+    let (module, action) = stage_need(Stage::Lead, Some(Stage::Client));
+    team::can(module, action) && team::can(perms::M::Contactos, perms::A::Ver)
+}
 /// ¿Trabaja la persona solo con parte de las fichas? Entonces sus cambios de correo los revisa
 /// un propietario: podría estar apuntando a una ficha que no puede ver.
 pub(crate) fn private_email_review() -> bool {
@@ -179,9 +184,16 @@ fn target(t: &Table, a: &Action) -> Res<Contact> {
         let row = t.get(a.id).map_err(err)?.ok_or("Ficha inexistente")?;
         return serde_json::from_str(row.value()).map_err(err);
     }
+    let stage = match a.stage.as_str() {
+        "" => Stage::Lead,
+        text => Stage::parse(text).ok_or(MISSING)?,
+    };
+    if !(stage == Stage::Lead || stage == Stage::Client && may_start_as_client()) {
+        return Err("No tienes permiso para hacer este cambio".into());
+    }
     let mut c = Contact {
         id: t.last().map_err(err)?.map_or(1, |p| p.0.value() + 1),
-        stage: Stage::Lead,
+        stage,
         ..Default::default()
     };
     // Quien no puede crear para toda la empresa se queda como responsable de lo que crea.

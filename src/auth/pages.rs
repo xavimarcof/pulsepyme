@@ -201,8 +201,14 @@ impl View<'_> {
                         esc(n)
                     )
                 });
+                // En una de prueba la aplicación se puede dejar para luego, y aquí aún no se sabe quién entra.
+                let then = if org::local() {
+                    "Si ya has vinculado tu móvil, después te pediremos el código de su aplicación."
+                } else {
+                    "Después te pediremos el código de tu aplicación autenticadora."
+                };
                 format!(
-                    "<h1>Entra en el CRM</h1><p>Con tu correo y tu contraseña. Después te pediremos el código de tu aplicación autenticadora.</p>{}{hint}<p><a class=link href='{HERE}?olvido=1'>He olvidado la contraseña</a></p>",
+                    "<h1>Entra en el CRM</h1><p>Con tu correo y tu contraseña. {then}</p>{}{hint}<p><a class=link href='{HERE}?olvido=1'>He olvidado la contraseña</a></p>",
                     form(
                         HERE,
                         Ask::Enter,

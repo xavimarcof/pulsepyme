@@ -175,7 +175,7 @@ impl Maker {
     /// Una línea del historial de hace `ago` días.
     fn past(&self, ago: u64, what: &str) -> String {
         let day = (self.today - Days::new(ago)).format("%d/%m/%Y");
-        format!("{day} 10:15 UTC · {} · {what}", team::actor())
+        format!("{day} 10:15 UTC · Datos de ejemplo · {what}")
     }
     fn person(&self, n: usize, stage: Stage, ago: u64) -> Contact {
         let (name, company, email, phone, city, source) = PEOPLE[n];

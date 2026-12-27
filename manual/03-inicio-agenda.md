@@ -26,7 +26,7 @@ En **Ajustes → Objetivo mensual** escribe la cifra en euros y pulsa «Guardar 
 <!-- ruta: /crm/agenda | palabras: agenda, seguimientos, tareas, pendientes, hoy, vencidos, atrasados, calendario, citas, llamadas, reuniones, que tengo que hacer, google calendar | pantallas: /crm/agenda | preguntas: ¿Cómo apunto una llamada?; ¿Cómo cambio la fecha de una cita?; ¿Me avisa cuando toca? -->
 La agenda junta lo que tienes pendiente con cada persona: llamadas, reuniones y tareas. Para apuntar algo nuevo, abre la ficha de esa persona y ve a «Seguimiento».
 
-Va por fecha: vencidos, hoy, próximos 7 días y más adelante. «Completar» cierra uno; el nombre abre su ficha. Arriba se puede buscar, por la persona o por lo que hay que hacer.
+Va por fecha: vencidos, hoy, próximos 7 días y más adelante. «Completar» cierra uno, «Reprogramar o cancelar» le cambia la fecha y el nombre abre su ficha. Arriba se puede buscar, por la persona o por lo que hay que hacer.
 
 ![La agenda, con lo atrasado arriba](imagenes/agenda.webp)
 
@@ -47,7 +47,7 @@ Las actividades no se crean aquí, sino en la ficha de la persona. La agenda del
 ## Completar, cambiar de fecha o cancelar una actividad
 <!-- ruta: /crm/agenda | permiso: seguimientos.editar | palabras: completar, hecho, terminar tarea, reprogramar, cambiar fecha, aplazar, posponer, mover cita, cancelar, anular, borrar tarea, eliminar tarea, ya la hice, ya esta hecha, quitar de pendientes -->
 - **Hecho:** pulsa «Completar», en la agenda o en la ficha.
-- **Cambiar la fecha o la hora:** en la ficha, abre «Reprogramar o cancelar» debajo de la actividad, cambia lo que haga falta y pulsa «Guardar cambios».
+- **Cambiar la fecha o la hora:** en cualquiera de los dos sitios, abre «Reprogramar o cancelar» debajo de la actividad, cambia lo que haga falta y pulsa «Guardar cambios».
 - **Cancelar:** en ese mismo desplegable, marca «Confirmo la cancelación» y pulsa «Cancelar actividad». Si no te sale, tu perfil no lo incluye.
 
 Todo queda anotado en el historial de la ficha.

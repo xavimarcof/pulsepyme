@@ -21,7 +21,7 @@ HOLA, VENTAS = f"hola@{D}", f"ventas@{D}"
 # Lo que contestó el asistente de verdad a «¿Cómo hago un presupuesto?», con este mismo manual.
 RESPUESTA = """Para hacer un presupuesto:
 1. Abre la ficha del cliente y, en «Presupuestos», despliega «Nuevo presupuesto».
-2. Elige una tarifa del catálogo y las unidades. Si no está en el catálogo, escribe un concepto manual con su precio sin IVA y su tipo de IVA.
+2. Elige una tarifa del catálogo y las unidades. Si no está en el catálogo, rellena «O escríbelo tú» con su precio sin IVA y su tipo de IVA.
 3. Pulsa «Crear borrador». Se abre el presupuesto con su número, que ya no cambia.
 4. Usa «Añadir línea» para sumar más conceptos, hasta 50. Para corregir uno, quítalo y añádelo de nuevo.
 5. En «Condiciones y validez» pon hasta cuándo vale, en cuántos días quieres revisar la respuesta y las condiciones. Pulsa «Guardar condiciones».

@@ -165,6 +165,14 @@ fn command(s: &Settings, name: &str) -> Res<Command> {
     }
     Ok(c)
 }
+/// Por qué no va una pieza, para quien usa el CRM. Lo que ha dicho el sistema va al registro.
+fn reason(one: &Service) -> &'static str {
+    if one.command.starts_with("operario-") && python().is_none() {
+        "falta instalar Python 3 y su módulo cryptography en el equipo. Lo demás funciona"
+    } else {
+        "se ha parado y se está volviendo a poner en marcha"
+    }
+}
 /// Mantiene en marcha un proceso: si se cae, vuelve a levantarlo, cada vez con más calma.
 async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
     let mut stop = shared.stop.subscribe();
@@ -199,7 +207,7 @@ async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
         } else {
             falls + 1
         };
-        state(false, &note);
+        state(false, reason(&one));
         eprintln!("{} se ha parado: {note}", one.name);
         if one.vital && falls >= 3 {
             let _ = tell

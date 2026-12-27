@@ -4,11 +4,12 @@
 <!-- ruta: /crm?new=1 | permiso: leads.crear | palabras: nuevo lead, crear contacto, crear cliente, alta cliente, añadir cliente, dar de alta, nuevo cliente, registrar persona, lead, meter en el sistema, persona interesada, nuevo contacto -->
 1. Pulsa «Nuevo lead», arriba del menú.
 2. Escribe el nombre. Es lo único obligatorio, pero con el correo y el teléfono el CRM podrá reconocer sus mensajes.
-3. Pulsa «Guardar». Se abre su ficha.
+3. En «¿Ya es cliente?», deja «Todavía no» si solo ha preguntado, o elige «Sí».
+4. Pulsa «Guardar». Se abre su ficha.
 
 ![Nuevo lead](imagenes/nuevo-lead.webp)
 
-Toda persona nueva entra como **lead**, también si ya es cliente. Si lo es, cambia la fase en su ficha. No puede haber dos fichas con el mismo correo. Para traer muchas de golpe, usa «Importar y exportar».
+Quien todavía no te ha comprado entra como **lead**. Cuando lo haga, cambia la fase en su ficha. No puede haber dos fichas con el mismo correo. Para traer muchas de golpe, usa «Importar y exportar».
 
 > Si tu perfil solo ve sus propias fichas, el correo que escribas queda «pendiente de revisión» hasta que lo apruebe la persona propietaria.
 

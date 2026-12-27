@@ -34,6 +34,13 @@ pub async fn save(State(db): State<Db>, Form(a): Form<Action>) -> Response {
         {
             Redirect::to(&format!("/crm/p/{id}/{idx}")).into_response()
         }
+        // Desde la agenda se sigue en ella, con lo que se estuviera buscando: queda el resto del día.
+        Ok(_)
+            if matches!(op, Op::Done | Op::Reschedule | Op::Cancel)
+                && ui::current().from.split(['?', '#']).next() == Some("/crm/agenda") =>
+        {
+            Redirect::to(&ui::current().from).into_response()
+        }
         Ok(id) => Redirect::to(&format!("/crm/f/{id}")).into_response(),
         Err(e) => wrong(field(&e), &e).into_response(),
     }

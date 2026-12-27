@@ -285,6 +285,37 @@ fn version_anterior_no_firma_un_contrato_nuevo() {
     })
 }
 #[test]
+fn se_puede_dar_de_alta_a_quien_ya_es_cliente() {
+    let d = owner(quoted);
+    let new = |stage: &str, email: &str| Action {
+        stage: stage.into(),
+        email: email.into(),
+        ..alta()
+    };
+    USER.sync_scope(Principal::owner("ana"), || {
+        let stage = |id| contacts::find(&d, id).unwrap().stage;
+        assert_eq!(
+            stage(change(&d, new("", "uno@x.example")).unwrap()),
+            Stage::Lead
+        );
+        assert_eq!(
+            stage(change(&d, new("Cliente", "dos@x.example")).unwrap()),
+            Stage::Client
+        );
+        // Solo esas dos: ni otra fase, ni una ficha que nazca archivada.
+        for other in ["Oportunidad", "Archivado", "otra"] {
+            assert!(change(&d, new(other, "tres@x.example")).is_err());
+        }
+    });
+    // Sin permiso para llevar clientes, la ficha se crea, pero no como cliente.
+    USER.sync_scope(Principal::agent(), || {
+        assert_eq!(
+            cards::may_start_as_client(),
+            change(&d, new("Cliente", "tres@x.example")).is_ok()
+        )
+    })
+}
+#[test]
 fn no_hay_propietario_implicito() {
     let d = owner(quoted);
     assert!(!team::owner());

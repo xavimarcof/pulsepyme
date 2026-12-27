@@ -321,8 +321,18 @@ impl Listing<'_> {
         );
         (list, pager)
     }
-    /// Excluir de una vez todas las filas con errores.
+    /// Lo que se puede hacer de una vez con las filas de este grupo.
     fn bulk(&self) -> String {
+        let similar = self.c.review > 1 && self.d.policy.weak == Action::Review;
+        if similar && matches!(self.filter, Group::All | Group::Undecided) {
+            return format!(
+                "<form method=post action='{}/revisar' class=inline><input type=hidden name=op value={}><p class=fine>Las que solo se parecen a un registro puedes decidirlas una a una o todas a la vez:</p><button name=act value={}>Crear todas como nuevas</button><button name=act value={}>No importar ninguna</button></form>",
+                self.base,
+                ReviewOp::Similar,
+                Action::Create.slug(),
+                Action::Skip.slug()
+            );
+        }
         if self.filter != Group::Failed || self.c.errors == 0 {
             return String::new();
         }

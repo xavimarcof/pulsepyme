@@ -721,6 +721,22 @@ def sin_cuenta(b):
         b.c("y el PDF ya no dice «Borrador»", "Borrador" not in lee_pdf(pide(c, "GET", f"/pdf/{i}/0", who="laura").raw))
         r = pide(c, "GET", f"/correo/{i}/0", who="laura")
         b.c("el correo hecho para otro programa se sigue descargando", r.status == 200 and b"application/pdf" in r.raw and n.encode() in r.raw, r.status)
+        # Lo que contesta el cliente se marca ahí mismo.
+        t = pide(c, "GET", f"/p/{i}/0", who="laura").text
+        b.c("enviado, en el propio presupuesto se marca lo que ha contestado", "¿Qué ha contestado?" in t and "<option>Aceptado</option><option>Rechazado</option>" in t)
+        # Su seguimiento se cambia desde la agenda, y se sigue en ella con lo que se buscaba.
+        t = pide(c, "GET", "/agenda?q=buzon", who="laura").text
+        uid = re.search(r"name=reference value='([^']+)'", t)
+        b.c("la agenda deja cambiar la fecha y cancelar", bool(uid) and "Reprogramar o cancelar" in t, limpio(trozo(t, "<main", "</main>"))[:500])
+        otro = (datetime.date.today() + datetime.timedelta(days=60)).isoformat()
+        agenda = {"referer": "https://prueba.example/crm/agenda?q=buzon"}
+        r = c.post("/guardar", dict(op="reprogramar", id=i, index=0, reference=uid[1], date=otro, tipo="Seguimiento", aviso="auto"), who=login("laura"), headers=agenda)
+        b.c("al cambiarla se vuelve a la agenda", r.status == 303 and r.headers["location"] == "/crm/agenda?q=buzon", (r.status, r.headers.get("location")))
+        b.c("con la fecha nueva", f"value='{otro}'" in pide(c, "GET", "/agenda", who="laura").text)
+        r = c.post("/guardar", dict(op="hecho", id=i, index=0), who=login("laura"), headers=agenda)
+        b.c("y al completarla, también", r.status == 303 and r.headers["location"] == "/crm/agenda?q=buzon" and not re.search(uid[1], pide(c, "GET", "/agenda", who="laura").text), (r.status, r.headers.get("location")))
+        r = c.post("/guardar", dict(op="estado", id=i, index=0, status="Aceptado"), who=login("laura"), headers={"referer": f"https://prueba.example/crm/p/{i}/0"})
+        b.c("aceptado, se sigue en él y ya no se pregunta", r.headers.get("location") == f"/crm/p/{i}/0" and estado(c, i) == "Aceptado" and "¿Qué ha contestado?" not in pide(c, "GET", f"/p/{i}/0", who="laura").text)
         # A quien puede conectar una, se le ofrece: bruno administra y no tiene buzón propio.
         for a in c.ids.values():
             c.configurar(a, nombre="Reservado", persona=[login("carla")], ventana=30)

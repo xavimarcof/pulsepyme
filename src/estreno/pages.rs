@@ -669,7 +669,10 @@ fn list(db: &Database, s: &Start, whole: bool) -> String {
             ui::icon("circle-check")
         );
     }
-    let (mut left, mut past) = (String::new(), String::new());
+    let (mut left, mut later, mut past) = (String::new(), String::new(), String::new());
+    // En sencillo, de tres en tres: seis cosas de golpe parecen deberes. Por una sola no se pliega nada.
+    let short = !whole && level == Level::Simple && all - done > 4;
+    let mut shown = 0;
     for t in &tasks {
         let (icon, title, text, href) = told(*t);
         if facts.has(*t) {
@@ -678,7 +681,13 @@ fn list(db: &Database, s: &Start, whole: bool) -> String {
                 ui::icon("circle-check")
             )
         } else {
-            left += &format!(
+            shown += 1;
+            let list = if short && shown > 3 {
+                &mut later
+            } else {
+                &mut left
+            };
+            *list += &format!(
                 "<li><a href='{href}'>{}<div><b>{title}</b><small>{text}</small></div>{}</a></li>",
                 ui::icon(icon),
                 ui::icon("chevron-right")
@@ -687,6 +696,15 @@ fn list(db: &Database, s: &Start, whole: bool) -> String {
     }
     if !left.is_empty() {
         left = format!("<ul>{left}</ul>")
+    }
+    if !later.is_empty() {
+        left +=
+            &format!("<details><summary>Lo que puede esperar</summary><ul>{later}</ul></details>")
+    }
+    if done < all && ejemplo::loaded() {
+        left = format!(
+            "<p><small>Los datos de ejemplo no cuentan: aquí se marca lo que hagas tú.</small></p>{left}"
+        )
     }
     if done > 0 {
         past = format!(

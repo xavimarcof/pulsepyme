@@ -16,9 +16,11 @@ pub async fn print(
         let way = mail::way(&c, idx);
         let mut s = actions(&c, q, id, idx, &way);
         if let Way::Missing(what) = way {
-            s += &mail::missing(what)
+            let mark = draft && team::on(M::Presupuestos, A::Aprobar, &c);
+            s += &mail::missing(what, mark)
         }
         s += &mail::quote_note(&db, &c, idx);
+        s += &answer(&c, q, id, idx);
         s += "<article class=doc>";
         s += &heading(&c, q);
         s += &lines(q, id, idx, draft);
@@ -78,6 +80,33 @@ pub(super) fn send(q: &Quote, way: &Way, class: &str) -> String {
         "<a class='btn{main}{class}' href='{}'>{}{label}</a>",
         esc(to),
         ui::icon("send")
+    )
+}
+/// Apuntar lo que ha contestado el cliente, cuando ya se le ha mandado.
+fn answer(c: &Contact, q: &Quote, id: u64, idx: usize) -> String {
+    let may = team::on(M::Presupuestos, A::Aprobar, c) && !team::preview();
+    if q.status != QuoteStatus::Sent || !may {
+        return String::new();
+    }
+    format!(
+        "<article><h2>¿Qué ha contestado?</h2><p>Si lo acepta, aparece su proyecto y ya se puede facturar. No se puede volver atrás.</p>{}</article>",
+        mark(q, id, idx)
+    )
+}
+/// Cambiar a mano en qué ha quedado. Nada, si ya está aceptado o rechazado.
+pub(super) fn mark(q: &Quote, id: u64, idx: usize) -> String {
+    let options: String = match q.status {
+        QuoteStatus::Draft => &[QuoteStatus::Sent][..],
+        QuoteStatus::Sent => &[QuoteStatus::Accepted, QuoteStatus::Rejected],
+        _ => return String::new(),
+    }
+    .iter()
+    .map(|s| format!("<option>{s}</option>"))
+    .collect();
+    format!(
+        "{}<input type=hidden name=index value={idx}><select aria-label='Estado del presupuesto {1}' name=status required><option value=''>Marcar {1} como…</option>{options}</select><button>Actualizar</button></form>",
+        start(id, Op::QuoteStatus),
+        q.number
     )
 }
 /// Para quien usa otro programa de correo: marcarlo a mano y llevarse el PDF o un correo ya hecho.
@@ -199,13 +228,18 @@ pub(super) fn line_form(db: &Database, id: u64, idx: Option<usize>) -> Result<St
         );
     }
     let mut s = String::new();
+    let own = if opts.is_empty() {
+        "Concepto"
+    } else {
+        "O escríbelo tú"
+    };
     if !opts.is_empty() {
         s += &format!(
-            "{prefix}<label class=wide>Del catálogo<select name=product>{opts}</select></label>{qty}<button>{btn}</button></form>"
+            "{prefix}<label class=wide>Del catálogo<select name=product required><option value=''>Elige del catálogo…</option>{opts}</select></label>{qty}<button>{btn}</button></form><hr>"
         )
     }
     s += &format!(
-        "{prefix}<label class=wide>Concepto manual<input name=text maxlength=1000 required></label>{qty}<label>Precio unitario (€)<input name=price inputmode=decimal required></label><label>IVA (%)<input type=number name=rate min=0 max=100 value=21 required></label><button>{btn}</button></form>"
+        "{prefix}<label class=wide>{own}<input name=text maxlength=1000 required></label>{qty}<label>Precio unitario (€)<input name=price inputmode=decimal required></label><label>IVA (%)<input type=number name=rate min=0 max=100 value=21 required></label><button>{btn}</button></form>"
     );
     Ok(s)
 }

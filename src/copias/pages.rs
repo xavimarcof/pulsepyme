@@ -123,7 +123,7 @@ fn paint(shelf: Res<Shelf>, key: Option<&str>, asked: bool, wrong: bool) -> Stri
                 shelf.days,
                 esc(&shelf.folder)
             );
-            s += "<details><summary>Cómo se recupera una</summary><p>En el servidor, con el archivo de la copia:</p><pre>pulsepyme restaurar pulsepyme-AAAAMMDD-HHMMSS.tar.gz.age</pre><p>Lo que hubiera antes se aparta, no se borra. En un servidor nuevo, instala PulsePyme, usa la misma orden y escribe la clave cuando te la pida.</p></details>"
+            s += "<details><summary>Cómo se recupera una</summary><p>En el servidor, con el archivo de la copia:</p><pre>pulsepyme restaurar pulsepyme-AAAAMMDD-HHMMSS.tar.gz.age</pre><p>Lo que hubiera antes se aparta, no se borra. En este equipo no te pide la clave, porque la tiene guardada. En uno nuevo, instala PulsePyme, usa la misma orden y escríbela cuando te la pida.</p></details>"
         }
         Err(why) => {
             s += &format!(

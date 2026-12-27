@@ -389,6 +389,18 @@ def duplicados_en_el_crm_y_en_el_archivo(c):
     # Comparación visual entre el valor actual y el nuevo.
     for trozo in ("Ahora en el CRM", "En el archivo", "Resultado", "Se conserva"):
         contiene(t, trozo)
+    # Las que solo se parecen se deciden también de una vez, sin tocar las demás opciones, y se puede rectificar.
+    contiene(t, "Crear todas como nuevas")
+    r = a.revisar([("op", "parecidas"), ("act", "crear")])
+    s = summary(r.text)
+    igual((s["Nuevos"], s["Duplicados"], s["Por decidir"]), (6, 2, 0))
+    assert "Crear todas como nuevas" not in text(r.text), "ya no queda ninguna por decidir"
+    r = a.revisar([("op", "parecidas"), ("act", "omitir")])
+    s = summary(r.text)
+    igual((s["Nuevos"], s["Duplicados"], s["Por decidir"]), (3, 5, 0))
+    r = a.revisar([("op", "parecidas"), ("act", "actualizar")])
+    s = summary(r.text)
+    igual((s["Nuevos"], s["Duplicados"], s["Por decidir"]), (3, 2, 3), "con lo que no vale, se decide una a una")
     # Sin decidir nada, los parecidos no se tocan y solo entran los registros nuevos.
     r = a.confirmar()
     contiene(text(r.text), "3 registros creados y 0 registros actualizados")

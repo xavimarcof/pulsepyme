@@ -24,7 +24,7 @@ Caben archivos de hasta 20 MB, 20.000 filas y 80 columnas. Se procesan en vuestr
 
 - **Con errores:** abre la fila, corrígela ahí mismo o exclúyela. Las demás pueden entrar igual.
 - **Ya existe en el CRM:** de entrada se omite. Para cambiarlo, abre «Duplicados y opciones de importación» y elige «Completar solo los campos vacíos» o «Actualizar los campos seleccionados».
-- **Solo se parece a otro** (mismo NIF con otro nombre, por ejemplo): queda «Por decidir» y no entra hasta que elijas. Ahí también puedes crear uno aparte.
+- **Solo se parece a otro** (mismo NIF con otro nombre, por ejemplo): queda «Por decidir» y no entra hasta que elijas. Puedes ir fila a fila o usar «Crear todas como nuevas» o «No importar ninguna», que valen para todas a la vez.
 - **Repetida en el archivo:** si dos filas son el mismo registro, vale la primera y se dice cuál manda. Si comparten el correo o el código pero el nombre es otro, entran las dos, y la segunda sin ese dato.
 
 Un dato que venga vacío no borra el que ya había, salvo que marques esa opción.

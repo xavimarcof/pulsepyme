@@ -41,7 +41,7 @@ Se hace en el servidor, no desde la pantalla, porque sustituye **todo** lo que h
 
 `pulsepyme restaurar /ruta/de/la/copia.age`
 
-Te pide la clave y, antes de cambiar nada, guarda aparte lo que tenías. Para pasarte a otro servidor es lo mismo: instala PulsePyme en el nuevo, lleva allí la última copia y restáurala.
+Antes de cambiar nada, guarda aparte lo que tenías. En el mismo equipo no te pide la clave, porque la tiene guardada. Para pasarte a otro servidor es lo mismo: instala PulsePyme en el nuevo, lleva allí la última copia, restáurala y escribe la clave cuando te la pida.
 
 ## Actualizar el programa
 <!-- palabras: actualizar, version nueva, nueva version, actualizacion, update, que version tengo -->

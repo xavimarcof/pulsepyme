@@ -3,7 +3,7 @@
 ## Hacer un presupuesto
 <!-- ruta: /crm/contactos | permiso: presupuestos.crear | palabras: hacer presupuesto, crear presupuesto, nuevo presupuesto, preparar oferta, cotizacion, propuesta, borrador, catalogo, precio, unidades, iva -->
 1. Abre la ficha del cliente y, en «Presupuestos», despliega «Nuevo presupuesto».
-2. Elige una tarifa **del catálogo** y las unidades. Si no está en el catálogo, escribe un **concepto manual** con su precio sin IVA y su tipo de IVA.
+2. Elige una tarifa **del catálogo** y las unidades. Si no está en el catálogo, rellena **«O escríbelo tú»** con su precio sin IVA y su tipo de IVA.
 3. Pulsa «Crear borrador», el botón que está junto a lo que hayas rellenado. Se abre el presupuesto con su número, que ya no cambia.
 
 ![Nuevo presupuesto, desde la ficha](imagenes/presupuesto-nuevo.webp)
@@ -43,7 +43,7 @@ Si en lugar del botón pone que falta una cuenta, conecta la tuya o pide a quien
 
 ## Aceptado, rechazado y cómo corregirlo
 <!-- ruta: /crm/documentos | permiso: presupuestos.aprobar | palabras: aceptar presupuesto, aceptado, rechazado, estado, corregir presupuesto, cambiar presupuesto, modificar presupuesto, editar presupuesto, equivocado, error, cerrado, no me deja, caducado, borrar presupuesto, ha dicho que si, dice que si, dice que no, marcar, ha aceptado, cambiar las condiciones, rehacer, ya lo envie -->
-Un presupuesto pasa por estos estados: **Borrador → Enviado → Aceptado o Rechazado**. Al enviarlo se marca solo; lo demás se cambia en la ficha, en «Marcar P-… como…». No se puede volver atrás, salvo que deshagas el envío a tiempo.
+Un presupuesto pasa por estos estados: **Borrador → Enviado → Aceptado o Rechazado**. Al enviarlo se marca solo; lo demás lo marcas tú, en el presupuesto o en la ficha: en «Marcar P-… como…», elige y pulsa «Actualizar». No se puede volver atrás, salvo que deshagas el envío a tiempo.
 
 - **Mientras es borrador** puedes cambiar los conceptos, la validez y las condiciones.
 - **Desde que está enviado, no se puede modificar**, porque el cliente ya tiene ese documento. Si hay que cambiar algo, crea un presupuesto nuevo con lo correcto, envíalo y marca el anterior como rechazado.
