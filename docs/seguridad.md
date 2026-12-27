@@ -18,7 +18,7 @@ La IA y los conectores no tienen permisos propios: ven lo que ve quien pregunta,
 
 ## Qué puede tocar cada proceso
 
-PulsePyme es un solo programa que se reparte en varios procesos. Cada uno se encierra al empezar, antes de leer nada de fuera, con [landlock](https://landlock.io) y seccomp:
+PulsePyme es un solo programa que se reparte en varios procesos. Cada uno de estos se encierra al empezar, antes de leer nada de fuera, con [landlock](https://landlock.io) y seccomp. El único que no se encierra es el que los arranca a todos y hace las copias, que no escucha a nadie de fuera:
 
 | Proceso | A internet | Tus datos | Contraseñas del correo | Certificado |
 |---|---|---|---|---|

@@ -4,6 +4,10 @@ Los perfiles que vienen de fábrica, con todo lo que pueden. Lo que no sale est�
 
 «Alcance» es hasta dónde ve. Cada acción puede llegar menos lejos: por ejemplo, ver los clientes de todos y editar solo los suyos. «Importes» es ver las cantidades de ese apartado.
 
+Hay apartados que no guardan nada propio: enseñan lo de otros. Son Agenda, Por revisar, Tablero Kanban, Calendario, Gantt, Tareas y Documentos. En ellos «Toda la empresa» quiere decir que se puede abrir la pantalla; dentro sale solo lo que alcanza el apartado del que viene. Un Comercial abre la Agenda y ve **sus** seguimientos, porque los Seguimientos los tiene en «Solo los suyos».
+
+En Facturación, «Crear» es preparar los datos de una factura y «Aprobar» es apuntar que ya se ha emitido. **PulsePyme no emite facturas**: se emiten en la aplicación de la AEAT o en tu programa de facturación, y aquí se lleva su cobro.
+
 ## Los doce
 
 ### Propietario

@@ -113,7 +113,16 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
             return Err(format!("El texto es demasiado largo: caben {most} letras"));
         }
         let now = Utc::now();
+        let before = serde_json::to_string(&c).map_err(err)?;
         let event = run(db, &t, &mut c, &a, now)?;
+        // Guardar lo que ya había no es un cambio: ni se escribe ni se anota.
+        if matches!(
+            a.op,
+            Op::Assign | Op::Stage | Op::Share | Op::Edit | Op::Profile
+        ) && serde_json::to_string(&c).map_err(err)? == before
+        {
+            return Ok(c.id);
+        }
         c.history.push(format!(
             "{} UTC · {} · {event}",
             now.format("%d/%m/%Y %H:%M"),

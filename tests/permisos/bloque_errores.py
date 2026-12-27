@@ -104,9 +104,11 @@ def ejecutar(b):
         # ── lo peligroso, siempre igual ──
         peligro = lambda ruta, op: [f for f in re.findall(r"<details[^>]*><summary>(?:(?!<summary>).)*?</form></details>", ana.get(ruta).text, re.S) if op in f]
         for nombre, ruta, op in (
-            ("archivar un proyecto", "/proyectos?open=P-0001-001", "value='archive'"), ("archivar un producto", "/catalogo", "value=activar"),
+            ("archivar un producto", "/catalogo", "value=activar"),
             ("archivar un rol", "/ajustes/equipo/roles/comercial", "value=rol_archivar"), ("archivar a una persona", f"/ajustes/equipo/usuarios/{c.ids['carlos']}", "value=archivar"),
             ("eliminar un equipo", f"/ajustes/equipo/grupos/{c.grupos['Producción']}", "value=grupo_borrar"), ("el abono total", "/facturas/P-0002-001", "value=credit"),
         ):
             f = peligro(ruta, op)
             b.ok(f"Para {nombre} hay que abrirlo, marcar que se confirma y pulsar un botón rojo", bool(f) and all("type=checkbox" in x and "required" in x and re.search(r"<button class=danger", x) for x in f), f[:1] or ruta)
+        f = peligro("/proyectos?open=P-0001-001", "value='archive'")
+        b.ok("Archivar un proyecto se puede deshacer: hay que abrirlo y pulsar un botón rojo, sin casilla", bool(f) and all("checkbox" not in x and "<button class=danger" in x for x in f), f[:1])

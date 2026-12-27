@@ -116,6 +116,10 @@ impl Settings {
         let kept = |p: Paper| self.originals.contains_key(&p.slot(number));
         self.drafts.contains_key(number) || kept(Paper::Invoice) || kept(Paper::Credit)
     }
+    /// ¿Tiene factura registrada? Si es así, a nombre de quién, cuando se prepararon sus datos fiscales.
+    pub(crate) fn billed_to(&self, number: &str) -> Option<Option<&facturas::Draft>> {
+        self.invoices.get(number).map(|i| i.fiscal.as_ref())
+    }
     /// Quita la factura de un presupuesto y lo que la rodea. Da las huellas de los PDF que se habían guardado.
     pub(crate) fn unbill(&mut self, number: &str) -> Vec<String> {
         self.invoices.remove(number);

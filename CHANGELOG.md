@@ -2,6 +2,18 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.4
+
+- Se puede borrar del todo a un contacto, para cuando alguien pide que borres sus datos. Solo quien tiene el rol de Propietario, escribiendo una palabra para confirmarlo. Si tiene facturas, se quedan ellas y sus datos fiscales. Su correo sale del CRM y no vuelve a entrar.
+- Los contactos archivados ya no salen al buscar. Si alguno coincide, se dice y se abre con un toque.
+- En la agenda, «Nueva actividad» apunta una llamada o una reunión sin pasar por la ficha.
+- La clave de las copias se puede comprobar después de apuntarla: la escribes desde tu papel y te dice si está bien.
+- En las facturas, guardar sin haber cambiado nada lo dice, en lugar de volver a Inicio sin más.
+- Archivar un proyecto ya no pide marcar una casilla: se puede reactivar.
+- Volver a guardar la misma fase, el mismo responsable o los mismos datos no deja un apunte en el historial.
+- Al crear un presupuesto, cada botón dice lo que hace: con la tarifa elegida o con lo que has escrito.
+- La documentación dice lo que las copias no guardan, qué buzones no van y cómo se actualiza a mano con Compose.
+
 ## 0.1.0-beta.3
 
 - Con Docker, `pulsepyme actualizar` ya cambia de versión. En la beta 1 y la beta 2 se volvía a la que tenías, sin perder nada. Para llegar a esta basta con repetir la orden.

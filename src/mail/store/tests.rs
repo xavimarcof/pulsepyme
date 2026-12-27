@@ -709,3 +709,113 @@ fn las_claves_de_un_tipo_salen_solas() {
         .collect();
     assert_eq!(keys, ["aviso:1", "aviso:20"]);
 }
+#[test]
+fn el_correo_de_un_contacto_borrado_se_va_y_no_vuelve() {
+    let (_t, s) = temp("borrado");
+    let account = |address: &str| {
+        s.save_account(Account {
+            address: address.into(),
+            ..Default::default()
+        })
+        .unwrap()
+        .id
+    };
+    let a = account("hola@empresa.example");
+    let who = "marta@casa.example";
+    let sent = |pid: &str, to: &[&str], date| Incoming {
+        folder: Role::Sent,
+        to: to.iter().map(|t| Addr::new("", t)).collect(),
+        ..letter(pid, pid, "hola@empresa.example", "Va", date)
+    };
+    let own = put(&s, a, letter("1", "uno@x", who, "Hola", 100)).id;
+    let linked = put(
+        &s,
+        a,
+        letter("2", "dos@x", "su.hermana@casa.example", "Soy yo", 110),
+    )
+    .id;
+    s.edit(linked, |m| m.contact = Some(7)).unwrap();
+    let to_her = put(&s, a, sent("3", &[who], 120)).id;
+    let shared = put(&s, a, sent("4", &[who, "luis@casa.example"], 130)).id;
+    let quoted = put(&s, a, letter("5", "cinco@x", "luis@casa.example", who, 140)).id;
+    let notice = put(
+        &s,
+        a,
+        letter("6", "seis@x", "mailer@proveedor.example", "No llegó", 150),
+    )
+    .id;
+    s.gather(notice, to_her).unwrap();
+    s.edit(notice, |m| m.about = to_her).unwrap();
+    s.edit_body(own, |b| {
+        b.atts.push(Att {
+            sha: "abc".into(),
+            ..Default::default()
+        })
+    })
+    .unwrap();
+    let out = |contact, state, origin| {
+        s.save_out(Out {
+            account: a,
+            contact,
+            state,
+            origin,
+            ..Default::default()
+        })
+        .unwrap()
+        .id
+    };
+    let draft = out(Some(7), OutState::Draft, 0);
+    let other = out(None, OutState::Draft, own);
+    s.push_op(Op {
+        account: a,
+        msg: own,
+        ..Default::default()
+    })
+    .unwrap();
+
+    // Sin su dirección, porque la tiene también otra ficha, solo cuenta lo vinculado.
+    assert_eq!(s.trail(7, "").unwrap().msgs, [linked]);
+    let t = s.trail(7, who).unwrap();
+    assert_eq!(t.msgs, [own, linked, to_her, notice]);
+    assert_eq!((t.outs.as_slice(), t.sending), (&[draft][..], false));
+    let shas = s.erase(&t, who, 1000).unwrap();
+    assert_eq!(shas, HashSet::from(["abc".to_owned()]));
+    for id in &t.msgs {
+        assert!(s.msg(*id).unwrap().is_none());
+    }
+    for id in [shared, quoted] {
+        assert!(s.msg(id).unwrap().is_some());
+    }
+    assert_eq!(s.trail(7, who).unwrap(), Trail::default());
+    assert!(s.out(draft).unwrap().is_none() && s.ops().unwrap().is_empty());
+    assert_eq!(s.out(other).unwrap().unwrap().origin, 0);
+
+    let here = |m: &Incoming| s.buried("hola@empresa.example", m);
+    // El mismo, aunque esté ya en otra carpeta y con otro número.
+    assert!(here(&letter(
+        "99",
+        "dos@x",
+        "su.hermana@casa.example",
+        "Soy yo",
+        110
+    )));
+    // Uno suyo que no se había descargado, y en cualquier buzón.
+    assert!(here(&letter(
+        "50",
+        "viejo@x",
+        "MARTA@casa.example",
+        "De antes",
+        20
+    )));
+    assert!(s.buried("otra@empresa.example", &sent("51", &[who], 20)));
+    // Lo que escriba desde ahora entra como lo de cualquiera, y lo de otros también.
+    assert!(!here(&letter("52", "nuevo@x", who, "Hola otra vez", 1001)));
+    assert!(!here(&sent("53", &[who, "luis@casa.example"], 20)));
+    assert!(!here(&letter(
+        "54",
+        "otro@x",
+        "su.hermana@casa.example",
+        "Otra cosa",
+        20
+    )));
+}

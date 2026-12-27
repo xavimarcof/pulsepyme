@@ -370,6 +370,36 @@ impl Hub {
         Ok(result)
     }
 }
+impl Hub {
+    /// Olvida los resultados que hablan de un contacto que se borra.
+    pub fn forget(&self, c: &Contact) {
+        let words: Vec<String> = [&c.name, &c.company, &c.email]
+            .iter()
+            .map(|w| search::fold(w.trim()))
+            .filter(|w| w.chars().count() > 3)
+            .collect();
+        let named = |r: &Run| {
+            let text = search::fold(&format!("{} {:?}", r.answer, r.suggestion));
+            r.suggestion.as_ref().is_some_and(|s| s["id"] == c.id)
+                || words.iter().any(|w| text.contains(w))
+        };
+        let any = |items: &[Bot]| items.iter().flat_map(|b| &b.runs).any(named);
+        if !self.items.lock().is_ok_and(|items| any(&items)) {
+            return;
+        }
+        let done = self.edit(|items| {
+            for b in items {
+                b.runs.retain(|r| !named(r))
+            }
+            Ok(())
+        });
+        if done.is_err() {
+            eprintln!(
+                "No se han podido quitar los resultados de los agentes de un contacto borrado"
+            )
+        }
+    }
+}
 fn cut(s: &str, n: usize) -> String {
     s.chars().take(n).collect()
 }

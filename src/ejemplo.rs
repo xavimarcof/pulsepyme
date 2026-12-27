@@ -26,6 +26,26 @@ impl Sample {
         self.cards.keys().copied().collect()
     }
 }
+impl Sample {
+    /// Se ha borrado esa ficha, que quizá era de ejemplo. `kept`: la huella de lo que ha quedado de ella por
+    /// sus facturas; se irá, con ellas, al borrar los ejemplos.
+    pub fn drop_card(&mut self, c: &Contact, projects: &BTreeSet<String>, kept: Option<String>) {
+        if !self.cards.contains_key(&c.id) {
+            return;
+        }
+        self.projects.retain(|k, _| !projects.contains(k));
+        match kept {
+            Some(print) => {
+                self.cards.insert(c.id, print);
+            }
+            None => {
+                self.cards.remove(&c.id);
+                self.invoices
+                    .retain(|k, _| c.quotes.iter().all(|q| q.number != *k));
+            }
+        }
+    }
+}
 fn print<T: Serialize>(v: &T) -> Res<String> {
     Ok(records::hash(&serde_json::to_string(v).map_err(err)?))
 }

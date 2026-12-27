@@ -166,7 +166,11 @@ pub fn module(stage: Stage) -> M {
     }
 }
 pub fn sees(c: &Contact) -> bool {
-    reach(home(c), A::Ver, &c.assigned, &c.shared)
+    !c.erased && reach(home(c), A::Ver, &c.assigned, &c.shared)
+}
+/// Permiso sobre las facturas de una ficha. Las de un contacto borrado siguen ahí, aunque él ya no.
+pub fn bills(m: M, a: A, c: &Contact) -> bool {
+    (c.erased || sees(c)) && reach(m, a, &c.assigned, &c.shared)
 }
 /// Permiso sobre algo que vive dentro de una ficha: hay que ver la ficha y,
 /// además, que el permiso del módulo alcance a su responsable.

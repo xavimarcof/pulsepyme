@@ -69,7 +69,18 @@ pub async fn agenda(
         "Principal",
         "Agenda",
         "Seguimientos pendientes de tus fichas, ordenados por fecha.",
-        &import::links("", "tareas"),
+        &format!(
+            "{}{}",
+            import::links("", "tareas"),
+            if creates() {
+                format!(
+                    "<a class='btn primary' href='/crm/agenda/nueva'>{}Nueva actividad</a>",
+                    ui::icon("plus")
+                )
+            } else {
+                String::new()
+            }
+        ),
     );
     if !none {
         s += &ui::finder(
@@ -87,8 +98,8 @@ pub async fn agenda(
                 ui::empty(
                     "calendar-check",
                     "Sin seguimientos pendientes",
-                    "Programa una acción desde la ficha de un contacto para verla aquí.",
-                    "<a class=btn href='/crm/contactos'>Ir a contactos</a>",
+                    "Apunta aquí una llamada, una reunión o cualquier cosa pendiente con un contacto.",
+                    "",
                 )
             } else {
                 ui::empty(
@@ -126,6 +137,109 @@ pub async fn agenda(
         s += "</article>";
     }
     Ok(Html(page(&s)))
+}
+/// ¿Puede la persona apuntar algo en la agenda de alguna ficha?
+fn creates() -> bool {
+    team::can(M::Seguimientos, A::Crear) && !team::preview()
+}
+/// Las fichas que caben en la lista de «Con quién». Si hay más, se busca antes.
+const CHOICES: usize = 200;
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+pub struct Whom {
+    q: String,
+}
+/// Apuntar algo sin pasar por la ficha: con quién, qué y cuándo.
+pub async fn appoint(
+    State(db): State<Db>,
+    Query(w): Query<Whom>,
+) -> Result<Html<String>, StatusCode> {
+    let cs = directory::visible(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let mut all: Vec<_> = cs
+        .iter()
+        .filter(|r| {
+            r.stage != Stage::Archived
+                && team::reach(M::Seguimientos, A::Crear, &r.assigned, &r.shared)
+        })
+        .collect();
+    let crowd = all.len() > CHOICES;
+    let q = search::Query::new(&w.q);
+    if !q.is_empty() {
+        all.retain(|r| r.found(&q))
+    }
+    all.sort_by_cached_key(|r| search::fold(&r.name));
+    Ok(Html(page(&format!(
+        "{}{}{}",
+        ui::back("/crm/agenda", "Agenda"),
+        ui::header(
+            "",
+            "Nueva actividad",
+            "Una llamada, una reunión o algo que no quieres olvidar.",
+            ""
+        ),
+        form(&all, crowd, &w.q)
+    ))))
+}
+fn form(rows: &[&Arc<directory::Row>], crowd: bool, q: &str) -> String {
+    let mut s = String::new();
+    if crowd || !q.trim().is_empty() {
+        s += &ui::finder(
+            "/crm/agenda/nueva",
+            ("", ""),
+            "Buscar con quién",
+            "Nombre, empresa o teléfono",
+            q,
+        )
+    }
+    if rows.is_empty() {
+        return s
+            + "<article>"
+            + &if q.trim().is_empty() {
+                ui::empty(
+                    "users",
+                    "Todavía no hay contactos",
+                    "Las actividades se apuntan con alguien: da de alta el primero.",
+                    "<a class=btn href='/crm/contactos'>Ir a contactos</a>",
+                )
+            } else {
+                ui::empty(
+                    "search",
+                    "Sin coincidencias",
+                    "Ningún contacto coincide con la búsqueda. Los archivados no salen aquí.",
+                    "<a class=btn href='/crm/agenda/nueva'>Ver todos</a>",
+                )
+            }
+            + "</article>";
+    }
+    let one = |r: &&Arc<directory::Row>| {
+        let company = if r.company.is_empty() || r.company == r.name {
+            String::new()
+        } else {
+            format!(" · {}", esc(&r.company))
+        };
+        format!("<option value={}>{}{company}</option>", r.id, esc(&r.name))
+    };
+    let options: String = rows.iter().take(CHOICES).map(one).collect();
+    let rest = if rows.len() > CHOICES {
+        format!(
+            "<small class=wide>Salen {CHOICES} de {}. Si no está, búscalo arriba.</small>",
+            rows.len()
+        )
+    } else {
+        String::new()
+    };
+    // Si la búsqueda deja a una sola persona, ya está elegida.
+    let choose = if rows.len() == 1 {
+        ""
+    } else {
+        "<option value=''>Elige con quién…</option>"
+    };
+    s + &format!(
+        "<article><form method=post action=/crm/guardar><input type=hidden name=op value={}><label class=wide>Con quién<select name=id required>{choose}{options}</select></label>{rest}<label class=wide>Qué hay que hacer<input name=text required maxlength=1000></label>{}<button class=primary>Programar</button></form></article>",
+        Op::Task,
+        activities::fields(None)
+    )
 }
 /// Bloque de la agenda en el que cae una fecha: vencida, hoy, en siete días o después.
 fn when(date: &str, today: &str, week: &str) -> usize {

@@ -24,18 +24,18 @@ En **Ajustes → Objetivo mensual** escribe la cifra en euros y pulsa «Guardar 
 
 ## La agenda
 <!-- ruta: /crm/agenda | palabras: agenda, seguimientos, tareas, pendientes, hoy, vencidos, atrasados, calendario, citas, llamadas, reuniones, que tengo que hacer, google calendar | pantallas: /crm/agenda | preguntas: ¿Cómo apunto una llamada?; ¿Cómo cambio la fecha de una cita?; ¿Me avisa cuando toca? -->
-La agenda junta lo que tienes pendiente con cada persona: llamadas, reuniones y tareas. Para apuntar algo nuevo, abre la ficha de esa persona y ve a «Seguimiento».
+La agenda junta lo que tienes pendiente con cada persona: llamadas, reuniones y tareas. Para apuntar algo, pulsa «Nueva actividad».
 
 Va por fecha: vencidos, hoy, próximos 7 días y más adelante. «Completar» cierra uno, «Reprogramar o cancelar» le cambia la fecha y el nombre abre su ficha. Arriba se puede buscar, por la persona o por lo que hay que hacer.
 
 ![La agenda, con lo atrasado arriba](imagenes/agenda.webp)
 
-Las actividades no se crean aquí, sino en la ficha de la persona. La agenda del CRM funciona por su cuenta: todavía no se conecta con Google Calendar ni con Outlook.
+La agenda del CRM funciona por su cuenta: todavía no se conecta con Google Calendar ni con Outlook.
 
 ## Programar una llamada, una reunión o un seguimiento
-<!-- ruta: /crm/contactos | permiso: seguimientos.crear | palabras: programar, crear tarea, apuntar, llamada, reunion, seguimiento, cita, visita, recordatorio, recordar, aviso, tarea nueva, hora, actividad -->
-1. Abre la ficha de la persona.
-2. En «Seguimiento», rellena «Programar una actividad nueva»: qué hay que hacer, el tipo y la fecha.
+<!-- ruta: /crm/agenda/nueva | permiso: seguimientos.crear | palabras: programar, crear tarea, apuntar, llamada, reunion, seguimiento, cita, visita, recordatorio, recordar, aviso, tarea nueva, hora, actividad -->
+1. En la agenda, pulsa «Nueva actividad» y elige «Con quién». Si ya tienes abierta su ficha, está en «Seguimiento», en «Programar una actividad nueva».
+2. Escribe qué hay que hacer, el tipo y la fecha.
 3. Si es una **llamada** o una **reunión**, pon también la hora. Un seguimiento puede ir sin ella.
 4. Si quieres, añade la duración, el lugar o el enlace de la videollamada, y cuándo avisar.
 5. Pulsa «Programar». Aparece en la agenda.

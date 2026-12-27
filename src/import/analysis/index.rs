@@ -144,6 +144,8 @@ fn feed(tx: &redb::ReadTransaction, table: TableDefinition<u64, &str>, h: &mut S
 #[serde(default)]
 struct Known {
     id: u64,
+    #[serde(skip_serializing_if = "contacts::not")]
+    erased: bool,
     name: String,
     company: String,
     email: String,
@@ -224,7 +226,11 @@ impl Index {
                 Kind::Projects => Some(settings(tx)?),
                 _ => None,
             };
-            each(&tx.open_table(TABLE).map_err(err)?, |c| {
+            each(&tx.open_table(TABLE).map_err(err)?, |c: Contact| {
+                // Un contacto borrado no se reconoce: si vuelve, entra como nuevo.
+                if c.erased {
+                    return;
+                }
                 if let Some(s) = &board {
                     quoted(s, &c, &mut all)
                 }

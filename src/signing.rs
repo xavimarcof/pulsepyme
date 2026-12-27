@@ -105,6 +105,12 @@ pub fn revoke(key: Key) {
         grants.remove(&key);
     }
 }
+/// Olvida las invitaciones de una ficha que se borra.
+pub fn forget(card: u64) {
+    if let Ok(mut grants) = GRANTS.lock() {
+        grants.retain(|key, _| key.0 != card);
+    }
+}
 /// ¿Hay una invitación en vigor para este contrato?
 fn active(key: Key) -> bool {
     GRANTS

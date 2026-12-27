@@ -36,6 +36,16 @@ impl OptOuts {
     pub fn has(&self, email: &str) -> bool {
         self.0.contains_key(email)
     }
+    /// Olvida a quien se borra, salvo que pidiera la baja: para respetarla hay que recordarla.
+    pub(crate) fn forget(&mut self, email: &str) {
+        if self
+            .0
+            .get(email)
+            .is_some_and(|k| k.reason != Reason::OptOut)
+        {
+            self.0.remove(email);
+        }
+    }
     /// Apunta lo último que ha contestado. Dice si cambia algo.
     fn note(&mut self, email: &str, date: i64, intent: Intent) -> bool {
         let known = self.0.get(email);
@@ -86,6 +96,12 @@ mod tests {
         for intent in [Intent::Interested, Intent::Declined, Intent::Unknown] {
             assert!(!list.note(who, 99, intent) && list.has(who));
         }
+        // Al borrar el contacto, la baja se recuerda; un «no me interesa», no.
+        list.forget(who);
+        assert!(list.has(who));
+        assert!(list.note("luis@taller.example", 1, Intent::Declined));
+        list.forget("luis@taller.example");
+        assert!(!list.has("luis@taller.example"));
         assert!(!list.note("otro@taller.example", 1, Intent::Unknown));
         assert!(!list.has("otro@taller.example"));
     }

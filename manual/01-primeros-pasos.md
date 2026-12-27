@@ -9,7 +9,7 @@ Todo gira alrededor de la **ficha** de cada persona. Desde ella se programan las
 Hay dos ideas que conviene tener claras desde el principio:
 
 - **Cada persona ve lo suyo.** Tu perfil decide qué apartados aparecen en el menú y qué fichas ves. Si algo de este manual no te sale, no es un fallo: tu perfil no lo incluye.
-- **Casi nada se borra.** Las fichas, los proyectos y las tarifas se archivan y se pueden recuperar.
+- **Casi nada se borra.** Las fichas, los proyectos y las tarifas se archivan y se pueden recuperar. Borrar del todo a un contacto se puede, pero solo lo hace quien tiene el rol de Propietario.
 
 ## Estrenar el CRM, paso a paso
 <!-- ruta: /crm/estreno | permiso: empresa.configurar | palabras: estrenar, puesta en marcha, primera vez, empezar de cero, configurar, configuracion inicial, instalar, instalacion, pasos, asistente de configuracion, primeros pasos, que me falta por preparar, preparar el crm, enlace para estrenar, falta el enlace -->

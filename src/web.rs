@@ -14,7 +14,7 @@ mod quotes;
 mod save;
 mod start;
 pub use again::wrong;
-pub use agenda::{Sections, agenda};
+pub use agenda::{Sections, agenda, appoint};
 pub use card::detail;
 pub use catalog::catalog;
 use contacts::Filter;

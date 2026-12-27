@@ -132,6 +132,14 @@ fn payment(settings: &mut Settings, a: &Edit, c: &Contact) -> Res<()> {
     if a.due != invoice.due && !work::sets_due(c) {
         return Err("No tienes permiso para cambiar el vencimiento".into());
     }
+    if !changes && a.due == invoice.due {
+        return Err(if a.due.is_empty() {
+            "No hay nada que guardar: pon la fecha de vencimiento"
+        } else {
+            "No hay nada que guardar: el vencimiento es el que ya había"
+        }
+        .into());
+    }
     invoice.payment = state;
     invoice.due = a.due.clone();
     Ok(())

@@ -116,7 +116,7 @@ pub(super) fn detail(r: &Item, cols: &[String]) -> String {
     h += &attachments(r, edits);
     if r.reach(A::Archivar) {
         h += &format!(
-            "<details><summary>Archivar proyecto</summary><p>Sale del tablero y pasa a «Archivo». No se borra nada y se puede reactivar.</p>{}<label class=wide><input type=checkbox required> Confirmo el archivado</label><button class=danger>Archivar</button></form></details>",
+            "<details><summary>Archivar proyecto</summary><p>Sale del tablero y pasa a «Archivo». No se borra nada y se puede reactivar.</p>{}<button class=danger>Archivar</button></form></details>",
             r.form(ProjectOp::Archive)
         )
     }

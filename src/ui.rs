@@ -485,6 +485,7 @@ fn active(url: &str) -> &'static str {
         };
     }
     for (prefix, target) in [
+        ("/crm/agenda/", "/crm/agenda"),
         ("/crm/f/", "/crm/contactos"),
         ("/crm/p/", "/crm/documentos"),
         ("/crm/facturas/", "/crm/cobros"),

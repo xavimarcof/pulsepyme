@@ -58,7 +58,7 @@ La que deja `instalar.sh` en el equipo, con Docker o sin él, sirve para todo lo
 | `enlace` | Un enlace para estrenarlo, o para volver a entrar si has perdido el acceso | `… pulsepyme enlace` |
 | `copia`, `copias`, `clave` | Hacer una copia, ver las que hay y ver la clave que las abre | `… pulsepyme copia` |
 | `restaurar` | Dejarlo todo como estaba en una copia | `docker compose stop` y `docker compose run --rm pulsepyme restaurar …` |
-| `actualizar` | Copia, descarga y pone la última versión. Si no arranca, vuelve a la que tenías | `docker compose pull && docker compose up -d` |
+| `actualizar` | Copia, descarga y pone la última versión. Si no arranca, vuelve a la que tenías | `docker compose exec pulsepyme pulsepyme copia` y luego `docker compose pull && docker compose up -d`. Así no hay vuelta atrás automática |
 | `direccion` | Cambiar la dirección con la que se abre | Cambia `PULSEPYME_DIRECCION` y `docker compose up -d` |
 | `salud` | Contesta bien o mal, para vigilarlo desde fuera | `… pulsepyme salud` |
 | `parar`, `iniciar`, `reiniciar`, `registro`, `desinstalar` | Lo que dicen | `docker compose stop`, `start`, `restart`, `logs`, `down` |

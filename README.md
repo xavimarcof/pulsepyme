@@ -42,7 +42,7 @@ La primera vez eliges cuánto quieres ver, y se cambia cuando quieras:
 - **Presupuestos en un paso.** Se preparan con tus tarifas, salen en PDF por correo y se ve si el mensaje ha llegado. Al aceptarse, abren su proyecto.
 - **Contratos.** Desde el presupuesto aceptado, con firma en tu pantalla o por un enlace.
 - **Cobrar.** Vencimientos, cobros parciales y lo que te deben, de un vistazo.
-- **Correo de verdad.** Gmail, Outlook, Hostinger, IONOS o cualquier buzón IMAP: bandeja, hilos, plantillas, reglas y programar envíos, junto a la ficha de cada cliente.
+- **Correo de verdad.** Gmail, Outlook, Hostinger, IONOS y casi cualquier buzón IMAP ([cuáles no](docs/correo.md)): bandeja, hilos, plantillas, reglas y programar envíos, junto a la ficha de cada cliente.
 - **Traer lo que ya tienes.** Excel o CSV con cualquier orden de columnas. Lo entiende, te enseña qué va a hacer y se puede deshacer.
 - **Equipo.** Cada persona ve lo suyo: por apartado, por equipo o solo sus clientes. También gente de fuera, como tu gestoría, con acceso solo a lo que toca.
 
@@ -57,12 +57,12 @@ Conéctala en un minuto con tu clave, o usa un modelo en tu propio equipo sin ma
 
 <p align="center"><img src="docs/imagenes/ia.webp" alt="Los proveedores de IA que se pueden conectar"></p>
 
-Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude, ChatGPT u otra aplicación, por [MCP](docs/conectores.md).
+Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude, ChatGPT u otra aplicación, por [MCP](docs/conectores.md): ahí eliges tú qué puede apuntar sin preguntarte, como una nota o un borrador.
 
 ## Tuyo de verdad
 
 - **Un solo programa.** Ni base de datos, ni servidor web, ni diez contenedores. Arranca en un segundo y cabe en 100 MB de memoria.
-- **Nada sale sin que tú lo conectes.** Sin estadísticas, sin cuentas en ningún sitio, sin pantallas de pago.
+- **Tus datos no salen sin que tú conectes algo.** Por su cuenta solo pide el certificado del https y mira una vez al día si hay versión nueva. Sin estadísticas, sin cuentas en ningún sitio, sin pantallas de pago.
 - **Copias cada noche**, cifradas y comprobadas, en un formato abierto que se abre sin PulsePyme.
 - **Seguro de fábrica.** Verificación en dos pasos, https automático y el proceso que guarda tus datos, sin acceso a internet. [Cómo está hecho](docs/seguridad.md).
 
@@ -70,7 +70,7 @@ Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo qu
 
 Mejor saberlo antes:
 
-- **No emite facturas.** Prepara el borrador con todos los datos y lleva la cuenta de las que emites con tu programa de facturación, que es el que cumple con Hacienda.
+- **No emite facturas.** Prepara el borrador con todos los datos y lleva la cuenta de las que emites con la aplicación de la AEAT o con tu programa de facturación, que es el que cumple con Hacienda y con Verifactu.
 - **Está en español**, y pensado para cómo se trabaja en España: NIF, IVA y euros. Lo demás está por traducir, y [toda ayuda es bienvenida](CONTRIBUTING.md#traducir).
 - **Es para equipos pequeños.** Está probado con decenas de personas y decenas de miles de fichas, no con miles de personas.
 - **Es una beta.** Funciona y tiene miles de comprobaciones automáticas, pero la ha usado poca gente. Haz caso a lo de las copias, y si algo falla, [cuéntalo](https://github.com/xavimarcof/pulsepyme/issues/new/choose).

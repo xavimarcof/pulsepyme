@@ -274,6 +274,7 @@ impl Card<'_> {
         if !self.frozen {
             s += &team::assign(c);
             s += &team::share(c);
+            s += &crate::contacts::erase::link(c);
         }
         s + "</article>"
     }

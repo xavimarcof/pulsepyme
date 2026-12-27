@@ -18,7 +18,7 @@ mod settings;
 pub(crate) use board::{OPEN, Row, board};
 pub(crate) use command::run as command;
 pub(crate) use jail::Jail;
-pub(crate) use keys::{bind_socket, private_dir, write_private};
+pub(crate) use keys::{bind_socket, private_dir, tidy, write_private};
 pub(crate) use news::latest;
 pub(crate) use services::{confine, operator};
 pub(crate) use settings::{Https, Settings};

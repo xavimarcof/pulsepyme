@@ -42,6 +42,12 @@ pub(crate) async fn key() -> Res<String> {
         .map(str::to_owned)
         .ok_or("Sin clave".into())
 }
+/// ¿Es la clave que alguien ha apuntado la que abre las copias?
+fn same(written: &str, key: &str) -> bool {
+    use subtle::ConstantTimeEq;
+    let [a, b] = [written, key].map(launch::tidy);
+    !b.is_empty() && a.as_bytes().ct_eq(b.as_bytes()).into()
+}
 /// Cómo van, según el arranque. Nada, si esta instalación no las hace él.
 pub(crate) fn state() -> Option<Row> {
     launch::board()?.remove("copia")
@@ -66,4 +72,11 @@ fn only_copies() {
     ] {
         assert!(!named(bad), "{bad}")
     }
+}
+#[test]
+fn the_key_as_someone_wrote_it() {
+    let key = "0A1BC-DEFGH-JKMNP-QRSTV-WXYZ2-34567";
+    assert!(same("oa1bc defgh jkmnp qrstv wxyz2 34567", key));
+    assert!(!same("0A1BC-DEFGH-JKMNP-QRSTV-WXYZ2-34568", key));
+    assert!(!same("0A1BC-DEFGH", key) && !same("", key) && !same("", ""));
 }

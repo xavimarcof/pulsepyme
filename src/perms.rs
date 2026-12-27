@@ -1638,7 +1638,15 @@ const RULES: &[Rule] = &[
     get("/crm/avatar/*", Need::Open, M::Mando),
     get("/crm/contactos", CONTACT, M::Presupuestos),
     get("/crm/agenda", Need::Any(&[(M::Agenda, A::Ver)]), M::Mando),
+    get(
+        "/crm/agenda/nueva",
+        Need::All(&[(M::Agenda, A::Ver), (M::Seguimientos, A::Crear)]),
+        M::Mando,
+    ),
     get("/crm/f/*", CONTACT, M::Presupuestos),
+    // El manejador exige además ser la persona propietaria.
+    get("/crm/f/*/borrar", START, M::Presupuestos),
+    post("/crm/f/*/borrar", START, M::Presupuestos),
     get(
         "/crm/p/*/*",
         Need::Any(&[(M::Presupuestos, A::Ver)]),

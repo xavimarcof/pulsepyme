@@ -1408,6 +1408,8 @@ states! {
         RecordsMove = "registros_reasignar",
         /// Lo anterior, ya hecho: cuántos registros han cambiado de manos.
         RecordsMoved = "registros_reasignados",
+        /// Un contacto borrado para siempre.
+        ContactErase = "contacto_borrar",
         /// Solo se anota si se deniega entero: lo aplicado se anota persona a persona.
         Bulk = "masivo",
         RoleCreate = "rol_crear",
@@ -1488,6 +1490,7 @@ impl Action {
             Action::SessionsClose => "Cierre de sesiones",
             Action::RecordsMove => "Reasignación de registros",
             Action::RecordsMoved => "Registros reasignados",
+            Action::ContactErase => "Contacto borrado",
             Action::Bulk => "Operación masiva",
             Action::RoleCreate => "Rol creado",
             Action::RoleEdit => "Permisos de rol",

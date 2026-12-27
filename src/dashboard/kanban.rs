@@ -8,7 +8,7 @@ mod files;
 mod ops;
 mod pages;
 mod rpc;
-pub use files::{add_file, client_files, editable, file_bytes};
+pub use files::{add_file, client_files, discard, editable, file_bytes};
 pub use pages::{brief, change_project, download, projects, upload};
 pub use rpc::rpc;
 
@@ -228,7 +228,7 @@ pub fn pool(db: &Database) -> Res<Vec<Contact>> {
 }
 fn items<'a>(s: &'a Settings, cs: &'a [Contact], empty: &'a Project) -> Vec<Item<'a>> {
     let mut list = vec![];
-    for c in cs {
+    for c in cs.iter().filter(|c| !c.erased) {
         for (i, q) in c
             .quotes
             .iter()

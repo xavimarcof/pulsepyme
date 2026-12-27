@@ -42,4 +42,4 @@ Quien puede ver importes tiene además «Rentabilidad · privada», que resta al
 <!-- ruta: /crm/proyectos | permiso: proyectos.editar o proyectos.archivar | palabras: terminar proyecto, acabar, hecho, no me deja, finalizar, cerrar proyecto, archivar proyecto, borrar proyecto, eliminar proyecto, reactivar, recuperar proyecto -->
 Para pasar un proyecto a **Hecho** tienen que estar completadas **todas sus tareas**. Si no aparece la opción «Hecho», queda alguna abierta.
 
-Un proyecto terminado o que ya no se va a hacer se archiva: al final de su página, abre «Archivar proyecto», marca «Confirmo el archivado» y pulsa «Archivar». Sale del tablero y queda en «Archivo», donde se recupera con «Reactivar proyecto». No se borra nada.
+Un proyecto terminado o que ya no se va a hacer se archiva: al final de su página, abre «Archivar proyecto» y pulsa «Archivar». Sale del tablero y queda en «Archivo», donde se recupera con «Reactivar proyecto». No se borra nada.

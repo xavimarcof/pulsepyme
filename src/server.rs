@@ -155,6 +155,7 @@ fn sales() -> Router<Db> {
         .route("/", get(web::home))
         .route("/contactos", get(web::contacts))
         .route("/agenda", get(web::agenda))
+        .route("/agenda/nueva", get(web::appoint))
         .route("/invitar/{id}/{i}", post(signing::invite))
         .route("/documentos", get(work::documents))
         .route("/contratos", get(work::contracts))
@@ -167,6 +168,10 @@ fn sales() -> Router<Db> {
         .route("/catalogo", get(web::catalog))
         .route("/pdf/{id}/{idx}", get(web::pdf))
         .route("/f/{id}", get(web::detail))
+        .route(
+            "/f/{id}/borrar",
+            get(contacts::erase::page).post(contacts::erase::act),
+        )
         .route("/p/{id}/{idx}", get(web::print))
         .route("/guardar", post(web::save))
 }

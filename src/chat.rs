@@ -98,6 +98,12 @@ pub fn forget(user: &str) {
         store.retain(|t| t.user != user);
     }
 }
+/// Olvida todas las conversaciones: en cualquiera puede haber salido el contacto que se borra.
+pub fn forget_all() {
+    if let Ok(mut store) = THREADS.lock() {
+        store.clear();
+    }
+}
 fn contacts(db: &Database, id: u64) -> Halted<Vec<Contact>> {
     if team::agent() || team::actor().is_empty() {
         return Err(Refusal::Forbidden);

@@ -131,9 +131,11 @@ Si prefieres que no se llegue desde internet, con `PULSEPYME_ACCESO=tailscale` y
 pulsepyme actualizar
 ```
 
-Hace una copia, descarga la última versión y la pone. Ajustes avisa cuando hay una. Con Compose: `docker compose pull && docker compose up -d`.
+Hace una copia, descarga la última versión y la pone. Si no llega a arrancar, vuelve sola a la que tenías. Ajustes avisa cuando hay una.
 
-Los datos se convierten solos al formato nuevo. Volver a una versión anterior no está garantizado: para eso está la copia que se hace justo antes.
+Con Compose a mano no hay copia ni vuelta atrás automáticas. Hazla tú antes: `docker compose exec pulsepyme pulsepyme copia`, y luego `docker compose pull && docker compose up -d`.
+
+Los datos se convierten solos al formato nuevo. Una vez que la nueva ha arrancado, volver a la anterior no está garantizado: para eso está la copia que se hace justo antes.
 
 ## Cambiar de servidor
 

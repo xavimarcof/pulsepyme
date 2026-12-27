@@ -227,7 +227,8 @@ pub fn reassign(db: &Database, from: &str, to: &str, kinds: &[Records]) -> Res<u
 /// Registros que tiene asignados cada persona: clientes, leads, oportunidades y proyectos.
 pub fn workload(db: &Database) -> BTreeMap<String, [usize; 4]> {
     let mut out: BTreeMap<String, [usize; 4]> = BTreeMap::new();
-    for c in stored_contacts(db).unwrap_or_default() {
+    let cards = stored_contacts(db).unwrap_or_default();
+    for c in cards.iter().filter(|c| !c.erased) {
         if !c.assigned.is_empty() {
             out.entry(c.assigned.clone()).or_default()[usize::from(c.stage == Stage::Lead)] += 1
         }

@@ -1,10 +1,12 @@
 # Copias de seguridad
 
-Cada noche, a las 03:15, se hace una copia de **todo**: clientes, presupuestos, facturas, proyectos, correo, archivos, cuentas conectadas, quién puede entrar y las claves. Si el equipo estaba apagado, se hace al poco de encenderlo. Antes de darla por buena se restaura aparte y se vuelve a leer entera: una copia que no se ha probado no es una copia.
+Cada noche, a las 03:15, se hace una copia de lo que hace falta para volver a empezar: clientes, presupuestos, facturas, proyectos, correo, archivos, cuentas conectadas, quién puede entrar y las claves. Si el equipo estaba apagado, se hace al poco de encenderlo. Antes de darla por buena se restaura aparte y se vuelve a leer entera: una copia que no se ha probado no es una copia.
+
+Se quedan fuera tres cosas pequeñas: los archivos adjuntos de los correos que aún no has enviado, qué móviles reciben avisos (se activan otra vez en cada uno) y los cambios del buzón que estuvieran a medio pasar a tu proveedor.
 
 ## Lo único que tienes que hacer tú
 
-1. **Apuntar la clave.** Está en Ajustes → Copias de seguridad, o con `pulsepyme clave`. Sin ella, las copias no se abren, y nadie puede recuperarla por ti.
+1. **Apuntar la clave.** Está en Ajustes → Copias de seguridad, o con `pulsepyme clave`. En esa misma pantalla puedes comprobar que la has copiado bien. Sin ella, las copias no se abren, y nadie puede recuperarla por ti.
 2. **Llevarte una copia fuera.** Están en el mismo equipo que los datos: si se rompe, se van con él. Descarga una de vez en cuando desde esa misma pantalla, o automatízalo.
 
 Si tu proveedor ya copia el servidor entero, lo segundo lo tienes hecho.
@@ -26,6 +28,10 @@ pulsepyme restaurar pulsepyme-20260115-031500.tar.gz.age
 ```
 
 En el mismo servidor no pide nada más. En otro, pide la clave. Lo que hubiera antes se aparta en una carpeta, no se borra.
+
+## Si has borrado a un contacto
+
+Al borrarlo del CRM no se toca lo que ya estaba copiado: sigue en las copias hechas antes, hasta que caducan. Se guardan 30 días (se cambia con `PULSEPYME_COPIAS_DIAS`) y las tres últimas siempre. Las que te hayas llevado fuera las tienes que borrar tú. Y si restauras una de antes, el contacto vuelve: bórralo otra vez.
 
 ## Sin PulsePyme también se abren
 

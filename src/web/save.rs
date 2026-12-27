@@ -41,6 +41,13 @@ pub async fn save(State(db): State<Db>, Form(a): Form<Action>) -> Response {
         {
             Redirect::to(&ui::current().from).into_response()
         }
+        // Apuntado desde la agenda: se ve en ella.
+        Ok(_)
+            if op == Op::Task
+                && ui::current().from.split(['?', '#']).next() == Some("/crm/agenda/nueva") =>
+        {
+            Redirect::to("/crm/agenda").into_response()
+        }
         Ok(id) => Redirect::to(&format!("/crm/f/{id}")).into_response(),
         Err(e) => wrong(field(&e), &e).into_response(),
     }

@@ -75,24 +75,31 @@ fn table(shelf: &Shelf) -> String {
     }
     s + "</tbody></table></div>"
 }
-fn paint(shelf: Res<Shelf>, key: Option<&str>, asked: bool, wrong: bool) -> String {
-    let mut s = ui::header(
-        "Ajustes",
-        "Copias de seguridad",
-        "Cada noche se guarda todo: clientes, facturas, correo, archivos y cuentas. Va cifrado.",
-        &format!(
-            "<form method=post action='{HERE}'><button class=primary name=op value=hacer>{}Hacer una ahora</button></form>",
-            ui::icon("database")
-        ),
-    );
-    s += &summary(state());
-    s += "<div class=cols><article id=clave><h2>La clave que las abre</h2><p>Apúntala en un papel o en tu gestor de contraseñas, <b>fuera de este equipo</b>. Si un día se rompe, con ella y una copia lo recuperas todo en otro. Sin ella no hay manera, ni nosotros podemos ayudarte.</p>";
-    s += &match key {
-        Some(key) => format!(
-            "<p class=secret><code>{}</code></p><small>Al escribirla dan igual las mayúsculas y los guiones.</small>",
-            esc(key)
-        ),
-        None => format!(
+/// Lo que se enseña en el apartado de la clave.
+enum Side<'a> {
+    /// El botón para verla y el cuadro para comprobar la que se apuntó. `asked`: hace falta un código;
+    /// `wrong`: el que se ha escrito no vale.
+    Shut {
+        asked: bool,
+        wrong: bool,
+    },
+    Shown(&'a str),
+    /// Se ha comparado la que tiene apuntada con la buena.
+    Checked {
+        same: bool,
+        asked: bool,
+    },
+}
+/// Escribirla otra vez desde el papel: hoy una letra mal copiada se arregla, el día que se rompa el equipo no.
+fn check(open: bool, said: &str) -> String {
+    format!(
+        "<details{}><summary>Comprobar la que he apuntado</summary>{said}<form method=post action='{HERE}#clave'><label class=wide>Escríbela tal como la tienes apuntada<input name=escrita required maxlength=80 autocomplete=off autocapitalize=characters spellcheck=false></label><button name=op value=comprobar>Comprobar</button></form></details>",
+        if open { " open" } else { "" }
+    )
+}
+fn lock(side: &Side) -> String {
+    let view = |asked: bool, wrong: bool| {
+        format!(
             "{}<form method=post action='{HERE}'>{}<button name=op value=clave>Ver la clave</button></form>",
             if wrong {
                 "<p class=fine role=alert>No es correcto, o ese código ya se ha usado. Prueba con el siguiente.</p>"
@@ -104,8 +111,39 @@ fn paint(shelf: Res<Shelf>, key: Option<&str>, asked: bool, wrong: bool) -> Stri
             } else {
                 String::new()
             }
-        ),
+        )
     };
+    match *side {
+        Side::Shown(key) => format!(
+            "<p class=secret><code>{}</code></p><small>Al escribirla dan igual las mayúsculas y los guiones.</small><p><a class=btn href='{HERE}#clave'>Ya la he apuntado: comprobarla</a></p>",
+            esc(key)
+        ),
+        Side::Shut { asked, wrong } => view(asked, wrong) + &check(false, ""),
+        Side::Checked { same: true, .. } => {
+            "<div class='note ok' role=status><div><p><b>Es correcta</b></p><p>La que tienes apuntada abre tus copias. Guárdala bien.</p></div></div>".into()
+        }
+        Side::Checked { asked, .. } => {
+            view(asked, false)
+                + &check(
+                    true,
+                    "<div class='note bad' role=alert><div><p><b>No es la misma</b></p><p>Repásala: son seis grupos de cinco letras y números. Si no das con el fallo, vuelve a verla y apúntala otra vez.</p></div></div>",
+                )
+        }
+    }
+}
+fn paint(shelf: Res<Shelf>, side: Side) -> String {
+    let mut s = ui::header(
+        "Ajustes",
+        "Copias de seguridad",
+        "Cada noche se guardan tus clientes, facturas, correo, archivos y cuentas. Va cifrado.",
+        &format!(
+            "<form method=post action='{HERE}'><button class=primary name=op value=hacer>{}Hacer una ahora</button></form>",
+            ui::icon("database")
+        ),
+    );
+    s += &summary(state());
+    s += "<div class=cols><article id=clave><h2>La clave que las abre</h2><p>Apúntala en un papel o en tu gestor de contraseñas, <b>fuera de este equipo</b>. Si un día se rompe, con ella y una copia lo recuperas todo en otro. Sin ella no hay manera, ni nosotros podemos ayudarte.</p>";
+    s += &lock(&side);
     s += "</article><article><h2>Llévate una fuera</h2><p>Las copias están en el mismo equipo que tus datos: si se rompe, se van con él. Descarga una de vez en cuando y guárdala en otro sitio. Va cifrada, así que sirve cualquiera: un disco, tu nube, otro ordenador.</p><p>Si tu proveedor ya copia el servidor entero, esto lo tienes hecho.</p></article></div>";
     match shelf {
         Ok(shelf) if shelf.copies.is_empty() => {
@@ -141,9 +179,10 @@ pub(crate) async fn page(
     let who = owner()?;
     Ok(Html(paint(
         shelf().await,
-        None,
-        !access.recent(&who, &headers),
-        false,
+        Side::Shut {
+            asked: !access.recent(&who, &headers),
+            wrong: false,
+        },
     )))
 }
 #[derive(Deserialize)]
@@ -151,6 +190,8 @@ pub(crate) struct Ask {
     op: String,
     #[serde(default)]
     codigo: String,
+    #[serde(default)]
+    escrita: String,
 }
 pub(crate) async fn act(
     State(db): State<Db>,
@@ -162,18 +203,28 @@ pub(crate) async fn act(
     match f.op.as_str() {
         "clave" => {
             if !access.elevated(&who, &headers, &f.codigo).await {
-                return Ok(
-                    Html(paint(shelf().await, None, true, !f.codigo.is_empty())).into_response()
-                );
+                let side = Side::Shut {
+                    asked: true,
+                    wrong: !f.codigo.is_empty(),
+                };
+                return Ok(Html(paint(shelf().await, side)).into_response());
             }
             let key = key().await.map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
             estreno::keyed(&db);
-            let mut r = Html(paint(shelf().await, Some(&key), false, false)).into_response();
+            let mut r = Html(paint(shelf().await, Side::Shown(&key))).into_response();
             r.headers_mut().insert(
                 "cache-control",
                 axum::http::HeaderValue::from_static("no-store"),
             );
             Ok(r)
+        }
+        "comprobar" => {
+            let key = key().await.map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+            let side = Side::Checked {
+                same: same(&f.escrita, &key),
+                asked: !access.recent(&who, &headers),
+            };
+            Ok(Html(paint(shelf().await, side)).into_response())
         }
         "hacer" => {
             let work = tokio::spawn(make());

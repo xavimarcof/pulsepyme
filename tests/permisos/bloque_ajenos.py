@@ -223,7 +223,7 @@ OPERACIONES = {
 PROPIO, EMPRESA, CORREO, DATOS = "es de la cuenta de quien lo pide", "es de toda la empresa y su permiso no tiene alcance", "bloque 21, con los buzones", "bloque 16, al importar, y 17, al deshacer"
 SIN_FICHA = {
     **{x: PROPIO for x in ("/crm/acceso", "/crm/salir", "/crm/apariencia", "/crm/unirse/*", "/crm/cuenta", "/crm/cuenta/foto", "/crm/cuenta/acceso", "/crm/vista-previa", "/crm/ajustes/iphone", "/crm/chat", "/crm/buzon/devueltos", "/crm/cuenta/movil", "/crm/nivel", "/crm/ayuda")},
-    **{x: EMPRESA for x in ("/crm/ajustes/empresa", "/crm/ajustes/copias", "/crm/ajustes/ia/conectar", "/crm/datos/ejemplo", "/crm/estreno/*", "/crm/ajustes/control", "/crm/ajustes/correo", "/crm/ajustes/correo/reglas", "/crm/ajustes/correo/conectar", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/correo/google", "/crm/ajustes/integraciones",
+    **{x: EMPRESA for x in ("/crm/f/*/borrar", "/crm/ajustes/empresa", "/crm/ajustes/copias", "/crm/ajustes/ia/conectar", "/crm/datos/ejemplo", "/crm/estreno/*", "/crm/ajustes/control", "/crm/ajustes/correo", "/crm/ajustes/correo/reglas", "/crm/ajustes/correo/conectar", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/correo/google", "/crm/ajustes/integraciones",
                             "/crm/ajustes/integraciones/retorno", "/crm/ajustes/ia", "/crm/ajustes/mcp", "/crm/ajustes/integraciones/*", "/crm/agentes", "/crm/ajustes/equipo", "/crm/ajustes/equipo/*", "/crm/ajustes/equipo/*/*", "/crm/ajustes/equipo/*/*/*")},
     **{x: CORREO for x in ("/crm/buzon/accion", "/crm/buzon/crm", "/crm/buzon/ia", "/crm/buzon/sincronizar", "/crm/buzon/preferencias", "/crm/buzon/busqueda", "/crm/buzon/borrador", "/crm/buzon/borrador/adjunto", "/crm/buzon/enviar", "/crm/buzon/salida/*")},
     **{x: DATOS for x in ("/crm/datos/importar", "/crm/datos/i/*/*", "/crm/datos/configuracion", "/crm/datos/lote/*/deshacer")},
@@ -256,7 +256,9 @@ def barre(b, c, carlos, suya, ajena):
                     rotas.append((nombre, "la propietaria sobre la ajena", x.status, resumen(x)[-160:]))
             antes = foto(c)
             r = pide(carlos, suya)
-            if r.status not in (200, 303) or foto(c) == antes:
+            # Asignarle lo que ya lleva se admite, pero no es un cambio.
+            igual = nombre == "asignar la ficha"
+            if r.status not in (200, 303) or (foto(c) == antes) != igual:
                 rotas.append((nombre, "sobre la suya", r.status, resumen(r)[-160:]))
         b.ok(f"POST {ruta[4:]}: ninguna de las {len(lista)} operaciones cambia lo de otra persona", not coladas, coladas)
         b.ok("y las mismas peticiones valen para lo suyo", not rotas, rotas)
@@ -277,7 +279,7 @@ LECTURAS = {
 }
 LECTURAS_SIN_FICHA = {
     **{x: PROPIO for x in ("/crm/unirse/*", "/crm/ayuda/*", "/crm/datos/i/*/*", "/crm/datos/i/*/fila/*", "/crm/buzon/salida/*/a/*")},
-    **{x: EMPRESA for x in ("/crm/ajustes/copias/*", "/crm/estreno/*", "/crm/app/*", "/crm/avatar/*", "/crm/datos/plantilla/*", "/crm/ajustes/correo/cuenta/*", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/integraciones/*", "/crm/ajustes/equipo/*", "/crm/ajustes/equipo/*/*", "/crm/ajustes/equipo/*/*/*")},
+    **{x: EMPRESA for x in ("/crm/f/*/borrar", "/crm/ajustes/copias/*", "/crm/estreno/*", "/crm/app/*", "/crm/avatar/*", "/crm/datos/plantilla/*", "/crm/ajustes/correo/cuenta/*", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/integraciones/*", "/crm/ajustes/equipo/*", "/crm/ajustes/equipo/*/*", "/crm/ajustes/equipo/*/*/*")},
     **{x: CORREO for x in ("/crm/buzon/m/*", "/crm/buzon/m/*/marco", "/crm/buzon/m/*/imprimir", "/crm/buzon/m/*/a/*", "/crm/buzon/m/*/i/*", "/crm/buzon/m/*/original")},
     **{x: DATOS for x in ("/crm/datos/lote/*", "/crm/datos/lote/*/deshacer", "/crm/datos/lote/*/*")},
 }

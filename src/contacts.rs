@@ -3,6 +3,7 @@
 //! lectura y el guardado, en `store`.
 use super::*;
 
+pub mod erase;
 pub mod optout;
 pub mod store;
 
@@ -46,6 +47,9 @@ pub struct Contact {
     /// Personas con las que el responsable ha compartido la ficha de forma expresa.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shared: Vec<String>,
+    /// Contacto borrado: de él solo quedan sus facturas y no lo ve nadie (`erase`).
+    #[serde(default, skip_serializing_if = "not")]
+    pub erased: bool,
     /// Datos ampliados de la ficha. No se escriben si están vacíos.
     #[serde(default, skip_serializing_if = "Profile::is_empty")]
     pub profile: Profile,
@@ -62,6 +66,9 @@ pub struct Contact {
 }
 pub fn blank(v: &String) -> bool {
     v.is_empty()
+}
+pub fn not(v: &bool) -> bool {
+    !v
 }
 pub fn zero(v: &i64) -> bool {
     *v == 0

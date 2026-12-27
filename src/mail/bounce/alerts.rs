@@ -86,6 +86,19 @@ pub fn stuck(o: &Out) {
     }
     set(&o.author, &key, &a)
 }
+/// Quita lo que se contaba de los correos de un contacto que se borra.
+pub(super) fn bury(t: &super::super::store::Trail, card: u64, address: &str) {
+    forget(|key, a| {
+        let of = |kind: char, list: &[u64]| {
+            let n = key.strip_prefix(kind).and_then(|n| n.parse().ok());
+            n.is_some_and(|n| list.contains(&n))
+        };
+        a.card == card
+            || !address.is_empty() && a.to == address
+            || of('m', &t.msgs)
+            || of('s', &t.outs)
+    })
+}
 /// Lo que ha pasado, en una frase. Nada si ya está arreglado.
 pub(super) fn said(list: &[Return]) -> Option<String> {
     let open: Vec<&Return> = list.iter().filter(|r| r.open()).collect();

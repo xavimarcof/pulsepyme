@@ -43,10 +43,12 @@ No hace falta escribir lo que buscas como está en la ficha:
 - **NIF:** con guiones o sin ellos, si tu perfil ve los datos fiscales.
 - **Correo:** cualquier trozo.
 
+Los archivados no salen al buscar. Si alguno coincide, se dice arriba y con un toque lo ves.
+
 Si escribes varias palabras, tienen que estar todas. Los demás buscadores del CRM (presupuestos, cobros, agenda, proyectos, correo…) funcionan igual.
 
 ## Las fases: lead, oportunidad, cliente y archivado
-<!-- ruta: /crm/contactos | permiso: contactos.editar o leads.editar | palabras: fase, lead, oportunidad, cliente, archivado, archivar, cambiar fase, borrar contacto, eliminar cliente, borrar cliente, duplicado, recuperar contacto -->
+<!-- ruta: /crm/contactos | permiso: contactos.editar o leads.editar | palabras: fase, lead, oportunidad, cliente, archivado, archivar, cambiar fase, duplicado, recuperar contacto, dejar de trabajar con un cliente -->
 - **Lead:** alguien nuevo que aún no sabes si comprará.
 - **Oportunidad:** hay una venta posible.
 - **Cliente:** ya ha comprado.
@@ -54,7 +56,22 @@ Si escribes varias palabras, tienen que estar todas. Los demás buscadores del C
 
 Se cambia en la ficha, en «Fase comercial», con «Cambiar fase». También se puede mover en **Oportunidades**, que es el tablero por fases.
 
-Una ficha **no se puede borrar**: se archiva. Sale de la agenda y del trabajo diario, conserva su historial y sigue en la lista «Todos». Para recuperarla, búscala en «Archivados» y cambia la fase otra vez.
+Cuando dejas de trabajar con alguien, **archívalo**: sale de la agenda, del trabajo diario y de las búsquedas, y conserva su historial. Para recuperarlo, búscalo en «Archivados» y cambia la fase otra vez.
+
+## Borrar a un contacto del todo
+<!-- ruta: /crm/contactos | palabras: borrar contacto, borrar cliente, eliminar cliente, eliminar contacto, borrar ficha, eliminar ficha, derecho de supresion, derecho al olvido, rgpd, proteccion de datos, borrar datos, borrar sus datos, me pide que le borre -->
+Es para quien pide que borres sus datos. Solo puede hacerlo quien tiene el rol de **Propietario**, y **no se puede deshacer**. Si solo has dejado de trabajar con esa persona, archívala.
+
+1. Abre su ficha y, en «Datos de contacto», pulsa «Borrar este contacto».
+2. Lee qué se va a borrar y qué se queda.
+3. Escribe BORRAR y pulsa «Borrar para siempre».
+
+Se van la ficha, las notas, los seguimientos, los presupuestos, los contratos, los proyectos y sus correos.
+
+- **Si tiene facturas registradas**, se quedan ellas, con sus cobros y sus datos fiscales, porque hay que guardarlas unos años. Cuántos, pregúntaselo a tu gestoría.
+- **Los correos** desaparecen del CRM y no vuelven a entrar, pero en tu buzón (Gmail, Outlook…) siguen: bórralos allí si hace falta. Los que se mandaron a varias personas se quedan.
+- **Las copias de seguridad de antes** lo conservan hasta que caducan.
+- **Si pidió no recibir más correo**, su dirección se queda en esa lista para respetarlo.
 
 ## Quién lleva la ficha y con quién se comparte
 <!-- ruta: /crm/contactos | permiso: contactos.asignar | palabras: responsable, asignar, compartir, compañero, companera, pasar cliente, traspasar, ver ficha de otro, no veo la ficha, no encuentro cliente -->

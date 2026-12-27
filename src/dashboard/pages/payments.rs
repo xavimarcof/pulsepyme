@@ -239,7 +239,7 @@ fn card(
         card += &movements(v, work::may_see_balance(c))
     }
     card += "<div class=links>";
-    if team::on(M::Facturacion, A::Ver, c) {
+    if team::bills(M::Facturacion, A::Ver, c) {
         card += &format!("<a class=link href='/crm/facturas/{k}'>Ficha fiscal y facturación →</a>");
     }
     card += &fiscal::draft_link(

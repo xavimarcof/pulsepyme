@@ -234,6 +234,11 @@ pub(super) fn line_form(db: &Database, id: u64, idx: Option<usize>) -> Result<St
         "O escríbelo tú"
     };
     if !opts.is_empty() {
+        let btn = if idx.is_some() {
+            btn
+        } else {
+            "Usar esta tarifa"
+        };
         s += &format!(
             "{prefix}<label class=wide>Del catálogo<select name=product required><option value=''>Elige del catálogo…</option>{opts}</select></label>{qty}<button>{btn}</button></form><hr>"
         )

@@ -42,8 +42,8 @@ pub async fn page(
     }
     let error = StatusCode::INTERNAL_SERVER_ERROR;
     let s = read(&db).map_err(|_| error)?;
-    let mut cs = all(&db).map_err(|_| error)?;
-    cs.retain(|c| team::reach(perms::M::Facturacion, perms::A::Ver, &c.assigned, &c.shared));
+    let mut cs = billable(&db, perms::M::Facturacion, perms::A::Ver).map_err(|_| error)?;
+    cs.retain(|c| team::bills(perms::M::Facturacion, perms::A::Ver, c));
     let found = work::accepted(&cs)
         .find(|(_, _, q)| q.number == key)
         .ok_or(StatusCode::NOT_FOUND)?;

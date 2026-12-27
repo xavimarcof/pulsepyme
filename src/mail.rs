@@ -12,6 +12,7 @@ pub mod clean;
 pub mod compose;
 pub mod connect;
 mod dates;
+pub mod erase;
 mod export;
 pub mod files;
 pub mod google;

@@ -745,6 +745,17 @@ fn pending(m: &Msg, c: &Contact) -> bool {
     let of = |r: &Return| r.a == c.email && (r.open() || r.late());
     m.returns.iter().any(of)
 }
+/// Olvida lo apuntado de un contacto que se borra: los avisos de sus correos y si su dirección existe.
+pub fn bury(t: &super::store::Trail, card: u64, address: &str) {
+    for id in &t.msgs {
+        erase(&format!("{NOTICE}{id}"));
+        erase(&format!("{READ}{id}"));
+    }
+    if !address.is_empty() {
+        erase(&format!("{DEAD}{address}"))
+    }
+    alerts::bury(t, card, address);
+}
 /// Quita lo que ya no sirve: direcciones corregidas, cuentas eliminadas e invitaciones de hace un mes.
 pub fn sweep(db: &Database) {
     alerts::sweep();

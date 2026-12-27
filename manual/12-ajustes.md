@@ -28,11 +28,11 @@ Si algo falla, a quien administra le sale un aviso arriba en el inicio, y queda 
 
 ## Copias de seguridad
 <!-- ruta: /crm/ajustes/copias | palabras: copia de seguridad, copias, backup, respaldo, clave de las copias, descargar copia, guardar fuera, perder datos, disco roto -->
-Cada madrugada se hace una **copia cifrada** con todo: clientes, presupuestos, archivos, correo y claves. Están en **Ajustes → Copias de seguridad**, que solo ve quien tiene el rol de Propietario. Desde ahí también puedes hacer una en el momento y descargarla.
+Cada madrugada se hace una **copia cifrada** con clientes, presupuestos, archivos, correo y claves. Están en **Ajustes → Copias de seguridad**, que solo ve quien tiene el rol de Propietario. Desde ahí también puedes hacer una en el momento y descargarla.
 
 Dos cosas dependen de ti:
 
-1. **Apunta la clave de las copias** fuera del servidor: en papel o en un gestor de contraseñas. Sin ella nadie puede abrir una copia, ni siquiera quien hizo el programa.
+1. **Apunta la clave de las copias** fuera del servidor: en papel o en un gestor de contraseñas. Sin ella nadie puede abrir una copia, ni siquiera quien hizo el programa. Luego abre «Comprobar la que he apuntado» y escríbela desde tu papel: te dice si está bien.
 2. **Descarga una copia de vez en cuando** y guárdala en otro sitio. Las del servidor no sirven de nada si el servidor se estropea.
 
 ## Recuperar una copia

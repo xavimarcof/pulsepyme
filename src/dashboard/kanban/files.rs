@@ -129,6 +129,18 @@ pub fn add_file(
     }
     result
 }
+impl Project {
+    /// Los archivos del proyecto, por su identificador.
+    pub(crate) fn file_ids(&self) -> impl Iterator<Item = String> {
+        self.files.iter().map(|f| f.id.clone())
+    }
+}
+/// Borra del disco los archivos de unos proyectos que ya no existen.
+pub fn discard(ids: &[String]) {
+    for path in ids.iter().filter_map(|id| private_path(id).ok()) {
+        let _ = std::fs::remove_file(path);
+    }
+}
 /// Nombre y contenido de un archivo para descargarlo, comprobado con el tamaño anotado.
 pub(super) fn stored(db: &Database, key: &str, id: &str) -> ResultK<(String, Vec<u8>)> {
     let s = accessible(db, key, perms::A::Ver)?;

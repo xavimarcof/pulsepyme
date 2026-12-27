@@ -16,7 +16,7 @@ Casi siempre es por tu perfil. Mira en **Mi cuenta** qué te permite, y si neces
 - **Pasar un proyecto a «Hecho»:** antes hay que completar todas sus tareas.
 - **Enviar un presupuesto o marcarlo como enviado:** si la fecha de validez ha pasado, actualízala.
 - **Cambiar un contrato firmado:** no se puede.
-- **Borrar un cliente, un presupuesto o un cobro:** no se borran. Los clientes se archivan, y los cobros se corrigen con un movimiento contrario.
+- **Borrar un presupuesto o un cobro:** no se borran. Los cobros se corrigen con un movimiento contrario. **A un cliente** se le archiva, o lo borra del todo quien tiene el rol de Propietario.
 - **Programar una llamada o una reunión:** hace falta la hora.
 
 ## No me llegan los avisos al móvil

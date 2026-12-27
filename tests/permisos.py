@@ -55,6 +55,7 @@ BLOQUES = [
     ("buscar", "25. Buscadores: tildes, orden, teléfonos y NIF, y lo que no se ve no se encuentra", "bloque_buscar"),
     ("avisos", "26. Avisos en el móvil: cada persona los suyos, y solo de lo que ve", "bloque_avisos"),
     ("entrada", "27. La entrada: contraseña y código, dentro y fuera de la red privada, dominios y empresas de fuera", "bloque_entrada"),
+    ("borrar", "28. Borrar a un contacto del todo, lo archivado al buscar y apuntar desde la agenda", "bloque_borrar"),
 ]
 
 

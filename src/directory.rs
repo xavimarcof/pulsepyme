@@ -27,6 +27,8 @@ pub(super) struct Row {
     signed: bool,
     pub assigned: String,
     pub shared: Vec<String>,
+    /// De un contacto borrado: solo cuenta para sus facturas.
+    erased: bool,
     /// Lo que se busca, preparado con `search`: nombre, empresa y correo; los teléfonos y el NIF. Vive
     /// solo en memoria y se rehace con la ficha: ni cambia lo guardado ni hay nada que convertir.
     hay: Box<str>,
@@ -71,7 +73,7 @@ impl Row {
                 .iter()
                 .filter(|q| q.status == QuoteStatus::Sent)
                 .fold(0i64, |sum, q| sum.saturating_add(q.total)),
-            project: c.quotes.iter().any(|q| q.status == QuoteStatus::Accepted),
+            project: !c.erased && c.quotes.iter().any(|q| q.status == QuoteStatus::Accepted),
             dealt: c.stage == Stage::Deal || !c.deals.is_empty(),
             signed: c.quotes.iter().any(|q| q.contract.is_some()),
             pending: !c.pending_email.is_empty(),
@@ -86,6 +88,7 @@ impl Row {
             stage: c.stage,
             assigned: c.assigned,
             shared: c.shared,
+            erased: c.erased,
             dates,
             bells,
             open,
@@ -93,7 +96,7 @@ impl Row {
     }
     fn visible(&self) -> bool {
         let m = team::module(self.stage);
-        team::reach(m, perms::A::Ver, &self.assigned, &self.shared)
+        !self.erased && team::reach(m, perms::A::Ver, &self.assigned, &self.shared)
     }
     /// ¿Es de quien se busca? Por el nombre, la empresa, el correo, un teléfono o el NIF.
     pub fn found(&self, q: &search::Query) -> bool {

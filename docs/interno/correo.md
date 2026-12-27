@@ -174,6 +174,7 @@ Todas contra proveedores simulados.
 | `tests/correo/prueba_presupuesto.py` | Enviar un presupuesto y deshacerlo |
 | `tests/correo/prueba_rebotes.py` | Avisos de verdad y falsos |
 | `tests/correo/prueba_revision.py` | La revisión con IA |
+| `tests/correo/prueba_borrar.py` | El correo de un contacto borrado: se va y no vuelve |
 | `tests/correo/prueba_reanudacion.py`, `prueba_copia.py` | Lecturas cortadas, y copia y restauración |
 | `tests/integraciones/prueba_integraciones.py` | El asistente para conectar, con el operario de verdad |
 | `buzones/prueba_conector.py`, `google/test_connector.py` | Cada operario |

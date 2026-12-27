@@ -4,7 +4,7 @@
 <!-- ruta: /crm/contactos | permiso: presupuestos.crear | palabras: hacer presupuesto, crear presupuesto, nuevo presupuesto, preparar oferta, cotizacion, propuesta, borrador, catalogo, precio, unidades, iva -->
 1. Abre la ficha del cliente y, en «Presupuestos», despliega «Nuevo presupuesto».
 2. Elige una tarifa **del catálogo** y las unidades. Si no está en el catálogo, rellena **«O escríbelo tú»** con su precio sin IVA y su tipo de IVA.
-3. Pulsa «Crear borrador», el botón que está junto a lo que hayas rellenado. Se abre el presupuesto con su número, que ya no cambia.
+3. Pulsa «Usar esta tarifa» si la has elegido del catálogo, o «Crear borrador» si la has escrito tú. Se abre el presupuesto con su número, que ya no cambia.
 
 ![Nuevo presupuesto, desde la ficha](imagenes/presupuesto-nuevo.webp)
 

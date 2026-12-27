@@ -10,6 +10,8 @@ pub struct Filter {
     pub(super) stage: String,
     /// Página del listado de contactos (desde 1).
     pub(super) p: usize,
+    /// Se viene de borrar uno.
+    pub(super) borrado: u8,
 }
 /// Contactos por página en el listado.
 const PER_PAGE: usize = 100;
@@ -54,10 +56,17 @@ fn directory(cs: &directory::Rows, f: &Filter) -> String {
             }
         ),
     );
+    if f.borrado == 1 {
+        s += &format!(
+            "<div class='note ok' role=status>{}<div><p>Contacto borrado.</p></div></div>",
+            ui::icon("check")
+        )
+    }
     s += &pending_emails(cs);
     s += &stages(cs, f);
     s += &toolbar(f);
-    let rows = matching(cs, f);
+    let (rows, put_away) = matching(cs, f);
+    s += &archived(put_away, f);
     if rows.is_empty() {
         return s + &nobody(cs.is_empty());
     }
@@ -140,12 +149,36 @@ fn toolbar(f: &Filter) -> String {
     let stage = ("stage", f.stage.as_str());
     ui::finder("/crm/contactos", stage, "Buscar contacto", hint, &f.q)
 }
-/// Fichas de la fase elegida que casan con lo buscado.
-fn matching<'a>(cs: &'a directory::Rows, f: &Filter) -> Vec<&'a Arc<directory::Row>> {
+/// Fichas de la fase elegida que casan con lo buscado y, si se busca en todas, cuántas archivadas se dejan
+/// fuera: con quien ya no se trabaja no estorba, pero se dice que está.
+fn matching<'a>(cs: &'a directory::Rows, f: &Filter) -> (Vec<&'a Arc<directory::Row>>, usize) {
     let q = search::Query::new(&f.q);
-    cs.iter()
+    let mut rows: Vec<_> = cs
+        .iter()
         .filter(|c| (f.stage.is_empty() || c.stage.text() == f.stage) && c.found(&q))
-        .collect()
+        .collect();
+    let all = rows.len();
+    if f.stage.is_empty() && !q.is_empty() {
+        rows.retain(|c| c.stage != Stage::Archived)
+    }
+    let put_away = all - rows.len();
+    (rows, put_away)
+}
+/// El camino a las archivadas que también casan con lo buscado.
+fn archived(n: usize, f: &Filter) -> String {
+    if n == 0 {
+        return String::new();
+    }
+    format!(
+        "<p><a class=link href='/crm/contactos?stage={}{}'>{} →</a></p>",
+        Stage::Archived,
+        ui::asked(&f.q),
+        if n == 1 {
+            "Hay también un contacto archivado que coincide".to_owned()
+        } else {
+            format!("Hay también {n} contactos archivados que coinciden")
+        }
+    )
 }
 /// `none`: todavía no hay ninguna ficha, ni siquiera sin filtros.
 fn nobody(none: bool) -> String {

@@ -161,6 +161,11 @@ impl Pass {
                 // Cambio de estado de un mensaje que no tenemos (fuera de la ventana).
                 continue;
             }
+            // Era de un contacto que se ha borrado: del buzón no se ha ido, pero aquí no vuelve.
+            let known = store().by_pid(id, &m.pid).ok().flatten().is_some();
+            if !known && store().buried(&self.a.address, &m) {
+                continue;
+            }
             if self.a.provider != Operator::Gmail {
                 relocate(&self.a, &m, &mut self.loose);
             }

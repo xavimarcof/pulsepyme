@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 mod backup;
 mod closing;
+mod erase;
 mod ingest;
 mod list;
 mod model;
@@ -20,6 +21,7 @@ mod returns;
 pub use crate::search::fold;
 pub use backup::Saved;
 pub use closing::{Census, LOST};
+pub use erase::Trail;
 pub use ingest::{Incoming, Ingested, Loose, adopt};
 pub use list::{Cards, Counts, Hit, Query, View, Vis};
 pub use model::{Account, Addr, Att, Body, Caps, Carried, Cat, Folder, Msg, Op, Out, Sync};
