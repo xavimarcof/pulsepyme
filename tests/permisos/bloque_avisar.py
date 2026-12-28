@@ -129,16 +129,20 @@ def ejecutar(b):
         alta("Uno Primero"), alta("Dos Segundo")
         r, s = pasa(n8n, otro)
         b.igual("Si uno falla se le prueba una vez y el otro recibe lo suyo", (len(r), sorted(x["datos"]["contacto"]["nombre"] for x in s)), (1, ["Dos Segundo", "Uno Primero"]))
-        b.contiene("La pantalla dice qué pasa y cuántos esperan", ana.get(AJUSTE), "Ha fallado al recibirlo (error 503)", "Hay 2 avisos esperando")
+        t = ana.get(AJUSTE).text
+        toca = lambda t: (re.search(r"Próximo intento, a las (\d\d:\d\d)", t) or [None, None])[1]
+        b.ok("La pantalla dice qué pasa, cuántos esperan y cuándo se vuelve a intentar", "Ha fallado al recibirlo (error 503)" in t and "Hay 2 avisos esperando" in t and toca(t), resumen(ana.get(AJUSTE)))
+        pon("probar", id=1)
+        b.igual("Una prueba que falla no retrasa el siguiente intento", (eventos(n8n.saca()), toca(ana.get(AJUSTE).text)), (["prueba"], toca(t)))
         tarjeta = visible(ana.get("/ajustes/integraciones").text).split("n8n, Make, Zapier y otros")[1][:60]
         b.ok("y en Integraciones se ve que hay algo que mirar", "Requiere atención" in tarjeta, tarjeta)
         b.igual("Antes de un minuto no se insiste", pasa(), [])
-        primero = r[0]["id"]
+        primero, cuando = r[0]["id"], r[0]["fecha"]
         n8n.contesta = 200
         c.reiniciar()
         operario(c)
         r = pasa(espera=70)
-        b.ok("y después, aunque se haya reiniciado, llegan los dos en orden y con el mismo número", len(r) == 2 and r[0]["id"] == primero and [x["datos"]["contacto"]["nombre"] for x in r] == ["Uno Primero", "Dos Segundo"], r)
+        b.ok("y después, aunque se haya reiniciado, llegan los dos en orden y con el mismo número", len(r) == 2 and (r[0]["id"], r[0]["fecha"]) == (primero, cuando) and [x["datos"]["contacto"]["nombre"] for x in r] == ["Uno Primero", "Dos Segundo"], r)
         n8n.contesta = 302
         alta("Tres Tercero")
         r = pasa(n8n)[0]

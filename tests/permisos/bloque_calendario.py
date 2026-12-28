@@ -28,6 +28,7 @@ def ejecutar(b):
         # ── crearla ──
         b.contiene("La agenda lleva a la pantalla", carlos.get("/agenda"), "href='/crm/agenda/calendario'")
         b.ok("Sin crearla no hay dirección", direccion(carlos) is None)
+        b.sin("A quien lleva fichas no se le marca todo de fábrica", carlos.get(AQUI_SE_PONE), "name=all value=1 checked")
         b.estado("Se crea", pide(carlos, "crear"), 303)
         suya = direccion(carlos)
         b.ok("y se enseña", bool(suya), suya)
@@ -54,10 +55,20 @@ def ejecutar(b):
             b.igual(f"y sí lo suyo ({len(pendientes)})", [x for x in pendientes if x[1] not in sale], [])
 
         # ── lo suyo o todo, y sin nombres ──
+        dice = lambda cli: [int(n) for n in re.findall(r"saldrían? (\d+) citas?", visible(cli.get(AQUI_SE_PONE).text))]
+        antes = dice(ana)
         pide(ana, "crear")
         toda = direccion(ana)
+        b.igual("La pantalla dice cuántas saldrían con lo suyo, y son las que salen", dice(ana)[0] if len(antes) == 2 else 0, len(titulos(toda)))
         b.ok("De fábrica, solo lo que lleva", not any("Medir" in t for t in titulos(toda)) or ve(login("ana"), 5), titulos(toda))
         b.estado("Quien ve más puede pedirlo todo", pide(ana, "ajustar", all="1"), 303)
+        b.igual("y son las que se decían antes de crearla", len(titulos(toda)), antes[-1])
+        b.sin("Con citas no avisa de que vaya a salir vacío", ana.get(AQUI_SE_PONE), "saldría vacío")
+        x = nora.get(AQUI_SE_PONE)
+        b.contiene("A quien no lleva nada y ve lo de los demás se le propone todo", x, "solo con lo tuyo no saldría ninguna cita; con todo lo que ves, saldría", "name=all value=1 checked")
+        pide(nora, "crear")
+        b.contiene("Si aun así pide solo lo suyo, se le avisa de que saldrá vacío", nora.get(AQUI_SE_PONE), "Tu calendario saldría vacío: no hay ninguna cita que lleves tú")
+        pide(nora, "quitar")
         b.igual("sin que cambie la dirección", direccion(ana), toda)
         cita = [e for e in eventos(lee(toda).text) if "Medir" in e["SUMMARY"]]
         b.igual("y sale la reunión, con lo escrito tal cual", [(e["SUMMARY"], e["LOCATION"]) for e in cita], [(f"Reunión · {fichas[5]['name']}: Medir; el local, y\\o la fachada", "Calle Mayor, 3")])

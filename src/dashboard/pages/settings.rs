@@ -5,7 +5,7 @@ use perms::{A, M};
 /// Dirección, icono, título y explicación de un ajuste.
 type Tile = (&'static str, &'static str, &'static str, &'static str);
 /// Lo mismo, dicho por lo que se quiere hacer. Es la portada del nivel sencillo.
-const TASKS: [Tile; 11] = [
+const TASKS: [Tile; 13] = [
     (
         "ajustes/empresa",
         "building-2",
@@ -47,6 +47,18 @@ const TASKS: [Tile; 11] = [
         "smartphone",
         "Usarlo en el móvil",
         "Tenerlo como una aplicación y recibir avisos.",
+    ),
+    (
+        "ajustes/formulario",
+        "message-square",
+        "Recibir los mensajes de mi web",
+        "Un formulario de contacto: quien lo rellena entra aquí solo.",
+    ),
+    (
+        "agenda/calendario",
+        "calendar",
+        "Ver mis citas en mi calendario",
+        "En el del iPhone, en Google Calendar o en Outlook.",
     ),
     (
         "datos/exportar",

@@ -35,8 +35,26 @@ fn reach() -> &'static str {
         ""
     }
 }
-pub async fn page() -> Result<Html<String>, StatusCode> {
+/// Cuántas citas salen, dicho para que nadie espere horas a un calendario vacío.
+fn told(own: usize, all: usize) -> String {
+    let say = |n| match n {
+        0 => "no saldría ninguna cita".into(),
+        1 => "saldría 1 cita".into(),
+        n => format!("saldrían {n} citas"),
+    };
+    if own == all {
+        format!("Ahora mismo {}.", say(own))
+    } else {
+        format!(
+            "Ahora mismo, solo con lo tuyo {}; con todo lo que ves, {}.",
+            say(own),
+            say(all)
+        )
+    }
+}
+pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
     let (id, feed) = mine().ok_or(StatusCode::FORBIDDEN)?;
+    let (own, all) = counts(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let mut body = format!(
         "{}{}",
         ui::back("/crm/agenda", "Agenda"),
@@ -57,7 +75,8 @@ pub async fn page() -> Result<Html<String>, StatusCode> {
     let options = |f: &Feed| {
         let tick = |on| if on { " checked" } else { "" };
         format!(
-            "<label class=wide><input type=checkbox name=all value=1{}> Todo lo que veo en la agenda, y no solo lo mío</label><label class=wide><input type=checkbox name=bare value=1{}> Sin nombres ni textos: solo si es una llamada, una reunión o un seguimiento, y cuándo</label>",
+            "<p>{}</p><label class=wide><input type=checkbox name=all value=1{}> Todo lo que veo en la agenda, y no solo lo mío</label><label class=wide><input type=checkbox name=bare value=1{}> Sin nombres ni textos: solo si es una llamada, una reunión o un seguimiento, y cuándo. Lleva un enlace a la ficha, que solo abre quien entra en el CRM</label>",
+            told(own, all),
             tick(f.all),
             tick(f.bare)
         )
@@ -72,7 +91,11 @@ pub async fn page() -> Result<Html<String>, StatusCode> {
             "<article><h2>Crear tu dirección</h2><p>El calendario leerá de ella cada poco. Es solo para mirar: las citas se siguen apuntando y cambiando en el CRM.</p>{}<p>Lo que lleve el calendario queda también en él y, si es de Google o de Outlook, en sus servidores. Si no quieres que salgan los nombres de tus clientes, marca la segunda casilla.</p></article>",
             form(
                 "crear",
-                &options(&Feed::default()),
+                // Quien no lleva nada, pero ve lo de los demás, querrá eso.
+                &options(&Feed {
+                    all: own == 0 && all > 0,
+                    ..Default::default()
+                }),
                 "<button class=primary>Crear mi dirección</button>"
             )
         );
@@ -96,8 +119,30 @@ pub async fn page() -> Result<Html<String>, StatusCode> {
     } else {
         String::new()
     };
+    if if feed.all { all } else { own } == 0 {
+        body += &format!(
+            "<div class='note warn'>{}<div><p>Tu calendario saldría vacío: no hay ninguna cita {}.</p></div></div>",
+            ui::icon("calendar"),
+            if all > 0 {
+                "que lleves tú. Si quieres ver las de los demás, marca más abajo «Todo lo que veo en la agenda» y guarda"
+            } else {
+                "todavía en la agenda. Las que apuntes irán saliendo"
+            }
+        )
+    }
+    let (pick, paste) = if far.is_empty() {
+        (
+            "",
+            "O copia la dirección y pégala donde tu calendario diga «Añadir por URL» o «Suscribirse»",
+        )
+    } else {
+        (
+            "Pulsa el tuyo. ",
+            "O copia la dirección y pégala: en Google Calendar, en «Otros calendarios», «Desde URL»; en Outlook, en «Agregar calendario», «Suscribirse desde la web»",
+        )
+    };
     body += &format!(
-        "<article><h2>Añadirla a tu calendario</h2><p>Pulsa el tuyo. En el iPhone, el iPad y el Mac se abre Calendario y pregunta si te suscribes.</p><div class=links><a class=btn href='{}'>{}iPhone, iPad o Mac</a>{far}</div><label class=wide>O copia la dirección y pégala donde tu calendario diga «Añadir por URL» o «Suscribirse»<input readonly value='{}'></label><p>Quien la tenga ve tu agenda sin contraseña: no la mandes a nadie. Los cambios tardan en verse lo que tarde tu calendario en volver a leer: el iPhone, lo que tengas puesto; Google, varias horas.</p></article>",
+        "<article><h2>Añadirla a tu calendario</h2><p>{pick}En el iPhone, el iPad y el Mac se abre Calendario y pregunta si te suscribes.</p><div class=links><a class=btn href='{}'>{}iPhone, iPad o Mac</a>{far}</div><label class=wide>{paste}<input readonly value='{}'></label><p>Quien la tenga ve tu agenda sin contraseña: no la mandes a nadie. Los cambios tardan en verse lo que tarde tu calendario en volver a leer: el iPhone, lo que tengas puesto; Google, varias horas.</p></article>",
         esc(&webcal),
         ui::icon("calendar"),
         esc(&url)

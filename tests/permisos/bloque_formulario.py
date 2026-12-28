@@ -51,6 +51,9 @@ def ejecutar(b):
         manda()
         b.igual("Pulsar dos veces no lo repite", (len(fichas()), len(de("rosa@bar.example")[0]["tasks"])), (antes + 1, 1))
 
+        manda(mensaje="¿Hacéis también carteles?")
+        b.igual("Si vuelve a escribir, se nota que es otro mensaje", [x["text"] for x in de("rosa@bar.example")[0]["tasks"]][1:], ["Ha vuelto a escribir. Contestar también a este mensaje de la web: «¿Hacéis también carteles?»"])
+
         # ── quien ya tiene ficha ──
         otra = next(x for x in fichas() if x["email"] and x["assigned"] == login("carlos") and x["stage"] != "Archivado")
         nueva, sabida = manda(correo="otra@bar.example"), manda(nombre="Impostor", correo=otra["email"].upper(), telefono="600999888", empresa="Otra", mensaje="Llámame")

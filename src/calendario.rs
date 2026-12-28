@@ -112,8 +112,25 @@ fn apply(db: &Database, op: FeedOp, all: bool, bare: bool) -> Res<()> {
     org::record(db, &me, org::Origin::Interface, draft.change("", what));
     Ok(())
 }
+/// Cuántas citas saldrían ahora: solo con lo suyo y con todo lo que ve.
+fn counts(db: &Database) -> Res<(usize, usize)> {
+    let who = org::live()
+        .grant(&team::login())
+        .ok_or("Usuario no encontrado")?;
+    let count = |all| {
+        let feed = Feed {
+            all,
+            ..Default::default()
+        };
+        Ok::<_, String>(events(db, who.clone(), &feed)?.len())
+    };
+    Ok((count(false)?, count(true)?))
+}
 /// El calendario de una persona, con lo que sus permisos le dejan ver en este momento.
 fn text(db: &Database, who: Arc<perms::Grant>, feed: &Feed) -> Res<String> {
+    Ok(calendar(&events(db, who, feed)?, Utc::now().naive_utc()))
+}
+fn events(db: &Database, who: Arc<perms::Grant>, feed: &Feed) -> Res<Vec<Event>> {
     let who = if feed.all {
         who
     } else {
@@ -143,7 +160,7 @@ fn text(db: &Database, who: Arc<perms::Grant>, feed: &Feed) -> Res<String> {
         events.sort_by_key(|e| (e.day - today).num_days().abs());
         events.truncate(MOST);
         events.sort_by_key(|e| (e.day, e.start));
-        Ok(calendar(&events, Utc::now().naive_utc()))
+        Ok(events)
     })
 }
 /// Un seguimiento, como lo entiende un calendario.

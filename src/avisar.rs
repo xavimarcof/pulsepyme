@@ -127,6 +127,24 @@ impl Last {
             next: now + wait,
         }
     }
+    /// Tras una prueba: si contesta, lo que esperaba sale en la próxima vuelta. Si no, los avisos de verdad
+    /// siguen con sus intentos como si no se hubiera probado.
+    fn tried(before: Option<&Last>, code: u16, now: i64) -> Self {
+        match before {
+            _ if good(code) => Last::after(None, code, now),
+            Some(l) => Last {
+                at: now,
+                code,
+                ..l.clone()
+            },
+            None => Last {
+                at: now,
+                code,
+                fails: 0,
+                next: now,
+            },
+        }
+    }
 }
 fn good(code: u16) -> bool {
     (200..300).contains(&code)
@@ -157,7 +175,7 @@ fn random(n: usize) -> Res<String> {
 pub fn health(db: &Database) -> Option<bool> {
     let targets = dashboard::read(db).ok()?.targets;
     let last = store::last(db).unwrap_or_default();
-    let fine = |t: &Target| last.get(&t.id).is_none_or(|l| l.fails == 0);
+    let fine = |t: &Target| last.get(&t.id).is_none_or(|l| good(l.code));
     (!targets.is_empty()).then(|| targets.iter().all(fine))
 }
 
@@ -285,12 +303,16 @@ fn facts(db: &Database, n: &News) -> Res<Option<Value>> {
         Kind::Unknown => None,
     })
 }
-fn letter(kind: &str, id: &str, facts: &Value) -> String {
+/// `at`: cuándo pasó. En cada intento sale igual.
+fn letter(kind: &str, id: &str, at: i64, facts: &Value) -> String {
     json!({
-        "evento": kind, "id": id, "fecha": chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%:z").to_string(),
+        "evento": kind, "id": id, "fecha": local(at).map(|t| t.format("%Y-%m-%dT%H:%M:%S%:z").to_string()),
         "datos": facts,
     })
     .to_string()
+}
+fn local(at: i64) -> Option<chrono::DateTime<chrono::Local>> {
+    Some(chrono::DateTime::from_timestamp(at, 0)?.with_timezone(&chrono::Local))
 }
 fn sign(secret: &str, body: &str) -> Res<String> {
     let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(secret.as_bytes()).map_err(err)?;
@@ -298,8 +320,8 @@ fn sign(secret: &str, body: &str) -> Res<String> {
     let mac = mac.finalize().into_bytes();
     Ok(mac.iter().map(|b| format!("{b:02x}")).collect())
 }
-async fn send(t: &Target, kind: &str, id: &str, facts: &Value) -> Res<u16> {
-    let body = letter(kind, id, facts);
+async fn send(t: &Target, kind: &str, id: &str, at: i64, facts: &Value) -> Res<u16> {
+    let body = letter(kind, id, at, facts);
     let sign = sign(&t.secret, &body)?;
     Ok(salida::hand(&salida::Parcel {
         url: t.url.clone(),
@@ -341,7 +363,7 @@ async fn deliver(db: &Database) -> Res<()> {
             None => None,
         };
         let code = match (&news, facts) {
-            (Some(n), Some(facts)) => Some(send(target, n.kind, &item.id, &facts).await?),
+            (Some(n), Some(facts)) => Some(send(target, n.kind, &item.id, item.at, &facts).await?),
             // Se ha borrado antes de que saliera.
             _ => None,
         };
@@ -490,11 +512,9 @@ async fn test(db: &Database, id: u64) -> Res<()> {
             "enlace": format!("{}/crm", origin()),
         },
     });
-    let code = send(t, "prueba", &random(12)?, &demo).await?;
+    let code = send(t, "prueba", &random(12)?, org::now(), &demo).await?;
     let mut last = store::last(db)?;
-    let mut mark = Last::after(None, code, org::now());
-    // Si ahora contesta, lo que esperaba sale en la próxima vuelta.
-    mark.next = mark.at;
+    let mark = Last::tried(last.get(&id), code, org::now());
     last.insert(id, mark);
     store::settle(db, &store::queue(db)?, &last)
 }
@@ -536,6 +556,12 @@ mod tests {
         let ok = Last::after(last.as_ref(), 204, 1000);
         assert_eq!((ok.fails, ok.next), (0, 1000));
         assert_eq!(Last::after(last.as_ref(), 422, 1000).fails, 0);
+        // Una prueba que falla no gasta ningún intento ni cambia cuándo toca el siguiente.
+        let first = Last::after(Some(&Last::tried(None, 500, 1000)), 500, 1000);
+        assert_eq!(first.next, 1060);
+        let same = Last::tried(Some(&first), 500, 1010);
+        assert_eq!((same.fails, same.next, same.at), (1, 1060, 1010));
+        assert_eq!(Last::tried(Some(&first), 200, 1010).next, 1010);
     }
     #[test]
     fn la_firma_es_la_de_siempre() {

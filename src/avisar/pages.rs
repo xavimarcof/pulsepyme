@@ -47,12 +47,15 @@ fn state(url: &str, last: Option<&Last>, waiting: usize) -> String {
             )
         }
     };
+    let again = last.filter(|l| l.fails > 0 && l.next > org::now());
+    let again = again.and_then(|l| local(l.next)).map_or_else(
+        || "Se vuelve a intentar enseguida".into(),
+        |t| format!("Próximo intento, a las {}", t.format("%H:%M")),
+    );
     let queue = match waiting {
         0 => String::new(),
-        1 => "<p>Hay 1 aviso esperando. Se vuelve a intentar solo, durante tres días.</p>".into(),
-        n => format!(
-            "<p>Hay {n} avisos esperando. Se vuelve a intentar solo, durante tres días.</p>"
-        ),
+        1 => format!("<p>Hay 1 aviso esperando. {again}, y así durante tres días.</p>"),
+        n => format!("<p>Hay {n} avisos esperando. {again}, y así durante tres días.</p>"),
     };
     let hint = match last {
         Some(l) if l.code == salida::UNREACHED && url.starts_with("http://") => {

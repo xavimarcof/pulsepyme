@@ -2,6 +2,14 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.7
+
+- Antes de añadir la agenda a tu calendario se ve cuántas citas saldrían, y se avisa si iba a salir vacío. A quien no lleva ninguna ficha se le propone ver todas las que ve en la agenda.
+- En el nivel sencillo, Ajustes ofrece de entrada «Recibir los mensajes de mi web» y «Ver mis citas en mi calendario».
+- Avisos a otros programas: la pantalla dice a qué hora es el próximo intento, una prueba que falla ya no lo retrasa, y la fecha de un aviso es la misma aunque llegue tarde.
+- Si alguien vuelve a escribir desde tu web antes de que le contestes, el seguimiento dice que es otro mensaje.
+- El código del formulario para pegar en tu web aclara que basta con el correo o el teléfono.
+
 ## 0.1.0-beta.6
 
 - La agenda se puede ver en Google Calendar, en Outlook y en el calendario del iPhone y del Mac. Cada persona crea su dirección, elige si salen los nombres y la puede cambiar o quitar. Es solo para mirar.

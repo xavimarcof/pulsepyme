@@ -480,7 +480,7 @@ const FROM_WEB: &str = "Formulario de la web";
 /// seguimiento para hoy. Nadie ha entrado en el CRM: los datos llegan ya comprobados y no se devuelve nada.
 pub(crate) fn walk_in(db: &Database, v: Visitor) -> Res<()> {
     let now = Utc::now();
-    let text = format!("Contestar a su mensaje de la web: «{}»", v.text);
+    let said = format!("de la web: «{}»", v.text);
     let tx = db.begin_write().map_err(err)?;
     {
         let mut t = tx.open_table(TABLE).map_err(err)?;
@@ -514,9 +514,15 @@ pub(crate) fn walk_in(db: &Database, v: Visitor) -> Res<()> {
             }
         });
         // Quien pulsa dos veces no deja dos seguimientos.
-        if c.tasks.iter().any(|t| t.pending() && t.text == text) {
+        let waiting = |what: &str| c.tasks.iter().any(|t| t.pending() && t.text.contains(what));
+        if waiting(&said) {
             return Ok(());
         }
+        let text = if waiting("de la web: «") {
+            format!("Ha vuelto a escribir. Contestar también a este mensaje {said}")
+        } else {
+            format!("Contestar a su mensaje {said}")
+        };
         let task = Action {
             op: Op::Task,
             text,

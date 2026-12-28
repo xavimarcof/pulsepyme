@@ -199,7 +199,7 @@ fn markup(form: &Form) -> String {
         )
     };
     format!(
-        "<form method=\"post\" action=\"{}\">\n  <label>Nombre <input name=\"nombre\" maxlength=\"80\" required></label>\n  <label>Correo <input type=\"email\" name=\"correo\" maxlength=\"200\"></label>\n  <label>Teléfono <input type=\"tel\" name=\"telefono\" maxlength=\"30\"></label>\n  <label>Mensaje <textarea name=\"mensaje\" maxlength=\"{LONG}\" required></textarea></label>\n  <input name=\"dejar_vacio\" tabindex=\"-1\" autocomplete=\"off\" aria-hidden=\"true\" style=\"position:absolute;left:-9999px\">\n{accept}  <button>Enviar</button>\n</form>",
+        "<form method=\"post\" action=\"{}\">\n  <label>Nombre <input name=\"nombre\" maxlength=\"80\" required></label>\n  <label>Correo (o teléfono, lo que prefieras) <input type=\"email\" name=\"correo\" maxlength=\"200\"></label>\n  <label>Teléfono <input type=\"tel\" name=\"telefono\" maxlength=\"30\"></label>\n  <label>Mensaje <textarea name=\"mensaje\" maxlength=\"{LONG}\" required></textarea></label>\n  <input name=\"dejar_vacio\" tabindex=\"-1\" autocomplete=\"off\" aria-hidden=\"true\" style=\"position:absolute;left:-9999px\">\n{accept}  <button>Enviar</button>\n</form>",
         form.address()
     )
 }

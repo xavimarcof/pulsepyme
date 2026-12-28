@@ -37,7 +37,7 @@ Lo que tienes en la agenda se puede ver en el calendario que ya usas. Es solo pa
 1. En la agenda, pulsa «Verla en tu calendario» y después «Crear mi dirección».
 2. Pulsa el tuyo: «iPhone, iPad o Mac», «Google Calendar» o «Outlook.com». Si usas otro, copia la dirección y pégala donde deje suscribirse a un calendario.
 
-De fábrica salen los seguimientos de tus fichas, con el nombre del contacto. Puedes pedir «Todo lo que veo en la agenda» o que vaya «Sin nombres ni textos». Los cambios tardan en verse lo que tarde tu calendario en volver a leer: Google, varias horas.
+De fábrica salen los seguimientos de tus fichas, con el nombre del contacto. Si no llevas ninguna y ves las de los demás, salen esas. La pantalla dice cuántas citas saldrían ahora. Puedes pedir «Todo lo que veo en la agenda» o que vaya «Sin nombres ni textos». Los cambios tardan en verse lo que tarde tu calendario en volver a leer: Google, varias horas.
 
 Quien tenga esa dirección ve tu agenda sin contraseña. Si se la has enseñado a alguien, pulsa «Cambiar la dirección»: la de antes deja de funcionar. «Quitarla» la anula.
 
