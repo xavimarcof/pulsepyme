@@ -26,6 +26,7 @@ pub fn open() -> Result<Db, Box<dyn std::error::Error>> {
     tx.open_table(dashboard::SETTINGS)?;
     tx.open_table(dashboard::facturas::archive::FILES)?;
     tx.open_table(iphone::DEVICES)?;
+    tx.open_table(avisar::STATE)?;
     tx.open_table(import::records::PAST)?;
     tx.open_table(import::records::BATCHES)?;
     tx.open_table(import::records::JOURNALS)?;

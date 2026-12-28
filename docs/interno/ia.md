@@ -99,7 +99,7 @@ Lo que suele salir mal:
 - **Qwen** tiene una clave por región. Otra dirección solo se admite si acaba como diga `zona`.
 - **Las listas largas vienen por páginas.** Se pide la mayor.
 
-Las tarjetas «Próximamente» (calendarios, WhatsApp, Make, n8n, Zapier) no tienen nada detrás.
+Las tarjetas «Próximamente» (calendarios, WhatsApp) no tienen nada detrás.
 
 ## Las pruebas
 

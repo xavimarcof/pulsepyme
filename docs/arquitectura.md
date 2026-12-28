@@ -41,15 +41,17 @@ flowchart LR
     crm --> buzones
     crm --> google
     crm --> lector
-    crm -->|provider.sock, push.sock| arranque
+    crm -->|provider.sock, push.sock, hooks.sock| arranque
     arranque --> ia
     arranque --> aviso
+    arranque --> otros
   end
 
   buzones --> correo([Servidores de correo])
   google --> gmail([Gmail])
   ia --> modelo([El proveedor de IA])
   aviso --> movil([Servicio de avisos])
+  otros --> flujo([n8n, Make, Zapier…])
 ```
 
 | Proceso | Orden | Qué hace | Qué puede tocar | A internet |
@@ -61,6 +63,7 @@ flowchart LR
 | **Google** | `operario-google` | Gmail con el botón de Google (`google/connector.py`) | Su carpeta y su clave | sí |
 | **Consulta a la IA** | `provider-worker` | Una petición a un proveedor, y se acaba. Hasta 6 a la vez | Nada | sí |
 | **Aviso al móvil** | `push-worker` | Un aviso, y se acaba. Hasta 4 a la vez | La clave de los avisos | sí |
+| **Aviso a otro programa** | `hook-worker` | Entrega un webhook, y se acaba. Hasta 2 a la vez | Nada | sí |
 | **Novedades** | `novedades` | Una vez al día, pregunta a GitHub cuál es la última versión | La carpeta de los sockets, para dejarlo escrito | sí |
 | **Lector de hojas** | `import-worker` | Lee un Excel o un CSV y se acaba. Lo lanza el CRM, y hereda su encierro | Lo del CRM, con tope de memoria, de CPU y de tamaño | **no** |
 
@@ -80,6 +83,7 @@ Están en la carpeta de marcha (`PULSEPYME_EN_MARCHA`), que solo puede abrir el 
 | `copias.sock` | CRM | Arranque | Ver, hacer y descargar copias desde Ajustes. Pide la clave de servicio |
 | `provider.sock` | CRM | Arranque | Una consulta a la IA: lanza un `provider-worker` |
 | `push.sock` | CRM | Arranque | Un aviso: lanza un `push-worker` |
+| `hooks.sock` | CRM | Arranque | Un aviso a otro programa: lanza un `hook-worker` |
 | `buzones/buzones.sock` | CRM | Operario de buzones | [Correo](interno/correo.md#el-protocolo-de-los-operarios) |
 | `google/google.sock` | CRM | Operario de Google | Correo, con el mismo protocolo |
 

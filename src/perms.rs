@@ -926,7 +926,7 @@ pub const INFO: [Info; NM] = [
             (A::Ver, "Entrar en Ajustes."),
             (
                 A::Configurar,
-                "De momento no abre nada más: cada integración pide su propio permiso.",
+                "Poner el formulario de contacto de la web y avisar a otros programas de lo que pasa en el CRM. Lo demás pide su propio permiso.",
             ),
         ],
         needs: &[],
@@ -1218,6 +1218,14 @@ impl Grant {
     }
     pub fn can(&self, m: M, a: A) -> bool {
         self.scope(m, a) > NONE
+    }
+    /// La misma persona, con los ojos puestos solo en lo suyo: lo que lleva y lo que comparten con ella.
+    pub fn narrowed(&self) -> Self {
+        let mut who = self.clone();
+        for scope in who.cells.0.iter_mut().flatten() {
+            *scope = (*scope).min(SHARED)
+        }
+        who
     }
     /// ¿Alcanza el permiso a un registro de `person`, compartido con `shared`?
     pub fn reaches(&self, m: M, a: A, person: &str, shared: &[String]) -> bool {
@@ -1594,6 +1602,10 @@ const SEND: Need = Need::Any(&[
     (M::CorreoRespuestas, A::Enviar),
     (M::CorreoReenvios, A::Enviar),
 ]);
+/// Quien pone el formulario de la web y los avisos a otros programas.
+const CONNECT: Need = Need::Any(&[(M::Integraciones, A::Configurar)]);
+/// Quien ve la agenda.
+const AGENDA: Need = Need::Any(&[(M::Agenda, A::Ver)]);
 const MAILBOX: Need = Need::Any(&[(M::CorreoCuentas, A::Configurar), (M::Buzon, A::Configurar)]);
 const RETIRE: Need = Need::Any(&[
     (M::CorreoCuentas, A::Configurar),
@@ -1637,12 +1649,14 @@ const RULES: &[Rule] = &[
     post("/crm/nivel", Need::Open, M::Mando),
     get("/crm/avatar/*", Need::Open, M::Mando),
     get("/crm/contactos", CONTACT, M::Presupuestos),
-    get("/crm/agenda", Need::Any(&[(M::Agenda, A::Ver)]), M::Mando),
+    get("/crm/agenda", AGENDA, M::Mando),
     get(
         "/crm/agenda/nueva",
         Need::All(&[(M::Agenda, A::Ver), (M::Seguimientos, A::Crear)]),
         M::Mando,
     ),
+    get("/crm/agenda/calendario", AGENDA, M::Mando),
+    post("/crm/agenda/calendario", AGENDA, M::Mando),
     get("/crm/f/*", CONTACT, M::Presupuestos),
     // El manejador exige además ser la persona propietaria.
     get("/crm/f/*/borrar", START, M::Presupuestos),
@@ -1906,9 +1920,14 @@ const RULES: &[Rule] = &[
             (M::Buzon, A::Configurar),
             (M::Agentes, A::Configurar),
             (M::Mcp, A::Ver),
+            (M::Integraciones, A::Configurar),
         ]),
         M::Mando,
     ),
+    get("/crm/ajustes/formulario", CONNECT, M::Mando),
+    post("/crm/ajustes/formulario", CONNECT, M::Mando),
+    get("/crm/ajustes/avisar", CONNECT, M::Mando),
+    post("/crm/ajustes/avisar", CONNECT, M::Mando),
     post("/crm/ajustes/integraciones", MAILBOX, M::Mando),
     get("/crm/ajustes/integraciones/retorno", MAILBOX, M::Mando),
     post("/crm/ajustes/integraciones/retorno", MAILBOX, M::Mando),
@@ -2263,8 +2282,11 @@ mod tests {
                 else {
                     continue;
                 };
-                // Rutas que no pasan por el guardián de sesión: webhooks firmados.
-                if path.starts_with("/crm/hooks/") {
+                // Rutas que no pasan por el guardián de sesión: llevan su propio secreto.
+                if ["/crm/hooks/", "/crm/calendario/", "/crm/formulario/"]
+                    .iter()
+                    .any(|p| path.starts_with(p))
+                {
                     continue;
                 }
                 // Los ajustes se autorizan área por área; una desconocida queda denegada.

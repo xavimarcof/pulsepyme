@@ -46,6 +46,7 @@ fn background(db: &Db, hub: &Arc<bots::Hub>) {
     if env::var_os("CRM_PUSH_PUBLIC").is_some() {
         tokio::spawn(iphone::monitor(db.clone()));
     }
+    tokio::spawn(avisar::monitor(db.clone()));
     tokio::spawn(bots::scheduler(hub.clone(), db.clone()));
 }
 
@@ -75,7 +76,8 @@ fn remote(db: &Db, access: &Arc<auth::Access>, hub: &Arc<bots::Hub>) -> Router {
             },
         ))
 }
-/// El CRM, con su puerta delante, y las entregas de los webhooks, que traen su propio secreto.
+/// El CRM, con su puerta delante, y lo que llega sin sesión: las entregas de los webhooks, los calendarios y
+/// el formulario de la web.
 fn private(cfg: Config, db: &Db, access: Arc<auth::Access>, hub: Arc<bots::Hub>) -> Router {
     let pages = account()
         .merge(sales())
@@ -109,6 +111,13 @@ fn private(cfg: Config, db: &Db, access: Arc<auth::Access>, hub: Arc<bots::Hub>)
         .layer(axum::middleware::from_fn_with_state((cfg, access), guard));
     let hooks = Router::new()
         .route("/crm/hooks/{id}", post(bots::hook))
+        .route("/crm/calendario/{archivo}", get(calendario::file))
+        .route(
+            "/crm/formulario/{marca}",
+            get(formulario::show)
+                .post(formulario::receive)
+                .layer(axum::extract::DefaultBodyLimit::max(16 << 10)),
+        )
         .layer(axum::extract::DefaultBodyLimit::max(8192))
         .layer(axum::Extension(hub))
         .with_state(db.clone());
@@ -156,6 +165,12 @@ fn sales() -> Router<Db> {
         .route("/contactos", get(web::contacts))
         .route("/agenda", get(web::agenda))
         .route("/agenda/nueva", get(web::appoint))
+        .route(
+            "/agenda/calendario",
+            get(calendario::page)
+                .post(calendario::change)
+                .layer(axum::extract::DefaultBodyLimit::max(1024)),
+        )
         .route("/invitar/{id}/{i}", post(signing::invite))
         .route("/documentos", get(work::documents))
         .route("/contratos", get(work::contracts))
@@ -256,6 +271,18 @@ fn settings() -> Router<Db> {
         .route(
             "/ajustes/integraciones/{quien}",
             get(integraciones::app).post(integraciones::save_app),
+        )
+        .route(
+            "/ajustes/formulario",
+            get(formulario::page)
+                .post(formulario::change)
+                .layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
+        .route(
+            "/ajustes/avisar",
+            get(avisar::page)
+                .post(avisar::change)
+                .layer(axum::extract::DefaultBodyLimit::max(4096)),
         )
         .route("/ajustes/{area}", get(dashboard::section))
 }

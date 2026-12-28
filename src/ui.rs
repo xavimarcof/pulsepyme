@@ -496,6 +496,8 @@ fn active(url: &str) -> &'static str {
         ("/crm/ajustes/equipo", "/crm/ajustes/equipo"),
         ("/crm/ajustes/ia", "/crm/ajustes/integraciones"),
         ("/crm/ajustes/integraciones", "/crm/ajustes/integraciones"),
+        ("/crm/ajustes/formulario", "/crm/ajustes/integraciones"),
+        ("/crm/ajustes/avisar", "/crm/ajustes/integraciones"),
         ("/crm/ajustes", "/crm/ajustes"),
         ("/crm/mando", "/crm"),
     ] {

@@ -461,6 +461,82 @@ fn opportunity_state(c: &mut Contact, a: &Action) -> Res<String> {
 fn day(text: &str) -> Res<NaiveDate> {
     NaiveDate::parse_from_str(text, "%Y-%m-%d").map_err(|_| "Fecha inválida".into())
 }
+/// Alguien que escribe desde la web de la empresa.
+#[derive(Default)]
+pub(crate) struct Visitor {
+    pub name: String,
+    pub email: String,
+    pub phone: String,
+    pub company: String,
+    pub text: String,
+    /// Quién se encarga, si es nuevo.
+    pub owner: String,
+    /// La política de privacidad que ha aceptado.
+    pub policy: String,
+}
+/// Quién firma en el historial lo que llega solo de la web.
+const FROM_WEB: &str = "Formulario de la web";
+/// Guarda lo que ha escrito una visita: en su ficha, si ya la tenía, o en un lead nuevo, y con un
+/// seguimiento para hoy. Nadie ha entrado en el CRM: los datos llegan ya comprobados y no se devuelve nada.
+pub(crate) fn walk_in(db: &Database, v: Visitor) -> Res<()> {
+    let now = Utc::now();
+    let text = format!("Contestar a su mensaje de la web: «{}»", v.text);
+    let tx = db.begin_write().map_err(err)?;
+    {
+        let mut t = tx.open_table(TABLE).map_err(err)?;
+        let (mut known, mut last) = (None, 0);
+        for row in t.iter().map_err(err)? {
+            let (k, raw) = row.map_err(err)?;
+            last = k.value();
+            if known.is_none() && !v.email.is_empty() {
+                let c: Contact = serde_json::from_str(raw.value()).map_err(err)?;
+                if c.email == v.email && !c.erased && c.stage != Stage::Archived {
+                    known = Some(c)
+                }
+            }
+        }
+        let mut events = vec![];
+        let mut c = known.unwrap_or_else(|| {
+            events.push("Lead creado".to_owned());
+            Contact {
+                id: last + 1,
+                stage: Stage::Lead,
+                name: v.name,
+                email: v.email,
+                phone: v.phone,
+                company: v.company,
+                assigned: v.owner,
+                profile: Profile {
+                    source: "Web".into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }
+        });
+        // Quien pulsa dos veces no deja dos seguimientos.
+        if c.tasks.iter().any(|t| t.pending() && t.text == text) {
+            return Ok(());
+        }
+        let task = Action {
+            op: Op::Task,
+            text,
+            date: chrono::Local::now().date_naive().to_string(),
+            ..Default::default()
+        };
+        events.push(follow_up(&mut c, &task)?);
+        if !v.policy.is_empty() {
+            events.push(format!("Acepta la política de privacidad: {}", v.policy))
+        }
+        let when = now.format("%d/%m/%Y %H:%M");
+        for event in events {
+            c.history.push(format!("{when} UTC · {FROM_WEB} · {event}"))
+        }
+        let data = serde_json::to_string(&c).map_err(err)?;
+        directory::mark(&tx, c.id)?;
+        t.insert(c.id, data.as_str()).map_err(err)?;
+    }
+    tx.commit().map_err(err)
+}
 fn follow_up(c: &mut Contact, a: &Action) -> Res<String> {
     let text = a.text.trim();
     if text.is_empty() {

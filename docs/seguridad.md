@@ -27,11 +27,12 @@ PulsePyme es un solo programa que se reparte en varios procesos. Cada uno de est
 | Buzones, Google: hablan con el correo | sí | no | sí | no |
 | Uno por cada consulta a una IA | sí | solo lo que se le pregunta | no | no |
 | Uno por cada aviso al móvil | sí | solo el aviso, cifrado | no | no |
+| Uno por cada aviso a otro programa (n8n, Make, Zapier…) | sí | solo ese aviso | no | no |
 
 Que el proceso con tus datos no pueda abrir una conexión no depende de que esté bien programado: se lo impide el núcleo del sistema. Eso reduce lo que se puede hacer con un fallo; no lo deja en nada:
 
 - Quien encontrara uno en la entrada no podría abrir los archivos, pero sí ver lo que pasa por ella mientras tanto: también las contraseñas y las pantallas de quien entrara en ese rato.
-- Quien encontrara uno en las pantallas no podría conectar con donde quisiera, pero sí pedir lo mismo que pide el CRM: que se mande un correo o que se consulte a una IA que tengas conectada.
+- Quien encontrara uno en las pantallas no podría conectar con donde quisiera, pero sí pedir lo mismo que pide el CRM: que se mande un correo que se consulte a una IA que tengas conectada o que se avise a otro programa.
 
 landlock necesita Linux 5.13 o posterior. En uno más antiguo se sigue sin él, y `pulsepyme estado` y Ajustes lo dicen; seccomp no es opcional.
 

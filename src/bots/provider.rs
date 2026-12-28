@@ -9,8 +9,7 @@ use ureq::unversioned::{
     transport::{DefaultConnector, NextTimeout},
 };
 mod place;
-use place::agent;
-pub(crate) use place::{Home, url_ok};
+pub(crate) use place::{Home, agent, url_ok};
 
 states! {
     /// Quién responde a un agente y en qué formato hay que hablarle.

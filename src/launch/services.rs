@@ -75,6 +75,7 @@ pub(super) fn start(shared: &Arc<Shared>) -> Res<Crew> {
     for (name, command, most, patience) in [
         ("provider", "provider-worker", 6, 95),
         ("push", "push-worker", 4, 16),
+        ("hooks", "hook-worker", 2, 16),
     ] {
         let listener = super::bind_socket(&s.socket(name)).map_err(err)?;
         tokio::spawn(hand_out(
@@ -373,7 +374,7 @@ pub(crate) fn confine(name: &str) -> Res<()> {
                 .collect(),
             network: false,
         },
-        "provider-worker" => Jail {
+        "provider-worker" | "hook-worker" => Jail {
             network: true,
             ..Default::default()
         },

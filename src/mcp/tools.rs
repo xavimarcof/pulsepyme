@@ -66,7 +66,7 @@ pub(super) fn catalog(key: &Key, g: &Grant) -> Vec<Value> {
     for t in &mut tools {
         if t["name"] == "agenda" {
             t["description"] = json!(
-                "Seguimientos pendientes. id identifica al contacto. Usa id_seguimiento para sincronizar. Consulta listar_seguimientos para confirmar finalizaciones."
+                "Seguimientos pendientes, primero los más atrasados: 100 como mucho, y si hay más lo dice la última fila (aviso). id identifica al contacto. Usa id_seguimiento para sincronizar. Consulta listar_seguimientos para confirmar finalizaciones."
             );
         }
         if t["name"] == "ficha" {

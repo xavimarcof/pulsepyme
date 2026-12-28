@@ -18,9 +18,11 @@ mod admin;
 mod agent;
 mod approvals;
 mod auth;
+mod avisar;
 mod backup;
 mod bots;
 mod brand;
+mod calendario;
 mod cards;
 mod chat;
 mod contacts;
@@ -33,6 +35,7 @@ mod docs;
 mod door;
 mod ejemplo;
 mod estreno;
+mod formulario;
 mod guard;
 mod ia;
 mod import;
@@ -103,6 +106,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         "push-worker" => {
             confine(&name)?;
             push::worker()
+        }
+        "hook-worker" => {
+            confine(&name)?;
+            avisar::worker()
         }
         "restore" => return Ok(backup::restore()?),
         "snapshot" => return Ok(admin::snapshot(&mut std::io::stdout())?),

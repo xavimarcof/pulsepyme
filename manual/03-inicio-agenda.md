@@ -30,7 +30,18 @@ Va por fecha: vencidos, hoy, próximos 7 días y más adelante. «Completar» ci
 
 ![La agenda, con lo atrasado arriba](imagenes/agenda.webp)
 
-La agenda del CRM funciona por su cuenta: todavía no se conecta con Google Calendar ni con Outlook.
+## Ver la agenda en tu calendario
+<!-- ruta: /crm/agenda/calendario | permiso: agenda.ver | palabras: google calendar, outlook, calendario del iphone, apple, mac, suscribirse, suscripcion, sincronizar calendario, ics, ical, enlazar calendario, mis citas en el movil | pantallas: /crm/agenda/calendario | preguntas: ¿Puedo ver la agenda en Google Calendar?; ¿Cómo la veo en el calendario del iPhone? -->
+Lo que tienes en la agenda se puede ver en el calendario que ya usas. Es solo para mirar: las citas se apuntan y se cambian en el CRM, y las que tengas en tu calendario no vienen aquí.
+
+1. En la agenda, pulsa «Verla en tu calendario» y después «Crear mi dirección».
+2. Pulsa el tuyo: «iPhone, iPad o Mac», «Google Calendar» o «Outlook.com». Si usas otro, copia la dirección y pégala donde deje suscribirse a un calendario.
+
+De fábrica salen los seguimientos de tus fichas, con el nombre del contacto. Puedes pedir «Todo lo que veo en la agenda» o que vaya «Sin nombres ni textos». Los cambios tardan en verse lo que tarde tu calendario en volver a leer: Google, varias horas.
+
+Quien tenga esa dirección ve tu agenda sin contraseña. Si se la has enseñado a alguien, pulsa «Cambiar la dirección»: la de antes deja de funcionar. «Quitarla» la anula.
+
+Si al CRM solo se llega por una red privada, lo lee el calendario de un móvil o de un ordenador que esté en ella, pero no Google Calendar ni Outlook.com.
 
 ## Programar una llamada, una reunión o un seguimiento
 <!-- ruta: /crm/agenda/nueva | permiso: seguimientos.crear | palabras: programar, crear tarea, apuntar, llamada, reunion, seguimiento, cita, visita, recordatorio, recordar, aviso, tarea nueva, hora, actividad -->

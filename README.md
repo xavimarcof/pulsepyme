@@ -44,6 +44,7 @@ La primera vez eliges cuánto quieres ver, y se cambia cuando quieras:
 - **Cobrar.** Vencimientos, cobros parciales y lo que te deben, de un vistazo.
 - **Correo de verdad.** Gmail, Outlook, Hostinger, IONOS y casi cualquier buzón IMAP ([cuáles no](docs/correo.md)): bandeja, hilos, plantillas, reglas y programar envíos, junto a la ficha de cada cliente.
 - **Traer lo que ya tienes.** Excel o CSV con cualquier orden de columnas. Lo entiende, te enseña qué va a hacer y se puede deshacer.
+- **Con lo que ya usas.** Un formulario para tu web, la agenda en Google Calendar, Outlook o el iPhone, y avisos a [n8n, Make o Zapier](docs/conectores.md) cuando pasa algo.
 - **Equipo.** Cada persona ve lo suyo: por apartado, por equipo o solo sus clientes. También gente de fuera, como tu gestoría, con acceso solo a lo que toca.
 
 <p align="center">

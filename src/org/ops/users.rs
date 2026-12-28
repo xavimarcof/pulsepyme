@@ -18,7 +18,11 @@ fn store(org: &mut Org, user: User) {
 }
 pub(super) fn set_status(org: &mut Org, id: u64, to: Status) {
     if let Some(u) = org.users.iter_mut().find(|u| u.id == id) {
-        u.status = to
+        u.status = to;
+        // Quien deja de poder entrar pierde la dirección de su calendario: si vuelve, crea otra.
+        if to != Status::Active {
+            u.calendar = None
+        }
     }
 }
 fn summary(org: &Org, u: &User) -> String {

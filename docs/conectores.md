@@ -33,3 +33,38 @@ Todo lo que hace queda en el historial con el nombre de la conexión. Se retira 
 ## Agentes que avisan al CRM
 
 Un agente de Ajustes → Agentes puede ponerse en marcha cuando otro programa le avisa. Al activarlo, su pantalla te da una dirección y una clave: con un `POST` a esa dirección y la clave en `Authorization: Bearer`, trabaja con lo que le mandes.
+
+## El CRM avisa a n8n, Make, Zapier o a otro programa
+
+En **Ajustes → Integraciones → n8n, Make, Zapier y otros** se pone la dirección de un webhook y de qué se le avisa. Cada aviso es un `POST` con JSON:
+
+```json
+{
+  "evento": "presupuesto.aceptado",
+  "id": "8JbVq0m3rXyKf2aT",
+  "fecha": "2026-12-28T10:15:00+01:00",
+  "datos": {
+    "contacto": {
+      "id": 12, "nombre": "Rosa Gil", "empresa": "Bar Rosa", "correo": "rosa@bar.example", "telefono": "600111222",
+      "fase": "Lead", "responsable": "laura@tuempresa.com", "origen": "Web", "enlace": "https://tu-direccion/crm/f/12"
+    },
+    "presupuesto": { "numero": "P-0012-001", "fecha": "2026-12-20", "concepto": "Página web", "total": 1210.0 }
+  }
+}
+```
+
+| `evento` | Cuándo | Además de `contacto` |
+|---|---|---|
+| `contacto.nuevo` | Hay una ficha nueva, de donde venga | |
+| `cliente.nuevo` | Una ficha pasa a la fase de cliente | |
+| `presupuesto.aceptado` | Se acepta un presupuesto | `presupuesto` |
+| `factura.registrada` | Se registra una factura | `factura`: `referencia`, `presupuesto`, `fecha`, `vencimiento`, `total`, `cobrada` |
+| `factura.cobrada` | Se marca como cobrada | `factura` |
+| `prueba` | Se pulsa «Mandar una prueba» | |
+
+Los importes van en euros, con el IVA. En una factura, `contacto` es `null` si a esa persona se la ha borrado.
+
+- **Tarda hasta 20 segundos**, y de cada cosa se avisa una vez. De lo que había antes de ponerlo no se avisa, ni de lo que llega de golpe: si aparecen más de 50 a la vez, es una importación.
+- **Vale cualquier respuesta 2xx.** Si no llega, se vuelve a intentar al minuto, a los 5, a la media hora, a las 2 horas y después cada 6, durante tres días. El `id` es el mismo en cada intento. Un 400, 413, 415 o 422 lo descarta. Las redirecciones no se siguen.
+- **La dirección** va por `https://` o, si el programa está en tu red, por `http://`, como `http://192.168.1.20:5678/webhook/…`. Si PulsePyme está en Docker y el otro programa en el mismo equipo, `http://host.docker.internal:5678/webhook/…`.
+- **La firma** va en `x-pulsepyme-firma`: `sha256=` y el HMAC-SHA256 del cuerpo, en hexadecimal, con la clave que enseña esa pantalla. `x-pulsepyme-evento` y `x-pulsepyme-entrega` repiten el nombre y el número.

@@ -36,6 +36,12 @@ pub struct Settings {
     /// A quién no hay que escribir.
     #[serde(default, skip_serializing_if = "contacts::optout::OptOuts::is_empty")]
     pub optouts: contacts::optout::OptOuts,
+    /// El formulario de contacto de su web.
+    #[serde(default, skip_serializing_if = "formulario::Form::is_off")]
+    pub(crate) web: formulario::Form,
+    /// Los programas a los que se avisa de lo que pasa.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) targets: Vec<avisar::Target>,
     goals: BTreeMap<String, i64>,
     #[serde(default)]
     pub(crate) originals: BTreeMap<String, String>,
@@ -78,7 +84,28 @@ pub(crate) struct Bill {
     pub total: i64,
     pub paid: Vec<(i64, String, &'static str)>,
 }
+/// Una factura registrada, para contársela a otro programa.
+pub(crate) struct Billed<'a> {
+    pub quote: &'a str,
+    pub reference: &'a str,
+    pub date: &'a str,
+    pub due: &'a str,
+    pub total: i64,
+    pub paid: bool,
+}
 impl Settings {
+    /// Las facturas que siguen en pie: sin las que tienen un abono total.
+    pub(crate) fn bills(&self) -> impl Iterator<Item = Billed<'_>> {
+        let standing = self.invoices.iter().filter(|(_, i)| i.credit.is_none());
+        standing.map(|(quote, i)| Billed {
+            quote,
+            reference: &i.reference,
+            date: &i.date,
+            due: &i.due,
+            total: i.total,
+            paid: i.payment == Payment::Paid,
+        })
+    }
     pub(crate) fn bill(&mut self, b: Bill) {
         let whole = b.paid.iter().map(|p| p.0).sum::<i64>() == b.total;
         let receipts = b.paid.into_iter().map(|(amount, at, note)| work::Receipt {

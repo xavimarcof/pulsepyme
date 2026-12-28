@@ -129,7 +129,7 @@ impl Resolver for Guarded {
     }
 }
 /// Quien hace la petición. No sigue redirecciones: llevarían la clave y el texto a otra parte.
-pub(super) fn agent(secs: u64, home: Option<Home>) -> ureq::Agent {
+pub(crate) fn agent(secs: u64, home: Option<Home>) -> ureq::Agent {
     let config = ureq::Agent::config_builder()
         .max_redirects(0)
         .proxy(None)

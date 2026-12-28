@@ -222,6 +222,7 @@ fn route(path: &str) -> Option<Route> {
         "/firma" => (true, Zone::Remote, 2 << 10),
         "/crm/acceso" => (false, Zone::Entry, FORM),
         p if p.starts_with("/crm/unirse") => (false, Zone::Entry, FORM),
+        p if p.starts_with("/crm/formulario/") => (false, Zone::Entry, FORM),
         p if p == "/crm" || p.starts_with("/crm/") => (false, Zone::Pages, UPLOAD),
         _ => return None,
     };

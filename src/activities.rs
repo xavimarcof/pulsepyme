@@ -124,9 +124,25 @@ impl Schedule {
         }
     }
 }
+pub(crate) struct Slot<'a> {
+    pub kind: Kind,
+    pub time: Option<NaiveTime>,
+    pub minutes: u16,
+    pub place: &'a str,
+}
 impl Task {
     pub(crate) fn pending(&self) -> bool {
         !self.done && !self.cancelled
+    }
+    /// Qué es y cuándo toca, para un calendario.
+    pub(crate) fn slot(&self) -> Slot<'_> {
+        let s = &self.schedule;
+        Slot {
+            kind: s.kind(),
+            time: NaiveTime::parse_from_str(&s.time, "%H:%M").ok(),
+            minutes: s.minutes,
+            place: &s.place,
+        }
     }
     pub(crate) fn when(&self) -> String {
         let s = &self.schedule;

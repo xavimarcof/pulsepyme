@@ -104,6 +104,9 @@ pub struct User {
     /// Las explicaciones que ha cerrado para siempre, por la dirección de su pantalla.
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub closed: BTreeSet<String>,
+    /// La dirección con la que su calendario lee su agenda.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub calendar: Option<calendario::Feed>,
     pub last_seen: i64,
     pub created: i64,
     pub created_by: String,
@@ -1323,7 +1326,7 @@ pub fn prefer(db: &Database, login: &str, change: impl FnOnce(&mut User)) -> Res
     let u = u.ok_or("Usuario no encontrado")?;
     let mut mine = u.clone();
     change(&mut mine);
-    (u.level, u.closed) = (mine.level, mine.closed);
+    (u.level, u.closed, u.calendar) = (mine.level, mine.closed, mine.calendar);
     commit(db, &org, login, Origin::Interface, &[])
 }
 pub fn set_avatar(db: &Database, g: &Grant, user: u64, bytes: Option<&[u8]>) -> Out<()> {
@@ -1428,6 +1431,12 @@ states! {
         Import = "importacion",
         Preview = "vista_previa",
         Connector = "conector",
+        /// Los programas a los que se avisa de lo que pasa en el CRM.
+        Hook = "avisar",
+        /// El formulario de contacto de la web de la empresa.
+        WebForm = "formulario",
+        /// La dirección con la que el calendario de una persona lee su agenda.
+        Calendar = "calendario",
         Denied = "acceso_denegado",
         LogExport = "registro_exportar",
         Backup = "copia",
@@ -1508,6 +1517,9 @@ impl Action {
             Action::Import => "Importación",
             Action::Preview => "Vista previa de perfil",
             Action::Connector => "Conector MCP",
+            Action::Hook => "Avisos a otro programa",
+            Action::WebForm => "Formulario de la web",
+            Action::Calendar => "Agenda en otro calendario",
             Action::Denied => "Acceso denegado",
             Action::LogExport => "Descarga del registro",
             Action::Backup => "Copia de seguridad",

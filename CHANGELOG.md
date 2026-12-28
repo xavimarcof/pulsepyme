@@ -2,6 +2,13 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.6
+
+- La agenda se puede ver en Google Calendar, en Outlook y en el calendario del iPhone y del Mac. Cada persona crea su dirección, elige si salen los nombres y la puede cambiar o quitar. Es solo para mirar.
+- Formulario de contacto para tu web: quien lo rellena entra como lead, con un seguimiento para contestarle. Se pone con un enlace o pegando un código, pide aceptar tu política de privacidad y frena el correo basura.
+- El CRM avisa a n8n, a Make, a Zapier o a cualquier programa con un webhook: de un contacto nuevo, de un cliente, de un presupuesto aceptado y de una factura registrada o cobrada. Con un botón de prueba, y sin perder ninguno si el otro programa está parado.
+- Al pedir la agenda desde Claude u otra aplicación conectada se dan los 100 seguimientos más atrasados y se dice cuántos quedan, en lugar de mandar miles de golpe.
+
 ## 0.1.0-beta.5
 
 - Con miles de fichas, las listas largas van por páginas: presupuestos, cobros, contratos, proyectos e informes. Con 10.000 contactos y 3.000 facturas ninguna pantalla tarda más de tres décimas ni pesa más de medio mega.

@@ -1,0 +1,20 @@
+/* La hoja que ve quien escribe desde la web de la empresa. Va sola o dentro de un marco de esa web. */
+@font-face{font-family:Inter;src:url(/crm/font?v=3) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px;background:#fff;color:#12201C;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 16px;color:#465650}
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:550;font-size:15px}
+label small{font-weight:400;color:#5C6B65;font-size:14px}
+input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #7D8C86;border-radius:8px;background:#fff;color:inherit;font:inherit}
+textarea{min-height:140px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0C8F72;outline-offset:1px}
+label.si{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+label.si input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:#0F3B32}
+a{color:#0B614E}
+button{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:#0F3B32;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer;justify-self:start}
+.mal{padding:12px 14px;border:1px solid #FECDCA;border-radius:8px;background:#FEF3F2;color:#B42318}
+.nadie{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(max-width:480px){button{width:100%}}

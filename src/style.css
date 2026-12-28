@@ -568,6 +568,7 @@ main>aside>.back{margin-right:auto}
 .cardhead>small .i,.review>small .i{color:var(--ai)}
 .review>small{display:flex;align-items:center;gap:6px}
 .links{display:flex;flex-wrap:wrap;gap:max(0px,6px - var(--hit)) var(--s4);align-items:center}
+.links:has(>.btn,>form){row-gap:var(--s2)}
 .links .link{margin-right:0}
 .lane-empty{padding:var(--s4) var(--s2);border:1px dashed var(--line-2);border-radius:var(--r);color:var(--text-3);font-size:13px;text-align:center}
 .board.three{grid-template-columns:repeat(3,minmax(0,1fr))}

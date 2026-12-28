@@ -41,20 +41,12 @@ pub fn forget(db: &Database, login: &str) {
 fn digest(text: &str) -> String {
     format!("{:x}", Sha256::digest(text))
 }
-/// La misma persona, con los ojos puestos solo en lo suyo: lo que lleva y lo que comparten con ella.
-fn narrowed(who: &perms::Grant) -> perms::Grant {
-    let mut who = who.clone();
-    for scope in who.cells.0.iter_mut().flatten() {
-        *scope = (*scope).min(perms::SHARED)
-    }
-    who
-}
 /// Lo que hay que avisar a una persona: solo lo que sus permisos le dejan ver y, con `mine`, solo lo suyo.
 /// Un aviso no puede revelar la existencia de una ficha, una tarea o un correo ajenos.
 pub(crate) fn events(db: &Database, who: &Arc<perms::Grant>, mine: bool) -> Res<News> {
     use perms::{A, M};
     let who = if mine {
-        Arc::new(narrowed(who))
+        Arc::new(who.narrowed())
     } else {
         who.clone()
     };
@@ -403,7 +395,7 @@ mod tests {
             "comercial",
             "trabajador",
         ] {
-            let (all, own) = (role(name), narrowed(&role(name)));
+            let (all, own) = (role(name), role(name).narrowed());
             assert!(all.cells.covers(&own.cells), "{name}");
             for m in [M::Leads, M::Contactos, M::Seguimientos, M::Buzon] {
                 assert_eq!(own.can(m, A::Ver), all.can(m, A::Ver), "{name}");

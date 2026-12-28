@@ -23,7 +23,7 @@ pub(crate) fn tools() -> Vec<Value> {
         ),
         (
             "agenda",
-            "Lista los seguimientos pendientes ordenados por fecha.",
+            "Lista los seguimientos pendientes, primero los más atrasados. Devuelve 100 como mucho; si hay más, la última fila lo dice en aviso.",
             "",
         ),
         (
@@ -206,6 +206,16 @@ fn search(db: &Database, q: &str) -> Res<Value> {
             .collect(),
     ))
 }
+/// Los que caben en una respuesta. Lo que se corta se dice: quien pregunta no tiene que creer que es todo.
+const DUE: usize = 100;
+fn cut(mut rows: Vec<Value>) -> Value {
+    let more = rows.len().saturating_sub(DUE);
+    if more > 0 {
+        rows.truncate(DUE);
+        rows.push(json!({"aviso":format!("Hay {more} seguimientos más, con fecha posterior")}))
+    }
+    json!(rows)
+}
 fn agenda(db: &Database) -> Res<Value> {
     let mut rows = vec![];
     for c in all(db)?.into_iter().filter(|c| {
@@ -224,7 +234,7 @@ fn agenda(db: &Database) -> Res<Value> {
     rows.sort_by(|a, b| {
         (a["fecha"].as_str(), a["hora"].as_str()).cmp(&(b["fecha"].as_str(), b["hora"].as_str()))
     });
-    Ok(json!(rows))
+    Ok(cut(rows))
 }
 /// Las demás escriben en una ficha: son las mismas operaciones que ofrece la web.
 fn write(db: &Database, name: &str, args: Value) -> Res<Value> {
@@ -248,4 +258,19 @@ fn write(db: &Database, name: &str, args: Value) -> Res<Value> {
         done["numero"] = json!(c.quotes.last().map(|q| &q.number));
     }
     Ok(done)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lo_que_no_cabe_en_la_agenda_se_dice() {
+        let rows = |n: usize| vec![json!({"id":1}); n];
+        assert_eq!(cut(rows(DUE)), json!(rows(DUE)));
+        let long = cut(rows(DUE + 7));
+        assert_eq!(long.as_array().map(Vec::len), Some(DUE + 1));
+        assert_eq!(
+            long[DUE]["aviso"],
+            "Hay 7 seguimientos más, con fecha posterior"
+        );
+    }
 }

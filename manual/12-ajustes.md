@@ -59,8 +59,33 @@ La dirección se elige al instalar y se cambia después en el servidor. Con un d
 
 El certificado, el candado del navegador, se pide y se renueva solo. Al cambiar de dirección, las aplicaciones instaladas en el móvil y los avisos se activan otra vez desde la nueva.
 
-## Conectar otras aplicaciones
-<!-- ruta: /crm/ajustes/integraciones | palabras: integraciones, conectar aplicacion, mcp, claude, api, webhook, zapier, make, n8n, whatsapp, google calendar, conector, otros programas, otra herramienta, enlazar, unir -->
-**Ajustes → Integraciones** dice qué está conectado, qué se puede conectar y qué está todavía en preparación. Hoy funcionan el correo, la IA, la aplicación del móvil y las conexiones **MCP**, con las que Claude u otra aplicación consulta el CRM y, si lo marcas, también crea o cambia cosas.
+## El formulario de contacto de tu web
+<!-- ruta: /crm/ajustes/formulario | permiso: integraciones.configurar | palabras: formulario web, formulario de contacto, pagina web, wordpress, captar leads, leads de la web, incrustar, iframe, codigo para la web, politica de privacidad, correo basura, spam | pantallas: /crm/ajustes/formulario | preguntas: ¿Cómo pongo un formulario en mi web?; ¿Pueden entrar solos los contactos de mi web? -->
+Quien te escribe desde tu web entra solo en el CRM: como lead, con un seguimiento para hoy que lleva su mensaje. Si ya tiene ficha con ese correo, el mensaje se apunta en ella y sus datos no cambian.
 
-Cada conexión MCP tiene su propia clave, que caduca a los 90 días, y solo puede hacer lo que marques, nunca más que la persona que la crea. Google Calendar, WhatsApp, Zapier, Make, n8n y los programas de facturación aparecen como «Próximamente».
+1. En **Ajustes → Integraciones**, en «Formulario de tu web», pulsa «Configurar».
+2. Elige «Quién se encarga» de los que lleguen y pon la dirección de «Tu política de privacidad». Con ella, el formulario pide aceptarla y queda apuntado en la ficha.
+3. Pulsa «Crear el formulario» y ponlo en tu web de una de estas formas: el enlace en un botón, el código para que salga dentro de una página, o el otro código, para darle el aspecto de tu web. En WordPress, el código va en un bloque de HTML personalizado.
+
+Si te llega correo basura, pulsa «Cambiar la dirección» y pon la nueva en tu web. Nunca se recogen más de 30 mensajes por hora.
+
+El CRM tiene que estar abierto a internet. Si solo se llega por una red privada, quien visite tu web no podrá enviarlo.
+
+## Avisar a n8n, Make, Zapier u otro programa
+<!-- ruta: /crm/ajustes/avisar | permiso: integraciones.configurar | palabras: webhook, zapier, make, n8n, automatizar, automatizacion, flujo, enviar datos a otro programa, hoja de calculo, slack, aviso saliente, conectar con otro programa | pantallas: /crm/ajustes/avisar | preguntas: ¿Se puede conectar con Zapier, Make o n8n?; ¿Cómo mando los contactos nuevos a otro programa? -->
+Cuando pasa algo en el CRM se le cuenta a otro programa, y ese hace el resto: apuntarlo en una hoja de cálculo, mandar un mensaje al equipo, lo que tengas montado. Se puede avisar de un contacto nuevo, de alguien que pasa a ser cliente, de un presupuesto aceptado y de una factura registrada o cobrada.
+
+1. En el otro programa, empieza un flujo con un webhook y copia la dirección que te da.
+2. En **Ajustes → Integraciones**, en «n8n, Make, Zapier y otros», pulsa «Configurar» y pégala en «Su dirección (webhook)».
+3. Marca de qué quieres que se le avise y pulsa «Empezar a avisar».
+4. Pulsa «Mandar una prueba». Si dice «Recibido», ya está.
+
+El aviso tarda hasta 20 segundos. Si el otro programa no contesta, se vuelve a intentar durante tres días. De lo que ya había en el CRM, y de una importación grande, no se avisa.
+
+Cada aviso lleva los datos del contacto fuera del CRM. Ponlo solo en programas que uses con permiso para tratar esos datos.
+
+## Conectar otras aplicaciones
+<!-- ruta: /crm/ajustes/integraciones | palabras: integraciones, conectar aplicacion, mcp, claude, api, whatsapp, google calendar, conector, otros programas, otra herramienta, enlazar, unir -->
+**Ajustes → Integraciones** dice qué está conectado, qué se puede conectar y qué está todavía en preparación. Hoy funcionan el correo, la IA, la agenda en tu calendario, el formulario de tu web, los avisos a n8n, Make y Zapier, la aplicación del móvil y las conexiones **MCP**, con las que Claude u otra aplicación consulta el CRM y, si lo marcas, también crea o cambia cosas.
+
+Cada conexión MCP tiene su propia clave, que caduca a los 90 días, y solo puede hacer lo que marques, nunca más que la persona que la crea. Traer al CRM las citas de Google Calendar o de Outlook, WhatsApp y los programas de facturación aparecen como «Próximamente».

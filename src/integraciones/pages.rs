@@ -89,6 +89,7 @@ fn section(id: &str, title: &str, hint: &str, cards: &[Card]) -> String {
     )
 }
 pub async fn page(
+    axum::extract::State(db): axum::extract::State<Db>,
     axum::Extension(access): axum::Extension<Arc<auth::Access>>,
     axum::Extension(hub): axum::Extension<Arc<bots::Hub>>,
     Query(q): Query<std::collections::HashMap<String, String>>,
@@ -122,24 +123,56 @@ pub async fn page(
             ai_cards(),
         );
     }
+    let mut days = vec![];
+    if ui::allowed(calendario::HERE) {
+        let on = calendario::on();
+        days.push(Card {
+            logo: format!(
+                "<span class='logo neutral' style='--s:36px'>{}</span>",
+                ui::icon("calendar-days")
+            ),
+            name: "Tu agenda en tu calendario".into(),
+            text: "Lo que tienes en la agenda del CRM, en Google Calendar, en Outlook o en el calendario del iPhone y del Mac. Cada persona añade la suya."
+                .into(),
+            state: if on { State::Ok } else { State::Off },
+            body: String::new(),
+            acts: link(calendario::HERE, if on { "Ver" } else { "Configurar" }),
+            id: String::new(),
+        })
+    }
+    days.push(soon(
+        "google-calendar",
+        "Citas de Google Calendar",
+        "Ver y crear citas de tu calendario de Google desde el CRM.",
+    ));
+    days.push(soon(
+        "microsoft-calendar",
+        "Citas del calendario de Microsoft",
+        "Ver y crear citas de tu calendario de Outlook desde el CRM.",
+    ));
     add(
         "calendarios",
         "Calendarios",
-        "El calendario del CRM funciona por su cuenta. La conexión con calendarios externos está en preparación.",
-        vec![
-            soon(
-                "google-calendar",
-                "Google Calendar",
-                "Ver y crear citas de tu calendario de Google desde el CRM.",
-            ),
-            soon(
-                "microsoft-calendar",
-                "Calendario de Microsoft",
-                "Ver y crear citas de tu calendario de Outlook desde el CRM.",
-            ),
-        ],
+        "La agenda del CRM se ve en tu calendario. Traer al CRM las citas de fuera está en preparación.",
+        days,
     );
     let mut talk = vec![];
+    if ui::allowed(formulario::HERE) {
+        let on = formulario::on(&db);
+        talk.push(Card {
+            logo: format!(
+                "<span class='logo neutral' style='--s:36px'>{}</span>",
+                ui::icon("message-square")
+            ),
+            name: "Formulario de tu web".into(),
+            text: "Quien te escriba desde tu web entra como contacto nuevo, con un seguimiento para contestarle."
+                .into(),
+            state: if on { State::Ok } else { State::Off },
+            body: String::new(),
+            acts: link(formulario::HERE, if on { "Ver" } else { "Configurar" }),
+            id: "web".into(),
+        })
+    }
     if ui::allowed("/crm/ajustes/iphone") {
         talk.push(Card {
             logo: format!(
@@ -215,10 +248,23 @@ pub async fn page(
             id: String::new(),
         });
     }
-    let soon_own = "Conector propio en preparación.";
-    auto.push(soon("make", "Make", soon_own));
-    auto.push(soon("n8n", "n8n", "Conector propio en preparación. Un n8n instalado dentro de tu red privada ya puede poner en marcha los agentes."));
-    auto.push(soon("zapier", "Zapier", soon_own));
+    if ui::allowed(avisar::HERE) {
+        let health = avisar::health(&db);
+        auto.push(Card {
+            logo: ["n8n", "make", "zapier"].map(|key| brand::logo(key, 36)).concat(),
+            name: "n8n, Make, Zapier y otros".into(),
+            text: "Se les avisa cuando entra un contacto, se acepta un presupuesto o se cobra una factura, y ellos hacen el resto."
+                .into(),
+            state: match health {
+                Some(true) => State::Ok,
+                Some(false) => State::Attention,
+                None => State::Off,
+            },
+            body: String::new(),
+            acts: link(avisar::HERE, if health.is_some() { "Ver" } else { "Configurar" }),
+            id: String::new(),
+        })
+    }
     add(
         "automatizaciones",
         &nivel::say("Automatizaciones y API"),

@@ -96,6 +96,10 @@ pub async fn agenda(
             }
         ),
     );
+    s += &format!(
+        "<p class=links><a class=link href='{}'>Verla en tu calendario</a></p>",
+        calendario::HERE
+    );
     if !none {
         s += &ui::finder(
             "/crm/agenda",

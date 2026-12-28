@@ -56,6 +56,9 @@ BLOQUES = [
     ("avisos", "26. Avisos en el móvil: cada persona los suyos, y solo de lo que ve", "bloque_avisos"),
     ("entrada", "27. La entrada: contraseña y código, dentro y fuera de la red privada, dominios y empresas de fuera", "bloque_entrada"),
     ("borrar", "28. Borrar a un contacto del todo, lo archivado al buscar y apuntar desde la agenda", "bloque_borrar"),
+    ("calendario", "29. La agenda en el calendario de cada persona: una dirección secreta y de solo lectura", "bloque_calendario"),
+    ("formulario", "30. El formulario de la web: lo que llega de fuera entra en su sitio y no enseña nada", "bloque_formulario"),
+    ("avisar", "31. Los avisos a otros programas: de cada cosa una vez, firmados y sin perderse", "bloque_avisar"),
 ]
 
 

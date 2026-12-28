@@ -13,6 +13,8 @@ pub(super) struct Row {
     pub pending: bool,
     /// Seguimientos pendientes: fecha, hora, posición en la ficha y texto preparado para buscar.
     pub dates: Vec<(String, String, usize, Box<str>)>,
+    /// El día del último seguimiento, hecho o por hacer. Vacío, si no tiene.
+    pub until: Box<str>,
     /// Los avisos de esos seguimientos en el móvil.
     pub bells: Box<[activities::Bell]>,
     pub sent: i64,
@@ -29,6 +31,8 @@ pub(super) struct Row {
     pub shared: Vec<String>,
     /// Los números de sus presupuestos, que son también la clave de su factura y de su proyecto.
     numbers: Box<[Box<str>]>,
+    /// Los de los aceptados.
+    pub accepted: Box<[Box<str>]>,
     /// De un contacto borrado: solo cuenta para sus facturas.
     erased: bool,
     /// Lo que se busca, preparado con `search`: nombre, empresa y correo; los teléfonos y el NIF. Vive
@@ -50,6 +54,9 @@ impl Row {
             })
             .collect();
         dates.sort_unstable();
+        let until = c.tasks.iter().filter(|t| !t.cancelled);
+        let until = until.map(|t| t.date.as_str()).max();
+        let until = until.unwrap_or_default().into();
         let bells = c.tasks.iter().filter_map(Task::bell).collect();
         let open = c
             .quotes
@@ -71,6 +78,10 @@ impl Row {
                 .max(),
             quoted: !c.quotes.is_empty(),
             numbers: c.quotes.iter().map(|q| q.number.as_str().into()).collect(),
+            accepted: (c.quotes.iter())
+                .filter(|q| q.status == QuoteStatus::Accepted)
+                .map(|q| q.number.as_str().into())
+                .collect(),
             sent: c
                 .quotes
                 .iter()
@@ -93,6 +104,7 @@ impl Row {
             shared: c.shared,
             erased: c.erased,
             dates,
+            until,
             bells,
             open,
         }
