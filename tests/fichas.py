@@ -18,7 +18,8 @@ import copy, html, json, os, pathlib, random, re, shutil, statistics, subprocess
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "importacion"))
 from crm import Crm, OWNER, REP, text  # noqa: E402
 
-TOPE = os.environ.get("TOPE", "256M")
+# El tope lo pone systemd, y solo si se le pide como administrador.
+TOPE = os.environ.get("TOPE", "256M" if os.geteuid() == 0 else "")
 LIMITE = float(os.environ.get("LIMITE", "0"))
 PESO = 500  # KB por pantalla
 VECES = 7
@@ -214,7 +215,8 @@ def medir(n, molde):
             escribe("Añadir una tarea a un proyecto", "/proyectos", lambda k: dict(key=clave, rev=rev(), task=f"Tarea {k}"))
             tarda, _ = ms(lambda: subprocess.check_output([c.exe, "snapshot"], env=c.env()))
             muertes = [l for l in c.grupo("memory.events").splitlines() if l.startswith("oom_kill ")]
-            print(f"  Copia de los datos: {tarda / 1000:.1f} s · memoria {mb(c, 'memory.current'):.0f} MB, la mayor {mb(c, 'memory.peak'):.0f} MB · {muertes[0] if muertes else 'sin tope'}", flush=True)
+            memoria = f"memoria {mb(c, 'memory.current'):.0f} MB, la mayor {mb(c, 'memory.peak'):.0f} MB · {muertes[0]}" if muertes else "sin medir la memoria"
+            print(f"  Copia de los datos: {tarda / 1000:.1f} s · {memoria}", flush=True)
         finally:
             c.stop()
     finally:

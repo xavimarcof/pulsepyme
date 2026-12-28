@@ -59,10 +59,13 @@ def main():
     if sys.argv[1] == "--entrar":
         cuenta = json.load(sys.stdin)
         n = Navegador(sys.argv[2])
-        for salto in (0, 1, -1):  # un código ya usado no vale otra vez
-            acceso.entrar(n, cuenta["correo"], lambda: codigo(cuenta["semilla"], salto), cuenta["clave"])
-            if n.dentro():
-                return
+        # Un código ya usado no vale otra vez: si se acaba de entrar, hay que esperar a los siguientes.
+        for espera in (0, 31, 31):
+            time.sleep(espera)
+            for salto in (0, 1):
+                acceso.entrar(n, cuenta["correo"], lambda: codigo(cuenta["semilla"], salto), cuenta["clave"])
+                if n.dentro():
+                    return
         sys.exit("No se ha podido entrar")
     enlace = urllib.parse.urlsplit(sys.argv[1])
     n = Navegador(f"{enlace.scheme}://{enlace.netloc}")
