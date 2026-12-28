@@ -53,42 +53,59 @@ pub async fn update(State(db): State<Db>, Form(a): Form<ops::Edit>) -> Response 
     }
 }
 const FORM: &str = "<form method=post action='/crm/mando'>";
+/// Los que se enseñan en Inicio. Los demás están en Facturación y cobros.
+const SOME: usize = 20;
 /// Presupuestos aceptados, cada uno con su factura o por facturar y con los formularios que puede usar la
-/// persona. Con `todo`, solo aquellos en los que tiene algo que hacer y que casan con lo buscado; vacío si
-/// no hay ninguno.
-fn billing(
-    cs: &[Contact],
+/// persona, empezando por los que piden algo. Con `todo`, por páginas y solo aquellos en los que tiene algo
+/// que hacer y que casan con lo buscado; vacío si no hay ninguno.
+fn billing<'a>(
+    accepted: impl Iterator<Item = (&'a Contact, usize, &'a Quote)>,
     settings: &Settings,
     today: &str,
-    todo: Option<&search::Query>,
+    todo: Option<(&search::Query, &web::Sections)>,
 ) -> String {
     let mut html="<article id=facturas><h2>Facturación</h2><p>Prepara los datos fiscales de cada presupuesto aceptado y registra la factura tras emitirla.</p><p><a class=link href='/crm/cobros'>Borradores PDF y movimientos →</a></p>".to_owned();
-    let mut count = 0;
-    let shown = |c: &Contact, q: &Quote| {
-        todo.is_none_or(|find| {
-            work::finds(find, c, q, settings.invoices.get(&q.number)) && actionable(settings, c, q)
+    let invoice = |q: &Quote| settings.invoices.get(&q.number);
+    let mut rows: Vec<_> = accepted
+        .filter(|(c, _, q)| {
+            todo.is_none_or(|(find, _)| {
+                work::finds(find, c, q, invoice(q)) && actionable(settings, c, q)
+            })
         })
+        .collect();
+    rows.sort_by_key(|(_, _, q)| work::turn(invoice(q)));
+    let total = rows.len();
+    let (skip, take) = match todo {
+        Some(_) if total == 0 => return String::new(),
+        Some((_, view)) => {
+            let at = rows.iter().position(|(_, _, q)| q.number == view.ver);
+            let (skip, take, nav) = view.window_at(3, total, "cobros", "", at);
+            if !nav.is_empty() {
+                html += &format!("<div id=grupo-3>{nav}</div>")
+            }
+            (skip, take)
+        }
+        None => (0, SOME),
     };
-    for (c, i, q) in work::accepted(cs).filter(|(c, _, q)| shown(c, q)) {
-        count += 1;
+    for (c, i, q) in rows.into_iter().skip(skip).take(take) {
         let name = format!("{} · {}", esc(&q.number), esc(&c.name));
         let title = quote_link(c, i, " class=link", &name) + &sheet_link(c, q);
-        html += &team::with_money_of(perms::M::Facturacion, c, || {
-            match settings.invoices.get(&q.number) {
-                Some(inv) => billed(settings, c, q, inv, &title, today),
-                None => unbilled(settings, c, q, &title, today),
-            }
+        html += &team::with_money_of(perms::M::Facturacion, c, || match invoice(q) {
+            Some(inv) => billed(settings, c, q, inv, &title, today),
+            None => unbilled(settings, c, q, &title, today),
         })
     }
-    if count == 0 && todo.is_some() {
-        return String::new();
-    }
-    if count == 0 {
+    if total == 0 {
         html +=
             "<small>Cuando acepten tu primer presupuesto, podrás registrar aquí la factura.</small>"
     }
-    html += "</article>";
-    html
+    if todo.is_none() && total > SOME {
+        html += &format!(
+            "<p><a class=btn href='/crm/cobros'>Ver los {} en Facturación y cobros</a></p>",
+            import::wizard::thousands(total)
+        )
+    }
+    html + "</article>"
 }
 /// ¿Hay algo que hacer desde aquí con este presupuesto aceptado?
 fn actionable(settings: &Settings, c: &Contact, q: &Quote) -> bool {
@@ -127,7 +144,7 @@ fn billed(
     title: &str,
     today: &str,
 ) -> String {
-    let (number, amount) = (esc(&q.number), web::kept(money(q.total)));
+    let amount = web::kept(money(q.total));
     let reference = esc(&inv.reference);
     let state = inv.state();
     let overdue = if state == Payment::Pending && !inv.due.is_empty() && inv.due.as_str() < today {
@@ -143,7 +160,10 @@ fn billed(
     } else {
         String::new()
     };
-    let moves = format!("<a class=link href='/crm/cobros#{number}'>Ver movimientos</a></details>");
+    let moves = format!(
+        "<a class=link href='{}'>Ver movimientos</a></details>",
+        work::card_url(&q.number)
+    );
     if inv.credit.is_some() || inv.fiscal.is_some() {
         return format!(
             "<details><summary><span>{reference} · {state}{overdue}{balance}</span></summary>{title}{moves}"

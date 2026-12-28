@@ -172,7 +172,7 @@ pub(super) fn action_scope(a: perms::A) -> perms::A {
 }
 pub(super) fn apply(db: &Database, key: &str, a: Edit) -> Res<()> {
     let mut s = read(db)?;
-    let cs = work::billable(db, perms::M::Facturacion, perms::A::Ver)?;
+    let cs = work::bill(db, key, perms::M::Facturacion, perms::A::Ver)?;
     let (_, _, q) = work::accepted(&cs)
         .find(|(_, _, q)| q.number == key)
         .ok_or("Falta el presupuesto aceptado")?;

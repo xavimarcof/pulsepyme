@@ -246,5 +246,6 @@ Todas usan empresas inventadas en carpetas temporales. Ninguna sale a la red. Ca
 | Correo | `tests/correo/prueba_*.py`, `buzones/prueba_conector.py`, `google/test_connector.py` |
 | Integraciones y relevo entre proveedores de IA | `tests/integraciones/prueba_*.py` |
 | Importar y exportar | `tests/importacion.py` |
-| Que la instalación funcione, y el https | `tests/instalacion.sh`, `tests/https.sh` |
+| Que aguanta con miles de fichas | `tests/fichas.py` |
+| Que la instalación y la actualización funcionen, con Docker y sin él, y el https | `tests/instalacion.sh`, `tests/limpio.sh`, `tests/https.sh` |
 | Cómo se ve, en varios anchos y temas, con Chromium | `tests/visual.cjs`, `tests/mobile.cjs` y los `visual.cjs` de cada carpeta |

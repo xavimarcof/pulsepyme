@@ -10,7 +10,7 @@ const motor=process.env.MOTOR||'chromium';
  const ORIGIN='https://prueba.example';
  const ports={};let next=Number(process.env.PORT||(motor==='webkit'?18990:18940));
  const proxy=user=>new Promise(ok=>{const port=next++;const s=https.createServer(tls,(req,res)=>{const a=http.request({socketPath:dir+'/web.sock',path:req.url,method:req.method,headers:{...req.headers,...(req.headers.origin?{origin:ORIGIN}:{}),'tailscale-user-login':user}},u=>{res.writeHead(u.statusCode,u.headers);u.pipe(res)});a.on('error',()=>res.destroy());req.pipe(a)});s.listen(port,'127.0.0.1',()=>ok(port))});
- const browser=await pw[motor].launch(motor==='webkit'?{executablePath:process.env.WEBKIT}:{executablePath:'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
+ const browser=await pw[motor].launch(motor==='webkit'?{executablePath:process.env.WEBKIT}:{executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
  const assert=require('node:assert/strict');
  const login=U.ana.login,base='https://127.0.0.1:'+await proxy(login);
  for(const [width,height] of [[393,852],[320,568],[844,390],[430,932],[768,1024],[1440,900]]){

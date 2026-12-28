@@ -142,7 +142,7 @@ pub(super) async fn connect(db: &Database, p: &Provider, f: &org::Fields) -> Res
 /// La pregunta de una palabra. Cuenta para los límites como cualquier otra.
 async fn greet(db: &Database, key: &str) -> Result<(), Trouble> {
     let api = resolve(key, "").map_err(|_| Trouble::Model)?;
-    control::reserve(
+    let held = control::reserve(
         db,
         "Prueba de conexión",
         !data().free(&Pick {
@@ -152,7 +152,11 @@ async fn greet(db: &Database, key: &str) -> Result<(), Trouble> {
     )
     .map_err(|_| Trouble::Cap)?;
     let state = match bots::send(&api, ASK).await {
-        Ok(_) => KeyState::Ok,
+        Ok((_, used)) => {
+            let cost = precios::cost(provider(key), &api.model, &used);
+            control::settle(db, held, &used, cost);
+            KeyState::Ok
+        }
         // Ha contestado: que lo haya hecho raro no quita que esté conectada.
         Err(fault) if fault.state == KeyState::Format => KeyState::Ok,
         Err(fault) => fault.state,

@@ -19,6 +19,7 @@ compilar() {
 recorrido() {
   paso python3 smoke.py
   paso python3 tests/permisos.py
+  paso python3 tests/fichas.py 1000
   paso python3 tests/importacion.py
   paso python3 tests/integraciones/prueba_integraciones.py
   paso python3 tests/integraciones/prueba_local.py

@@ -36,7 +36,13 @@ const MARCO: &[&str] = &["brand", "guard", "server", "ui", "web"];
 /// Tienen que ser las mismas de las páginas: si hubiera otras, el mismo importe se escribiría, o se
 /// ocultaría, de dos maneras. Se permiten por su nombre, y no `web` o `ui` enteros, para que no entre
 /// nada más detrás: lo que decida algo va en la lógica, y lo que pinte una etiqueta, en `pages`.
-const FORMATO: &[&str] = &["ui::date", "web::amount", "web::esc", "web::money"];
+const FORMATO: &[&str] = &[
+    "ui::date",
+    "web::amount",
+    "web::esc",
+    "web::money",
+    "web::urlencode",
+];
 /// Los que reparten sus propias rutas: nombran cada manejador al apuntarlo, y nada más.
 const REPARTEN_RUTAS: &[&str] = &["import.rs", "mail.rs", "mcp.rs", "people.rs"];
 /// Lógica que trata con etiquetas sin pintar nada: limpia el HTML de los correos ajenos.
@@ -79,7 +85,7 @@ const PIEZAS: &[&str] = &[
     "ui::icon(",
 ];
 /// Lee las fichas de todos sin mirar los permisos de nadie: es para la lógica.
-const SIN_PERMISOS: &[&str] = &["stored_contacts("];
+const SIN_PERMISOS: &[&str] = &["stored_contacts(", "holding(", "cards_near("];
 
 fn archivos(dir: &Path, out: &mut Vec<PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {

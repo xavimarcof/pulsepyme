@@ -2,6 +2,8 @@
 use super::*;
 use dashboard::panel::{Mails, See, shown};
 
+/// Los asuntos que se enseñan. Contarlos, se cuentan todos.
+const MOST: usize = 60;
 /// Una línea de la lista de asuntos.
 pub(super) struct Alert {
     rank: u8,
@@ -137,7 +139,7 @@ impl Agenda {
     pub(super) fn count(&self) -> usize {
         self.urgent.len() + self.hidden
     }
-    /// «Requiere atención»: siete a la vista y el resto plegado.
+    /// «Requiere atención»: siete a la vista y el resto, plegado y hasta un tope.
     pub(super) fn attention(&self) -> String {
         let urgent = &self.urgent;
         let mut s = format!(
@@ -156,13 +158,22 @@ impl Agenda {
                 "",
             )
         }
-        for (i, a) in urgent.iter().enumerate() {
+        for (i, a) in urgent.iter().take(MOST).enumerate() {
             if i == 7 {
-                s += &format!("<details><summary>Ver {} más</summary>", urgent.len() - 7)
+                s += &format!(
+                    "<details><summary>Ver {} más</summary>",
+                    urgent.len().min(MOST) - 7
+                )
             }
             s += &a.row();
         }
         if urgent.len() > 7 {
+            if urgent.len() > MOST {
+                s += &format!(
+                    "<p>Aquí salen los {MOST} más urgentes. Quedan {} detrás, que irán saliendo.</p>",
+                    urgent.len() - MOST
+                )
+            }
             s += "</details>"
         }
         if self.hidden > 0 {

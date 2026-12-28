@@ -884,6 +884,32 @@ pub fn finder(path: &str, keep: (&str, &str), label: &str, hint: &str, q: &str) 
         }
     )
 }
+/// Cuántas filas de una lista larga caben en una página.
+pub const PER_PAGE: usize = 100;
+/// La página pedida, dentro de las que hay, y cuántas son.
+pub fn paged(asked: usize, total: usize) -> (usize, usize) {
+    let pages = total.div_ceil(PER_PAGE).max(1);
+    (asked.clamp(1, pages), pages)
+}
+/// Pie de una lista larga; vacío si cabe en una página. `keep`: los demás filtros, ya preparados para
+/// la dirección y empezando por «&amp;». `count`: cuántas filas hay en total, con su nombre.
+pub fn pager(path: &str, keep: &str, (current, pages): (usize, usize), count: &str) -> String {
+    if pages < 2 {
+        return String::new();
+    }
+    let link = |page: usize, label: &str, on: bool| {
+        if on {
+            format!("<a class=btn href='{path}?p={page}{keep}'>{label}</a>")
+        } else {
+            format!("<span class='btn ghost' aria-disabled=true>{label}</span>")
+        }
+    };
+    format!(
+        "<nav class=pager aria-label='Páginas'>{}<span>Página {current} de {pages} · {count}</span>{}</nav>",
+        link(current - 1, "Anteriores", current > 1),
+        link(current + 1, "Siguientes", current < pages),
+    )
+}
 /// Lo buscado, para añadirlo a un enlace que ya lleva otros parámetros.
 pub fn asked(q: &str) -> String {
     match q.trim() {

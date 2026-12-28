@@ -14,7 +14,10 @@ fn link(c: &Contact, i: usize, q: &Quote) -> String {
         esc(&q.item)
     )
 }
-pub async fn contracts(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
+pub async fn contracts(
+    State(db): State<Db>,
+    Query(view): Query<web::Sections>,
+) -> Result<Html<String>, StatusCode> {
     use perms::{A, M};
     let mut cs = crate::directory::quotes(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     cs.retain(|c| team::on(M::Contratos, A::Ver, c));
@@ -37,11 +40,16 @@ pub async fn contracts(State(db): State<Db>) -> Result<Html<String>, StatusCode>
                     == stage
             })
             .collect();
-        html += &format!("<section><h2>{label} · {}</h2>", rows.len());
+        html += &format!(
+            "<section id=grupo-{stage}><h2>{label} · {}</h2>",
+            rows.len()
+        );
+        let (skip, take, nav) = view.window(stage, rows.len(), "contratos");
+        html += &nav;
         if rows.is_empty() {
             html += "<p class=lane-empty>Sin contratos</p>"
         }
-        for (c, i, q) in rows {
+        for (c, i, q) in rows.into_iter().skip(skip).take(take) {
             html += &format!("<article>{}", link(c, i, q));
             if let Some(d) = &q.contract {
                 if docs::valid(q, d) {

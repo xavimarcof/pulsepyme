@@ -347,15 +347,18 @@ impl Round<'_> {
         // El gasto del mes solo corta a los de pago: detrás puede haber uno que no cueste nada. El máximo
         // del día es de todos.
         let paid = !data().free(pick);
-        if let Err(e) = control::spend(self.db, self.source.name, paid) {
-            self.block(e);
-            self.over = true;
-            return if paid && control::room(self.db) == Room::Budget {
-                Step::Next
-            } else {
-                Step::Stop
-            };
-        }
+        let held = match control::spend(self.db, self.source.name, paid) {
+            Ok(held) => held,
+            Err(e) => {
+                self.block(e);
+                self.over = true;
+                return if paid && control::room(self.db) == Room::Budget {
+                    Step::Next
+                } else {
+                    Step::Stop
+                };
+            }
+        };
         self.sent = true;
         // Si estaba en pausa y se le pregunta igual, cuenta lo que diga ahora.
         self.failed.retain(|(k, _)| k != key);
@@ -363,7 +366,9 @@ impl Round<'_> {
         let model = d.model(pick);
         let known = d.pauses.get(key).filter(|p| p.concerns(model));
         match bots::send(&api, self.prompt).await {
-            Ok(text) => {
+            Ok((text, used)) => {
+                let cost = precios::cost(provider(key), &api.model, &used);
+                control::settle(self.db, held, &used, cost);
                 resume(key, known, self.instead(pick));
                 Step::Told(Reply {
                     text,

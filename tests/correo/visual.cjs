@@ -76,7 +76,7 @@ const BOXES=()=>{
  const ORIGIN='https://prueba.example';
  const ports={};let next=Number(process.env.PORT||(motor==='webkit'?18990:18940));
  const proxy=user=>new Promise(ok=>{const port=next++;const s=https.createServer(tls,(req,res)=>{const a=http.request({socketPath:dir+'/web.sock',path:req.url,method:req.method,headers:{...req.headers,...(req.headers.origin?{origin:ORIGIN}:{}),'tailscale-user-login':user}},u=>{res.writeHead(u.statusCode,u.headers);u.pipe(res)});a.on('error',()=>res.destroy());req.pipe(a)});s.listen(port,'127.0.0.1',()=>ok(port))});
- const browser=await pw[motor].launch(motor==='webkit'?{executablePath:process.env.WEBKIT}:{executablePath:'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
+ const browser=await pw[motor].launch(motor==='webkit'?{executablePath:process.env.WEBKIT}:{executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
  let checks=0,incidents=0,shots=0;const t0=Date.now(),worst={};
  for(const theme of THEMES)for(const width of WIDTHS){
   // Hasta 1024 se prueba como pantalla táctil (móvil y tableta); a partir de ahí, con ratón.

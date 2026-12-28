@@ -41,14 +41,9 @@ struct See {
     whole: bool,
     frozen: bool,
 }
-#[derive(Default, Deserialize)]
-#[serde(default)]
-pub struct Find {
-    q: String,
-}
 pub async fn billing_page(
     State(db): State<Db>,
-    Query(f): Query<Find>,
+    Query(f): Query<web::Sections>,
 ) -> Result<Html<String>, StatusCode> {
     let see = See {
         bills: team::can(M::Facturacion, A::Ver),
@@ -66,7 +61,7 @@ pub async fn billing_page(
     let today = chrono::Local::now().format("%F").to_string();
     let mut html = heading(&see) + &notes(&see, &s, &cs);
     // Tres bloques separados: en preparación, facturas registradas y rectificativas.
-    let mut groups = [String::new(), String::new(), String::new()];
+    let mut groups = [vec![], vec![], vec![]];
     let find = search::Query::new(&f.q);
     let mut none = true;
     for (c, i, q) in accepted(&cs) {
@@ -79,11 +74,9 @@ pub async fn billing_page(
             continue;
         }
         let (slot, state) = state(&s, q, inv, &today);
-        groups[slot] += &team::with_money_of(M::Facturacion, c, || {
-            let registers = registers(&s, c, q) && !see.frozen;
-            card(&see, c, i, q, inv, &state, registers)
-        });
+        groups[slot].push((c, i, q, inv, state));
     }
+    groups[1].sort_by_key(|(_, _, _, inv, _)| work::turn(*inv));
     if !none {
         html += &ui::finder(
             "/crm/cobros",
@@ -93,7 +86,7 @@ pub async fn billing_page(
             &f.q,
         )
     }
-    if groups.iter().all(String::is_empty) {
+    if groups.iter().all(Vec::is_empty) {
         html += &format!(
             "<article>{}</article>",
             if none {
@@ -113,29 +106,41 @@ pub async fn billing_page(
             }
         )
     }
-    for (title, hint, cards) in [
+    for (n, (title, hint)) in [
         (
             "Por facturar y en preparación",
             "Presupuestos aceptados sin factura registrada.",
-            &groups[0],
         ),
         (
             "Facturas registradas",
-            "Emitidas fuera del CRM y anotadas aquí con sus cobros.",
-            &groups[1],
+            "Emitidas fuera del CRM y anotadas aquí con sus cobros. Primero, las que faltan por cobrar.",
         ),
-        (
-            "Rectificativas",
-            "Facturas con abono total registrado.",
-            &groups[2],
-        ),
-    ] {
-        if !cards.is_empty() {
-            html += &format!("<h2>{title}</h2><p>{hint}</p><div class=cols>{cards}</div>")
+        ("Rectificativas", "Facturas con abono total registrado."),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let group = &groups[n];
+        if group.is_empty() {
+            continue;
         }
+        let at = group.iter().position(|(_, _, q, _, _)| q.number == f.ver);
+        let (skip, take, nav) = f.window_at(n, group.len(), "cobros", "", at);
+        let cards: String = group
+            .iter()
+            .skip(skip)
+            .take(take)
+            .map(|(c, i, q, inv, state)| {
+                team::with_money_of(M::Facturacion, c, || {
+                    let registers = registers(&s, c, q) && !see.frozen;
+                    card(&see, c, *i, q, *inv, state, registers)
+                })
+            })
+            .collect();
+        html += &format!("<h2 id=grupo-{n}>{title}</h2><p>{hint}</p>{nav}<div class=cols>{cards}</div>")
     }
     if !see.frozen {
-        html += &billing(&cs, &s, &today, Some(&find));
+        html += &billing(accepted(&cs), &s, &today, Some((&find, &f)));
     }
     Ok(Html(web::page(&html)))
 }
@@ -147,7 +152,7 @@ pub async fn collect(State(db): State<Db>, Form(f): Form<Record>) -> Response {
         return StatusCode::NOT_FOUND.into_response();
     }
     match record_move(&db, &f) {
-        Ok(()) => Redirect::to(&format!("/crm/cobros#{}", f.key)).into_response(),
+        Ok(()) => Redirect::to(&work::card_url(&f.key)).into_response(),
         Err(Refusal::Invalid) => {
             let text = if f.op == MoveOp::Correct {
                 "Tiene que ser mayor que cero y no superar lo cobrado"
@@ -257,7 +262,10 @@ fn card(
             card += &collect_form(&k, v)
         }
     } else if registers {
-        card += "<p><a class=link href='#facturas'>Registrar factura externa →</a></p>"
+        card += &format!(
+            "<p><a class=link href='/crm/cobros?ver={}#facturas'>Registrar factura externa →</a></p>",
+            web::urlencode(&q.number)
+        )
     }
     card + "</article>"
 }

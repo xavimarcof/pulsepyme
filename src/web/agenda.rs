@@ -6,36 +6,50 @@ use perms::{A, M};
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub struct Sections {
-    g: usize,
-    p: usize,
-    /// Lo que se busca en la agenda.
-    q: String,
+    pub g: usize,
+    pub p: usize,
+    /// Lo que se busca.
+    pub q: String,
+    /// La clave de algo que se quiere ver, esté en la página que esté.
+    pub ver: String,
 }
 impl Sections {
+    /// Qué filas de un grupo se enseñan (desde cuál y cuántas) y los enlaces a las demás.
     pub fn window(&self, group: usize, total: usize, base: &str) -> (usize, usize, String) {
+        self.window_at(group, total, base, "", None)
+    }
+    /// Lo mismo, con otros filtros que conservar en los enlaces (ya preparados y empezando por «&amp;») y
+    /// el sitio de lo que se quiere ver, si está en este grupo.
+    pub fn window_at(
+        &self,
+        group: usize,
+        total: usize,
+        base: &str,
+        keep: &str,
+        at: Option<usize>,
+    ) -> (usize, usize, String) {
         const N: usize = 60;
         let pages = total.div_ceil(N).max(1);
-        let current = if self.g == group {
-            self.p.clamp(1, pages)
-        } else {
-            1
+        let current = match at {
+            Some(at) => at / N + 1,
+            None if self.g == group => self.p.clamp(1, pages),
+            None => 1,
         };
         let mut nav = String::new();
         let q = ui::asked(&self.q);
+        let link = |page: usize, label: &str| {
+            format!(
+                "<a class=btn href='/crm/{base}?g={group}&amp;p={page}{keep}{q}#grupo-{group}'>{label}</a>"
+            )
+        };
         if pages > 1 {
             nav.push_str("<div class=toolbar>");
             if current > 1 {
-                nav += &format!(
-                    "<a class=btn href='/crm/{base}?g={group}&amp;p={}{q}#grupo-{group}'>Anterior</a>",
-                    current - 1
-                );
+                nav += &link(current - 1, "Anterior")
             }
             nav += &format!("<small>Página {current} de {pages}</small>");
             if current < pages {
-                nav += &format!(
-                    "<a class=btn href='/crm/{base}?g={group}&amp;p={}{q}#grupo-{group}'>Siguiente</a>",
-                    current + 1
-                );
+                nav += &link(current + 1, "Siguiente")
             }
             nav += "</div>";
         }
@@ -142,8 +156,8 @@ pub async fn agenda(
 fn creates() -> bool {
     team::can(M::Seguimientos, A::Crear) && !team::preview()
 }
-/// Las fichas que caben en la lista de «Con quién». Si hay más, se busca antes.
-const CHOICES: usize = 200;
+/// Las fichas que caben en una lista para elegir a alguien. Si hay más, se busca antes.
+pub const CHOICES: usize = 200;
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
@@ -181,6 +195,27 @@ pub async fn appoint(
         form(&all, crowd, &w.q)
     ))))
 }
+/// Las opciones para elegir a una persona de una lista y, si no caben todas, el aviso de que se busque.
+pub fn people(rows: &[&Arc<directory::Row>]) -> (String, String) {
+    let one = |r: &&Arc<directory::Row>| {
+        let company = if r.company.is_empty() || r.company == r.name {
+            String::new()
+        } else {
+            format!(" · {}", esc(&r.company))
+        };
+        format!("<option value={}>{}{company}</option>", r.id, esc(&r.name))
+    };
+    let options = rows.iter().take(CHOICES).map(one).collect();
+    let rest = if rows.len() > CHOICES {
+        format!(
+            "<small class=wide>Salen {CHOICES} de {}. Si no está, búscalo arriba.</small>",
+            import::wizard::thousands(rows.len())
+        )
+    } else {
+        String::new()
+    };
+    (options, rest)
+}
 fn form(rows: &[&Arc<directory::Row>], crowd: bool, q: &str) -> String {
     let mut s = String::new();
     if crowd || !q.trim().is_empty() {
@@ -212,23 +247,7 @@ fn form(rows: &[&Arc<directory::Row>], crowd: bool, q: &str) -> String {
             }
             + "</article>";
     }
-    let one = |r: &&Arc<directory::Row>| {
-        let company = if r.company.is_empty() || r.company == r.name {
-            String::new()
-        } else {
-            format!(" · {}", esc(&r.company))
-        };
-        format!("<option value={}>{}{company}</option>", r.id, esc(&r.name))
-    };
-    let options: String = rows.iter().take(CHOICES).map(one).collect();
-    let rest = if rows.len() > CHOICES {
-        format!(
-            "<small class=wide>Salen {CHOICES} de {}. Si no está, búscalo arriba.</small>",
-            rows.len()
-        )
-    } else {
-        String::new()
-    };
+    let (options, rest) = people(rows);
     // Si la búsqueda deja a una sola persona, ya está elegida.
     let choose = if rows.len() == 1 {
         ""

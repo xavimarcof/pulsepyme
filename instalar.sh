@@ -9,11 +9,13 @@
 #   --dominio DIRECCION  en un servidor, con un dominio o con su IP, y el https puesto
 #   --detras URL         detrás de un servidor web que ya tienes; escucha en 127.0.0.1:8080 (o en --puerto)
 #   --sin-docker         en vez de un contenedor, un servicio de systemd (Linux)
-#   --version X.Y.Z      una versión concreta
+#   --version X.Y.Z      una versión concreta, en vez de la última
 #   --si                 no pregunta nada: acepta instalar lo que falte
 set -euo pipefail
 umask 022
 
+# De dónde se descarga. Se cambia para probar una versión propia o desde una copia dentro de tu red: lo que venga
+# de ahí se ejecuta con permisos de administración, así que se dice al empezar.
 PROYECTO=${PULSEPYME_PROYECTO:-https://github.com/xavimarcof/pulsepyme}
 IMAGEN=${PULSEPYME_IMAGEN:-ghcr.io/xavimarcof/pulsepyme}
 
@@ -57,6 +59,9 @@ done
 case $puerto in *[!0-9]*) fallo 'El puerto es un número';; esac
 
 di "${N}PulsePyme${F} · instalación"
+for otro in "${PULSEPYME_PROYECTO:-}" "${PULSEPYME_IMAGEN:-}" "${PULSEPYME_DESCARGA:-}"; do
+  [ ! "$otro" ] || di "Ojo: se descarga de $otro, no del sitio de PulsePyme."
+done
 sistema=$(uname -s)
 [ "$sistema" = Linux ] || [ "$sistema" = Darwin ] || fallo "En este sistema se instala con Docker Desktop: $PROYECTO#windows"
 [ ! "$nativo" ] || [ "$sistema" = Linux ] || fallo 'Sin Docker solo funciona en Linux.'
@@ -239,7 +244,7 @@ instala_nativo(){
   if [ "$version" = latest ]; then base=$PROYECTO/releases/latest/download; else base=$PROYECTO/releases/download/v$version; fi
   base=${PULSEPYME_DESCARGA:-$base}
   if [ -e /usr/local/lib/pulsepyme/bin/pulsepyme ] && [ -e /etc/pulsepyme.env ]; then
-    di 'Ya estaba instalado: se pone la última versión y se dejan los ajustes como están.'
+    di "Ya estaba instalado: se pone $([ "$version" = latest ] && echo 'la última versión' || echo "la $version") y se dejan los ajustes como están."
     raiz env PULSEPYME_DESCARGA="$base" /usr/local/bin/pulsepyme actualizar
     return
   fi

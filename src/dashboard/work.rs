@@ -16,6 +16,20 @@ pub(super) fn accepted(cs: &[Contact]) -> impl Iterator<Item = (&Contact, usize,
             .map(move |(i, q)| (c, i, q))
     })
 }
+/// La tarjeta de un presupuesto aceptado en Facturación y cobros, esté en la página que esté.
+pub(super) fn card_url(key: &str) -> String {
+    let key = web::urlencode(key);
+    format!("/crm/cobros?ver={key}#{key}")
+}
+/// En qué orden se atienden: lo que está por facturar, lo pendiente de cobro empezando por lo que vence
+/// antes, y al final lo ya resuelto. Con muchas facturas, lo vencido no puede quedar en la última página.
+pub(super) fn turn(inv: Option<&Invoice>) -> (u8, bool, &str) {
+    match inv {
+        None => (0, false, ""),
+        Some(v) if v.credit.is_some() || v.state() == Payment::Paid => (2, false, ""),
+        Some(v) => (1, v.due.is_empty(), &v.due),
+    }
+}
 /// ¿Es este presupuesto, o su factura, lo que se busca? `inv` solo se pasa a quien puede verla. Se mira lo
 /// que ya se le enseña de él y, si alcanza la ficha del cliente, lo que hay en ella.
 pub(super) fn finds(find: &search::Query, c: &Contact, q: &Quote, inv: Option<&Invoice>) -> bool {
@@ -159,10 +173,13 @@ pub fn billable(db: &Database, m: perms::M, a: perms::A) -> Res<Vec<Contact>> {
 /// La ficha del presupuesto con esta clave. Sin ninguna, una en blanco, que solo alcanza quien llega a toda
 /// la empresa.
 pub(super) fn holder(db: &Database, key: &str) -> Res<Contact> {
-    Ok(stored_contacts(db)?
-        .into_iter()
-        .find(|c| c.quotes.iter().any(|q| q.number == key))
-        .unwrap_or_default())
+    Ok(directory::holding(db, key)?.pop().unwrap_or_default())
+}
+/// La ficha del presupuesto con esta clave, si el permiso llega a ella.
+pub(super) fn bill(db: &Database, key: &str, m: perms::M, a: perms::A) -> Res<Vec<Contact>> {
+    let mut list = directory::holding(db, key)?;
+    list.retain(|c| team::reach(m, a, &c.assigned, &c.shared));
+    Ok(list)
 }
 /// ¿Puede la persona cambiar el estado de cobro de las facturas de esta ficha?
 pub(super) fn sets_payment(c: &Contact) -> bool {
@@ -180,10 +197,7 @@ pub fn reaches(db: &Database, key: &str, m: perms::M, a: perms::A) -> bool {
     if team::scope(m, a) == perms::ALL {
         return true;
     }
-    billable(db, m, a)
-        .unwrap_or_default()
-        .iter()
-        .any(|c| c.quotes.iter().any(|q| q.number == key))
+    bill(db, key, m, a).is_ok_and(|list| !list.is_empty())
 }
 /// Anota un cobro o su corrección en una factura y actualiza su estado.
 pub(super) fn record_move(db: &Database, f: &Record) -> Result<(), Refusal> {
@@ -313,7 +327,7 @@ fn quote_alerts(
             add(
                 if days < 0 { 1 } else { 5 },
                 format!("Entrega · {}", ui::date(&d.to_string())),
-                format!("/crm/proyectos#{key}"),
+                format!("/crm/proyectos?open={key}"),
             )
         }
     }
@@ -324,7 +338,7 @@ fn quote_alerts(
             } else {
                 msg
             };
-            add(rank, task, format!("/crm/cobros#{key}"))
+            add(rank, task, card_url(key))
         }
     } else if team::on(M::Facturacion, A::Ver, c)
         && (p.is_some_and(|p| p.phase == 3)
@@ -335,7 +349,7 @@ fn quote_alerts(
             team::with_money_of(M::Facturacion, c, || {
                 format!("Revisar facturación · {}", money(q.total))
             }),
-            format!("/crm/cobros#{key}"),
+            card_url(key),
         )
     }
     rows

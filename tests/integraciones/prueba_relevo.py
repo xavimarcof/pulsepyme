@@ -177,7 +177,7 @@ class Banco:
         t = self.c.get(LIMITES).text
         filas_ = {limpio(k): int(v) for k, v in re.findall(r"<div class=row>(?:<span>)?([^<]*)(?:</span>)?<b[^>]*>(\d+)</b></div>", t)}
         t = limpio(t)
-        return filas_, int(re.search(r"Peticiones de hoy (\d+) de", t)[1]), re.search(r"Gasto de este mes, estimado ([\d.,]+)", t)[1]
+        return filas_, int(re.search(r"Peticiones de hoy (\d+) de", t)[1]), re.search(r"Gasto de este mes ([\d.,]+)", t)[1]
 
     # ── reloj ──
     def ahora(self):
@@ -450,6 +450,22 @@ def saldo(b):
         b.c("si es la única, se dice que falta el modelo", lista == [] and "Elige un modelo" in t, (t, lista))
         x.ajusta("modelo", p="deepseek", modelo="uno-sin-sugerir")
         contesta(b, "y al elegirlo contesta", x.pregunta(), "deepseek", ["deepseek"])
+        # Lo que ha costado de verdad: lo que dice el proveedor, o sus tokens por su tarifa.
+        x.orden("openai")
+        dice = lambda **used: x.di(openai=lambda p: {"text": Operario.texto(p), "used": used})
+        for nombre, used, sube in (
+            ("sin decir nada, se queda lo apartado", {}, 0.05),
+            ("con sus tokens, lo que marca la tarifa", {"read": 200_000, "wrote": 40_000}, 0.04),
+            ("si dice lo que cobra, eso", {"read": 200_000, "wrote": 40_000, "cost": 0.17}, 0.17),
+            ("algo que no se entiende es como no decir nada", {"read": "mucho", "cost": -3}, 0.05),
+        ):
+            dice(**used)
+            antes = gasto(x)
+            contesta(b, f"gasto real · {nombre}: contesta", x.pregunta(), "openai", ["openai"])
+            b.igual(f"gasto real · {nombre}", round(gasto(x) - antes, 2), sube)
+        t = limpio(x.c.get(LIMITES).text)
+        b.c("y se ve cuánto texto ha sido", "400.000 y 80.000 tokens" in t, t)
+        b.c("y qué parte es una estimación", "son una estimación" in t, t)
 
 
 # ═════════════════════════════════════════════════════════════ 5 · límite diario

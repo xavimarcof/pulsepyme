@@ -1,5 +1,6 @@
 {
  "revisado": "2026-12-25",
+ "tarifas": "2026-12-28",
  "proveedores": [
   {
    "clave": "groq",
@@ -14,9 +15,12 @@
    "cabecera": "bearer",
    "sugeridos": [
     "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "llama-3.3-70b-versatile"
+    "openai/gpt-oss-20b"
    ],
+   "precios": {
+    "openai/gpt-oss-120b": [0.33, 0.71],
+    "openai/gpt-oss-20b": [0.17, 0.36]
+   },
    "consola": "https://console.groq.com/keys",
    "saldo": "https://console.groq.com/settings/billing",
    "limites": "Los límites se consultan en console.groq.com/settings/limits.",
@@ -57,6 +61,10 @@
     "glm-5.3-flash",
     "glm-5.4"
    ],
+   "precios": {
+    "glm-5.3-flash": [0.15, 0.5],
+    "glm-5.4": [1.4, 4.4]
+   },
    "consola": "https://z.ai/manage-apikey/apikey-list",
    "saldo": "https://z.ai/manage-apikey/billing",
    "limites": "",
@@ -97,6 +105,9 @@
     "command-r7b-12-2024",
     "command-a-plus-05-2026"
    ],
+   "precios": {
+    "command-r7b-12-2024": [0.0375, 0.15]
+   },
    "consola": "https://dashboard.cohere.com/api-keys",
    "saldo": "https://dashboard.cohere.com/billing",
    "limites": "Una clave de prueba admite 1.000 peticiones al mes.",
@@ -117,7 +128,8 @@
     "https://docs.cohere.com/reference/list-models",
     "https://docs.cohere.com/docs/rate-limits",
     "https://docs.cohere.com/docs/going-live",
-    "https://cohere.com/data-usage-policy"
+    "https://cohere.com/data-usage-policy",
+    "https://cohere.com/pricing"
    ],
    "verificado": true
   },
@@ -138,6 +150,11 @@
     "qwen3.7-plus",
     "qwen4-max"
    ],
+   "precios": {
+    "qwen3.8-flash": [0.15, 0.47],
+    "qwen3.7-plus": [0.4, 1.6],
+    "qwen4-max": [1.5, 4.5]
+   },
    "consola": "https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key",
    "saldo": "https://usercenter2-intl.console.alibabacloud.com/",
    "limites": "",
@@ -160,7 +177,8 @@
     "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
     "https://www.alibabacloud.com/help/en/model-studio/get-api-key",
     "https://www.alibabacloud.com/help/en/model-studio/error-code",
-    "https://www.alibabacloud.com/help/en/model-studio/privacy-notice"
+    "https://www.alibabacloud.com/help/en/model-studio/privacy-notice",
+    "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
    ],
    "verificado": true
   },
@@ -182,6 +200,11 @@
     "mistralai/mistral-small-2603",
     "openrouter/auto"
    ],
+   "precios": {
+    "openai/gpt-6-luna": [0.1, 0.5],
+    "anthropic/claude-haiku-5.5": [0.1, 0.5],
+    "mistralai/mistral-small-2603": [0.15, 0.6]
+   },
    "consola": "https://openrouter.ai/keys",
    "saldo": "https://openrouter.ai/settings/credits",
    "limites": "Puedes poner un límite de gasto a la clave en la web de OpenRouter.",
@@ -208,7 +231,8 @@
     "https://openrouter.ai/openai/gpt-6-luna",
     "https://openrouter.ai/anthropic/claude-haiku-5.5",
     "https://openrouter.ai/mistralai/mistral-small-2603",
-    "https://openrouter.ai/docs/guides/routing/routers/free-models-router.md"
+    "https://openrouter.ai/docs/guides/routing/routers/free-models-router.md",
+    "https://openrouter.ai/api/v1/models"
    ],
    "verificado": true
   },
@@ -228,6 +252,11 @@
     "gpt-6.1-terra",
     "gpt-6.2-sol"
    ],
+   "precios": {
+    "gpt-6-luna": [0.1, 0.5],
+    "gpt-6.1-terra": [1.0, 5.0],
+    "gpt-6.2-sol": [2.0, 10.0]
+   },
    "consola": "https://platform.openai.com/api-keys",
    "saldo": "https://platform.openai.com/settings/organization/billing/overview",
    "limites": "El consumo se consulta en la web de OpenAI. La clave normal no permite verlo desde aquí.",
@@ -272,6 +301,11 @@
     "claude-sonnet-5-6",
     "claude-opus-5-6"
    ],
+   "precios": {
+    "claude-haiku-5-5": [0.1, 0.5],
+    "claude-sonnet-5-6": [2.0, 10.0],
+    "claude-opus-5-6": [4.0, 20.0]
+   },
    "consola": "https://platform.claude.com/keys/api-keys",
    "saldo": "https://platform.claude.com/settings/billing",
    "limites": "El consumo se consulta en la consola de Claude. La clave normal no permite verlo desde aquí.",
@@ -295,7 +329,8 @@
     "https://platform.claude.com/docs/en/get-api-key.md",
     "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md",
     "https://platform.claude.com/docs/en/build-with-claude/thinking.md",
-    "https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md"
+    "https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md",
+    "https://platform.claude.com/docs/en/about-claude/pricing.md"
    ],
    "verificado": true
   },
@@ -315,6 +350,11 @@
     "gemini-4-hydrogen",
     "gemini-4-neon"
    ],
+   "precios": {
+    "gemini-helium": [1.5, 7.5],
+    "gemini-4-hydrogen": [1.5, 7.5],
+    "gemini-4-neon": [3.0, 15.0]
+   },
    "consola": "https://aistudio.google.com/apikey",
    "saldo": "https://aistudio.google.com/apikey",
    "limites": "Los límites y el consumo se consultan en Google AI Studio.",
@@ -359,6 +399,10 @@
     "mistral-small-latest",
     "mistral-small-2603"
    ],
+   "precios": {
+    "mistral-small-latest": [0.15, 0.6],
+    "mistral-small-2603": [0.15, 0.6]
+   },
    "consola": "https://console.mistral.ai/api-keys",
    "saldo": "https://admin.mistral.ai/",
    "limites": "Los límites y el gasto se consultan en admin.mistral.ai.",
@@ -401,6 +445,10 @@
     "deepseek-flash",
     "deepseek-v4-pro"
    ],
+   "precios": {
+    "deepseek-flash": [0.3, 1.2],
+    "deepseek-v4-pro": [1.32, 3.96]
+   },
    "consola": "https://platform.deepseek.com/api_keys",
    "saldo": "https://platform.deepseek.com/top_up",
    "limites": "El precio se duplica en las horas punta de lunes a viernes: de 1:00 a 4:00 y de 6:00 a 10:00, hora UTC.",
@@ -441,6 +489,10 @@
     "grok-4.7",
     "grok-4.3"
    ],
+   "precios": {
+    "grok-4.7": [2.0, 6.0],
+    "grok-4.3": [1.25, 2.5]
+   },
    "consola": "https://console.x.ai/team/default/api-keys",
    "saldo": "https://console.x.ai/",
    "limites": "El consumo se consulta en console.x.ai.",
@@ -464,7 +516,8 @@
     "https://docs.grok.com/developers/rest-api-reference/inference/chat-completions.md",
     "https://docs.grok.com/developers/model-capabilities/legacy/chat-completions.md",
     "https://docs.grok.com/developers/advanced-api-usage/regions.md",
-    "https://docs.grok.com/developers/faq/security.md"
+    "https://docs.grok.com/developers/faq/security.md",
+    "https://docs.grok.com/developers/pricing.md"
    ],
    "verificado": true
   },
@@ -484,6 +537,11 @@
     "openai/gpt-6-luna",
     "anthropic/claude-haiku-5-5"
    ],
+   "precios": {
+    "perplexity/glm-5.3-flash": [0.15, 0.5],
+    "openai/gpt-6-luna": [0.1, 0.5],
+    "anthropic/claude-haiku-5-5": [0.1, 0.5]
+   },
    "consola": "https://console.perplexity.ai/project/keys",
    "saldo": "https://console.perplexity.ai/project/billing",
    "limites": "",
@@ -522,6 +580,11 @@
     "Qwen/Qwen3.5-9B",
     "deepseek-ai/DeepSeek-V4.1-Flash-1017"
    ],
+   "precios": {
+    "zai-org/GLM-5.3-Flash": [0.15, 0.5],
+    "Qwen/Qwen3.5-9B": [0.17, 0.25],
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": [0.3, 1.2]
+   },
    "consola": "https://api.together.ai/settings/api-keys",
    "saldo": "https://api.together.ai/settings/billing",
    "limites": "",
@@ -540,7 +603,8 @@
     "https://docs.together.ai/docs/serverless-models",
     "https://docs.together.ai/docs/inference/recommended-models.md",
     "https://docs.together.ai/docs/administration/credits.md",
-    "https://docs.together.ai/docs/administration/privacy.md"
+    "https://docs.together.ai/docs/administration/privacy.md",
+    "https://docs.together.ai/docs/serverless/models.md"
    ],
    "verificado": true
   },
@@ -595,6 +659,10 @@
     "gpt-oss-120b",
     "qwen-3.8-27b"
    ],
+   "precios": {
+    "gpt-oss-120b": [0.35, 0.75],
+    "qwen-3.8-27b": [0.99, 1.49]
+   },
    "consola": "https://cloud.cerebras.ai/",
    "saldo": "https://cloud.cerebras.ai/",
    "limites": "",
@@ -612,7 +680,9 @@
     "https://inference-docs.cerebras.ai/resources/openai",
     "https://inference-docs.cerebras.ai/api-reference/models/list-models.md",
     "https://inference-docs.cerebras.ai/support/rate-limits",
-    "https://www.cerebras.ai/pricing"
+    "https://www.cerebras.ai/pricing",
+    "https://inference-docs.cerebras.ai/models/openai-oss.md",
+    "https://inference-docs.cerebras.ai/models/qwen-3.8-27b.md"
    ],
    "verificado": true
   },
@@ -632,6 +702,11 @@
     "kimi-k3",
     "kimi-k3.1-pro-highspeed"
    ],
+   "precios": {
+    "kimi-k3.1-pro": [2.0, 10.0],
+    "kimi-k3": [3.0, 15.0],
+    "kimi-k3.1-pro-highspeed": [4.0, 20.0]
+   },
    "extra": {
     "reasoning_effort": "low"
    },
@@ -657,7 +732,8 @@
     "https://platform.kimi.ai/docs/api/balance",
     "https://platform.kimi.ai/docs/api/errors",
     "https://platform.kimi.ai/docs/pricing/limits",
-    "https://platform.kimi.ai/docs/agreement/userprivacy"
+    "https://platform.kimi.ai/docs/agreement/userprivacy",
+    "https://platform.kimi.ai/docs/pricing/chat"
    ],
    "verificado": true
   },
@@ -676,6 +752,10 @@
     "MiniMax-M3.1-Flash",
     "MiniMax-M4"
    ],
+   "precios": {
+    "MiniMax-M3.1-Flash": [0.15, 0.6],
+    "MiniMax-M4": [0.8, 3.1]
+   },
    "consola": "https://platform.minimax.io/user-center/basic-information/interface-key",
    "saldo": "https://platform.minimax.io/user-center/payment/balance",
    "limites": "",
@@ -713,6 +793,10 @@
     "gemma4:31b",
     "gpt-oss:120b"
    ],
+   "precios": {
+    "gemma4:31b": [0.14, 0.4],
+    "gpt-oss:120b": [0.15, 0.6]
+   },
    "consola": "https://ollama.com/settings/keys",
    "saldo": "https://ollama.com/settings",
    "limites": "El saldo se consulta también en ollama.com/settings.",

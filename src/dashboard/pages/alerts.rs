@@ -51,22 +51,19 @@ pub async fn panel(
             u.limit.into()
         ),
         meter(
-            "Gasto de este mes, estimado",
-            &format!("{} de {}", money(u.spent), money(u.budget)),
-            u.spent,
+            "Gasto de este mes",
+            &format!("{} de {}", money(u.shown()), money(u.budget)),
+            u.shown(),
             u.budget
         )
     );
+    html += &basis(&u);
     for (k, v) in &u.counts {
         html += &format!("<div class=row><span>{}</span><b>{v}</b></div>", esc(k))
     }
-    let fit = match u.budget / u.rate.max(1) {
-        0 => "no sale ninguna".into(),
-        1 => "sale una al mes".into(),
-        n => format!("salen {n} al mes"),
-    };
+    let when = ia::priced().map_or(String::new(), |d| format!(" el {}", dates::long(d)));
     html += &format!(
-        "</article></div><article><h2>Límites de la IA</h2><p>Al llegar al máximo del día, la IA no contesta hasta mañana. Al llegar al del mes, los proveedores de pago no contestan hasta el mes que viene. El resto del CRM sigue igual.</p><form method=post action='/crm/ajustes/control'><label>Peticiones al día, como mucho<input type=number min=0 max=10000 name=limit value={} required></label><label>Gasto al mes, como mucho (€)<input name=budget inputmode=decimal value='{}' required></label><details class=wide><summary>Cómo se calcula el gasto</summary><p>Cada petición a un proveedor de pago cuenta como {}: con este máximo, {fit}. Es una estimación. El proveedor cobra según el modelo y lo largo del texto, y con los modelos más caros puede ser más: pon también un límite en su web.</p><p>No cuentan las de un programa de tu ordenador, las de un modelo gratuito ni las de una cuenta marcada como gratuita.</p><label>Gasto estimado por petición de pago (€)<input name=rate inputmode=decimal value='{}' required></label></details><button class=primary>Guardar límites</button></form></article>",
+        "</article></div><article><h2>Límites de la IA</h2><p>Al llegar al máximo del día, la IA no contesta hasta mañana. Al llegar al del mes, los proveedores de pago no contestan hasta el mes que viene. El resto del CRM sigue igual.</p><form method=post action='/crm/ajustes/control'><label>Peticiones al día, como mucho<input type=number min=0 max=10000 name=limit value={} required></label><label>Gasto al mes, como mucho (€)<input name=budget inputmode=decimal value='{}' required></label><details class=wide><summary>Cómo se calcula el gasto</summary><p>Antes de preguntar a un proveedor de pago se apartan {}. Cuando contesta, se cambian por lo que ha costado: lo que dice él o, si no lo dice, lo que marca su tarifa por el texto que ha leído y escrito. Si no se sabe, o si falla, se queda lo apartado.</p><p>Las tarifas son las que publicaba cada uno{when}, sin impuestos, y un dólar se cuenta como un euro. Su factura puede ser distinta: pon también un límite en su web.</p><p>No cuentan las de un programa de tu ordenador, las de un modelo gratuito ni las de una cuenta marcada como gratuita.</p><label>Lo que se aparta por petición de pago (€)<input name=rate inputmode=decimal value='{}' required></label></details><button class=primary>Guardar límites</button></form></article>",
         u.limit,
         facturas::decimal(u.budget),
         web::kept(money(u.rate.max(1))),
@@ -81,6 +78,23 @@ pub async fn panel(
     }
     html += "</article>";
     Ok(Html(web::settings_page(&html)))
+}
+/// De dónde sale el gasto: cuánto texto ha sido y qué parte no es más que una estimación.
+fn basis(u: &control::Usage) -> String {
+    let [read, wrote] = u.tokens.map(|n| import::wizard::thousands(n as usize));
+    let mut html = String::new();
+    if u.tokens != [0; 2] {
+        html += &format!(
+            "<div class=row><span>Texto leído y escrito este mes</span><b class=num>{read} y {wrote} tokens</b></div>"
+        )
+    }
+    if u.guessed() > 0 {
+        html += &format!(
+            "<p>De ese gasto, {} son una estimación: no se sabe lo que ha cobrado el proveedor.</p>",
+            web::kept(money(u.guessed()))
+        )
+    }
+    html
 }
 /// Cuánto se lleva y cuánto cabe, con su barra.
 fn meter(name: &str, text: &str, used: i64, most: i64) -> String {

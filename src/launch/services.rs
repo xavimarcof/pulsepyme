@@ -165,37 +165,43 @@ fn command(s: &Settings, name: &str) -> Res<Command> {
     }
     Ok(c)
 }
-/// Por qué no va una pieza, para quien usa el CRM. Lo que ha dicho el sistema va al registro.
-fn reason(one: &Service) -> &'static str {
-    if one.command.starts_with("operario-") && python().is_none() {
-        "falta instalar Python 3 y su módulo cryptography en el equipo. Lo demás funciona"
-    } else {
-        "se ha parado y se está volviendo a poner en marcha"
-    }
-}
+/// Cada cuánto se mira si ya han instalado Python.
+const AGAIN: Duration = Duration::from_secs(60);
 /// Mantiene en marcha un proceso: si se cae, vuelve a levantarlo, cada vez con más calma.
 async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
     let mut stop = shared.stop.subscribe();
     let mut falls = 0u32;
-    let state = |fine: bool, note: &str| {
+    let state = |fine: bool, lacks: bool, note: &str| {
         shared.board.set(
             one.key,
             Row {
                 name: one.name.into(),
                 fine,
+                lacks,
                 note: note.into(),
                 ..Default::default()
             },
         )
     };
+    let mut told = false;
     while !*stop.borrow() {
+        if one.command.starts_with("operario-") && python().is_none() {
+            let note = "Para conectar buzones falta instalar Python 3 y su módulo cryptography en el equipo. Lo demás funciona";
+            state(false, true, note);
+            if !told {
+                eprintln!("{}: {note}", one.name);
+                told = true
+            }
+            tokio::select! { _ = tokio::time::sleep(AGAIN) => {}, _ = stop.changed() => {} }
+            continue;
+        }
         let began = Instant::now();
         let child = command(&shared.settings, one.command).and_then(|mut c| c.spawn().map_err(err));
         let note = match child {
             Ok(mut child) => {
                 // Después de una caída no se da por buena hasta que aguanta un rato.
                 let pause = if falls == 0 { Duration::ZERO } else { STEADY };
-                match watch_over(&mut child, &mut stop, pause, || state(true, "")).await {
+                match watch_over(&mut child, &mut stop, pause, || state(true, false, "")).await {
                     None => return,
                     Some(note) => note,
                 }
@@ -207,7 +213,12 @@ async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
         } else {
             falls + 1
         };
-        state(false, reason(&one));
+        // Lo que ha dicho el sistema va al registro; al CRM, lo que le sirve a quien lo usa.
+        state(
+            false,
+            false,
+            "se ha parado y se está volviendo a poner en marcha",
+        );
         eprintln!("{} se ha parado: {note}", one.name);
         if one.vital && falls >= 3 {
             let _ = tell

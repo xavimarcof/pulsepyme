@@ -8,7 +8,7 @@ AJUSTES=/etc/pulsepyme.env
 CASA=/usr/local/lib/pulsepyme
 PROGRAMA=$CASA/bin/pulsepyme
 DATOS=/var/lib/pulsepyme
-DESCARGA=${PULSEPYME_DESCARGA:-__PROYECTO__/releases/latest/download}
+PROYECTO=__PROYECTO__
 
 fallo(){ printf '\n%s\n' "$*" >&2; exit 1; }
 valor(){ sed -n "s/^$1=//p" "$AJUSTES" 2>/dev/null | tail -n1; }
@@ -77,21 +77,40 @@ direccion(){
   aplica
   echo "Ahora se abre en $d"
 }
+# De una versión no se vuelve a otra anterior: los datos ya están en el formato nuevo.
+no_atras(){ # no_atras LA_QUE_HAY LA_NUEVA
+  [ "$1" ] && [ "$2" ] && [ "$1" != "$2" ] || return 0
+  # Con «~», la 1.0-beta va antes que la 1.0.
+  [ "$(printf '%s\n' "$1" "$2" | tr - '~' | sort -V 2>/dev/null | head -n1)" != "$(tr - '~' <<<"$2")" ] ||
+    fallo "La $2 es anterior a la $1, que es la que tienes. No se ha cambiado nada."
+}
+version_pedida(){ # vX.Y.Z o X.Y.Z; sin nada, la última
+  local v=${1:-latest}
+  v=${v#v}
+  case $v in latest) ;; [0-9]*.[0-9]*.[0-9]*) case $v in *[!0-9A-Za-z.-]*) fallo "No es una versión: $v";; esac;; *) fallo "No es una versión: $v. Se escribe como 0.1.0";; esac
+  printf '%s' "$v"
+}
 actualizar(){
-  local archivo tmp antes despues
+  local archivo tmp antes despues quiero base
+  quiero=$(version_pedida "${1:-}") || exit 1
+  if [ "$quiero" = latest ]; then base=$PROYECTO/releases/latest/download; else base=$PROYECTO/releases/download/v$quiero; fi
+  base=${PULSEPYME_DESCARGA:-$base}
   case $(uname -m) in x86_64|amd64) archivo=pulsepyme-linux-amd64;; *) archivo=pulsepyme-linux-arm64;; esac
   antes=$("$PROGRAMA" version | cut -d' ' -f2)
   echo 'Antes de nada, una copia…'
   dentro copia >/dev/null || fallo 'Sin copia no se actualiza. Mira qué pasa con: sudo pulsepyme estado'
-  echo 'Descargando la última versión…'
+  echo 'Descargando…'
   tmp=$(mktemp -d)
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
-  curl -fsSL "$DESCARGA/$archivo" -o "$tmp/$archivo" && curl -fsSL "$DESCARGA/SHA256SUMS" -o "$tmp/SHA256SUMS" || fallo 'No se ha podido descargar.'
+  curl -fsSL "$base/$archivo" -o "$tmp/$archivo" && curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS" || fallo 'No se ha podido descargar. No se ha cambiado nada.'
   [ "$(grep -c " $archivo\$" "$tmp/SHA256SUMS")" = 1 ] && (cd "$tmp" && grep " $archivo\$" SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1) ||
     fallo 'La descarga no coincide con la publicada. No se ha cambiado nada.'
+  install -m 755 "$tmp/$archivo" "$PROGRAMA.nuevo"
+  despues=$("$PROGRAMA.nuevo" version 2>/dev/null | cut -d' ' -f2 || true)
+  (no_atras "$antes" "$despues") || { rm -f "$PROGRAMA.nuevo"; exit 1; }
   cp -p "$PROGRAMA" "$PROGRAMA.antes"
-  install -m 755 "$tmp/$archivo" "$PROGRAMA.nuevo" && mv -f "$PROGRAMA.nuevo" "$PROGRAMA"
+  mv -f "$PROGRAMA.nuevo" "$PROGRAMA"
   if ! (pon_servicio && aplica); then
     echo 'La versión nueva no arranca. Se vuelve a la que tenías…' >&2
     mv -f "$PROGRAMA.antes" "$PROGRAMA"
@@ -101,7 +120,7 @@ actualizar(){
   rm -f "$PROGRAMA.antes"
   "$PROGRAMA" orden nativa >"$0.nueva" && chmod 755 "$0.nueva" && mv -f "$0.nueva" "$0"
   despues=$("$PROGRAMA" version | cut -d' ' -f2)
-  if [ "$antes" = "$despues" ]; then echo "Ya tenías la última, la $despues."; else echo "Actualizado: de la $antes a la $despues."; fi
+  if [ "$antes" = "$despues" ]; then echo "Ya tenías $([ "$quiero" != latest ] || printf 'la última, ')la $despues."; else echo "Actualizado: de la $antes a la $despues."; fi
 }
 restaurar(){
   local archivo=${1:-} paso=''
@@ -155,7 +174,7 @@ pulsepyme, el CRM de este equipo.
 
   pulsepyme estado              cómo va y cuándo fue la última copia
   pulsepyme enlace              un enlace para estrenarlo o para volver a entrar si has perdido el acceso
-  pulsepyme actualizar          pasa a la última versión (antes hace una copia)
+  pulsepyme actualizar [X.Y.Z]  pasa a la última versión, o a la que digas (antes hace una copia)
   pulsepyme direccion [URL]     dice con qué dirección se abre, o la cambia
   pulsepyme copia [ARCHIVO]     hace una copia ahora; con un nombre, la deja en ese archivo
   pulsepyme copias              las copias que hay
@@ -176,7 +195,7 @@ case ${1:-ayuda} in
   copia) if [ "${2:-}" = - ]; then dentro copia -; elif [ "${2:-}" ]; then copia_a "$2"; echo "Copia en $2"; else dentro copia; fi;;
   restaurar) restaurar "${2:-}";;
   direccion) direccion "${2:-}";;
-  actualizar) actualizar;;
+  actualizar) actualizar "${2:-}";;
   aplicar) pon_servicio; aplica;;
   iniciar) aplica; echo "En marcha: $(valor PULSEPYME_DIRECCION)/crm";;
   parar) systemctl stop pulsepyme; echo 'Parado.';;

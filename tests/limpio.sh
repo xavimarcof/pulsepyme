@@ -2,6 +2,7 @@
 # La instalación en un servidor recién estrenado, sin nada puesto: Debian, Ubuntu o Fedora con systemd,
 # dentro de un contenedor con privilegios. No toca el equipo desde el que se lanza.
 #   tests/limpio.sh nativo SISTEMA CARPETA     sin Docker, con los ejecutables que hay en CARPETA
+#   tests/limpio.sh desde SISTEMA CARPETA      instala la última publicada (de internet) y la actualiza a esa
 #   tests/limpio.sh docker SISTEMA IMAGEN      instala también Docker (descarga de internet)
 # SISTEMA: debian:trixie, ubuntu:24.04, fedora:43…
 set -euo pipefail
@@ -27,9 +28,21 @@ for i in $(seq 1 30); do en systemctl is-system-running 2>/dev/null | grep -E 'r
 docker cp -q instalar.sh "$N:/root/instalar.sh"
 entra(){ en curl -s -o /dev/null -m 10 -w '%{http_code}' "$1"; }
 
-if [ "$modo" = nativo ]; then
-  docker cp -q "$que" "$N:/dist"
-  pon(){ en env PULSEPYME_DESCARGA=file:///dist bash /root/instalar.sh "$@" --sin-docker --si; }
+pon(){ en env PULSEPYME_DESCARGA=file:///dist bash /root/instalar.sh "$@" --sin-docker --si; }
+[ "$modo" = docker ] || docker cp -q "$que" "$N:/dist"
+if [ "$modo" = desde ]; then
+  docker cp -q tests/. "$N:/tests"
+  en bash /root/instalar.sh --local 8090 --sin-docker --si >"$D/s" 2>&1 || { cat "$D/s"; mal 'no se instala la publicada'; }
+  enlace=$(grep -o 'http://localhost:8090/crm/unirse/[^ ]*' "$D/s") || { cat "$D/s"; mal 'no da el enlace'; }
+  en python3 -B /tests/estrenar.py "$enlace" >"$D/cuenta" || mal 'no se puede estrenar'
+  de=$(en pulsepyme version | cut -d' ' -f2)
+  pon --local 8090 >"$D/s" 2>&1 || { cat "$D/s"; en journalctl -u pulsepyme -n 30 --no-pager; mal "no se actualiza desde la $de"; }
+  a=$(en sh -c '/dist/pulsepyme-linux-$(uname -m | sed "s/x86_64/amd64/;s/aarch64/arm64/") version' | cut -d' ' -f2)
+  [ "$(en pulsepyme version | cut -d' ' -f2)" = "$a" ] || { cat "$D/s"; mal "sigue en la $de"; }
+  en python3 -B /tests/estrenar.py --entrar http://localhost:8090 <"$D/cuenta" || mal 'no se entra después de actualizar'
+  en pulsepyme estado | tee "$D/e" | grep 'MAL' >/dev/null && { cat "$D/e"; mal 'algo no va'; }
+  bien "$sistema: actualizado sin Docker de la $de a la $a, y se entra con la misma cuenta"
+elif [ "$modo" = nativo ]; then
   pon --local 8090 >"$D/s" 2>&1 || { cat "$D/s"; en journalctl -u pulsepyme -n 30 --no-pager; mal 'no se instala'; }
   enlace=$(grep -o 'http://localhost:8090/crm/unirse/[^ ]*' "$D/s") || { cat "$D/s"; mal 'no da el enlace'; }
   [ "$(entra "$enlace")" = 200 ] || mal 'el enlace no se abre'
@@ -62,6 +75,12 @@ if [ "$modo" = nativo ]; then
   pon --local 8090 >"$D/s" 2>&1 && mal 'instala una descarga alterada'
   grep -q 'no coincide' "$D/s" || { cat "$D/s"; mal 'no dice por qué'; }
   bien "$sistema: una descarga alterada no se instala"
+  # Una anterior a la que hay, tampoco: los datos ya están en el formato nuevo.
+  en sh -c 'cd /dist; for f in pulsepyme-linux-*; do printf "#!/bin/sh\necho pulsepyme 0.0.1\n" >$f; done; sha256sum pulsepyme-linux-* >SHA256SUMS'
+  pon --local 8090 >"$D/s" 2>&1 && mal 'vuelve a una versión anterior'
+  grep -q 'es anterior' "$D/s" && [ "$(entra http://localhost:8091/crm/acceso)" != 000 ] || { cat "$D/s"; mal 'no dice que es anterior'; }
+  en pulsepyme actualizar 'x; id' >"$D/s" 2>&1 && mal 'admite cualquier cosa como versión'
+  bien "$sistema: no se vuelve a una versión anterior"
 else
   docker save "$que" | en sh -c 'cat >/imagen.tar'
   # Sin publicar todavía: se sirve desde un registro dentro del propio servidor.

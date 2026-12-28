@@ -7,6 +7,35 @@ fn como<T>(login: &str, rol: &str, f: impl FnOnce() -> T) -> T {
 }
 
 #[test]
+fn una_lista_por_paginas_llega_a_todo_y_abre_donde_esta_lo_que_se_pide() {
+    let en = |g, p| Sections {
+        g,
+        p,
+        ..Default::default()
+    };
+    // Sin pasar de una página no hay enlaces, y cada grupo va por su lado.
+    assert_eq!(en(0, 1).window(0, 60, "agenda"), (0, 60, String::new()));
+    let (desde, cuantas, nav) = en(1, 3).window(1, 125, "agenda");
+    assert_eq!((desde, cuantas), (120, 60));
+    assert!(nav.contains("p=2") && !nav.contains("Siguiente"), "{nav}");
+    assert_eq!(en(1, 3).window(0, 125, "agenda").0, 0);
+    // Una página que no existe es la última.
+    assert_eq!(en(1, 99).window(1, 125, "agenda").0, 120);
+    // Lo que se quiere ver manda sobre la página pedida, y los filtros siguen en los enlaces.
+    let (desde, _, nav) = en(0, 1).window_at(0, 125, "proyectos", "&amp;filter=late", Some(60));
+    assert_eq!(desde, 60);
+    assert!(nav.contains("p=1&amp;filter=late#grupo-0") && nav.contains("p=3&amp;filter=late#"));
+}
+#[test]
+fn el_pie_de_una_lista_larga() {
+    assert_eq!(ui::paged(0, 0), (1, 1));
+    assert_eq!(ui::paged(7, 101), (2, 2));
+    assert_eq!(ui::pager("/crm/informe", "", (1, 1), "3"), "");
+    let pie = ui::pager("/crm/informe", "&amp;q=a", (2, 2), "101 presupuestos");
+    assert!(pie.contains("href='/crm/informe?p=1&amp;q=a'"), "{pie}");
+    assert!(pie.contains("aria-disabled=true>Siguientes"), "{pie}");
+}
+#[test]
 fn el_texto_de_las_personas_no_puede_ser_html() {
     assert_eq!(
         esc("<b a=\"1\" c='2'>&amp;</b>"),

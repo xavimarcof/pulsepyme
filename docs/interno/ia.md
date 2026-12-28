@@ -56,6 +56,9 @@ Los proveedores no se ponen de acuerdo en cómo decir que no. OpenAI contesta 42
 
 - **Cada intento cuenta**, también el que falla y el del relevo, y se reserva antes de preguntar.
 - De fábrica: 100 peticiones al día, 5 euros al mes y un céntimo por petición. El tope del día es para todos; el del mes, solo para los de pago.
+- **Al contestar, lo apartado se cambia por lo que ha costado** (`precios.rs`): lo que declara el proveedor (OpenRouter y xAI) o sus tokens por la tarifa del catálogo (`precios`). Sin una cosa ni la otra, o si falla, se queda la estimación. Se guarda en millonésimas de euro y se enseña en céntimos, hacia arriba.
+- Un dólar se cuenta como un euro, y de una tarifa que cambia con la hora se coge la cara: mejor pasarse que quedarse corto. Lo que un proveedor diga que no sea creíble se descarta.
+- Las tarifas se revisan a mano: al hacerlo, cambia también `tarifas`, la fecha que se enseña.
 - **Lo que no consta que sea gratis cuenta como de pago.** Es gratis un programa en tu equipo o en tu red, el modelo sin coste que diga el catálogo (`gratis_modelo`) o una cuenta que quien administra ha marcado como gratuita.
 
 ## A dónde se puede llamar

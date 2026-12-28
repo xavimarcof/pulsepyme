@@ -2,7 +2,7 @@
 //! La petición la hace un proceso aparte (`pulsepyme provider-worker`), que tiene red pero no la base:
 //! solo recibe el texto ya preparado y la clave.
 use super::*;
-use ia::{Fault, KeyState, fallos};
+use ia::{Fault, KeyState, Used, fallos};
 use std::io::{Read, Write};
 use ureq::unversioned::{
     resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver},
@@ -191,7 +191,7 @@ impl Api {
             }
         }
     }
-    fn send(&self, prompt: &str) -> Result<String, Fault> {
+    fn send(&self, prompt: &str) -> Result<(String, Used), Fault> {
         self.validate().map_err(|_| KeyState::Format)?;
         let agent = agent(85, Home::read(&self.home));
         let req = agent
@@ -211,7 +211,8 @@ impl Api {
         let res = req
             .send_json(self.body(prompt).ok_or(KeyState::Format)?)
             .map_err(|_| KeyState::Network)?;
-        self.accept(&receive(res, 2 * 1024 * 1024)?)
+        let data = receive(res, 2 * 1024 * 1024)?;
+        Ok((self.accept(&data)?, Used::found(&data)))
     }
     /// El texto de una respuesta que ha llegado con un estado de éxito.
     fn accept(&self, data: &Value) -> Result<String, Fault> {
@@ -437,7 +438,7 @@ pub fn worker() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         let (api, prompt): (Api, String) = serde_json::from_value(ask).map_err(|_| "invalid")?;
         match api.send(&prompt) {
-            Ok(text) => json!({"text":text}),
+            Ok((text, used)) => json!({"text":text,"used":used}),
             Err(fault) => fault.reply(),
         }
     };

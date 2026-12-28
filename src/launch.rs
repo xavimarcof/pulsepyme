@@ -15,7 +15,7 @@ mod keys;
 mod news;
 mod services;
 mod settings;
-pub(crate) use board::{OPEN, Row, board};
+pub(crate) use board::{OPEN, Row, board, lacking};
 pub(crate) use command::run as command;
 pub(crate) use jail::Jail;
 pub(crate) use keys::{bind_socket, private_dir, tidy, write_private};

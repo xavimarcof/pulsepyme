@@ -7,6 +7,8 @@ use perms::{A, M};
 pub struct Filter {
     q: String,
     stage: String,
+    /// La página, desde 1.
+    p: usize,
 }
 pub async fn documents(
     State(db): State<Db>,
@@ -34,18 +36,18 @@ pub async fn documents(
         ),
     ) + &filters(&f, see_bills);
     let find = search::Query::new(&f.q);
-    let mut rows = String::new();
+    let mut found = vec![];
     for c in &cs {
         // La factura solo cuenta para quien alcanza la facturación de esa ficha.
         let bills = see_bills && team::reach(M::Facturacion, A::Ver, &c.assigned, &c.shared);
         for (i, q) in c.quotes.iter().enumerate().rev() {
             let inv = s.invoices.get(&q.number).filter(|_| bills);
             if f.picks(q, inv) && work::finds(&find, c, q, inv) {
-                rows += &team::with_money_of(M::Presupuestos, c, || row(c, i, q, inv, bills))
+                found.push((c, i, q, inv, bills))
             }
         }
     }
-    if rows.is_empty() {
+    if found.is_empty() {
         html += &format!(
             "<article>{}</article>",
             if f.q.trim().is_empty() && f.stage.is_empty() {
@@ -65,8 +67,23 @@ pub async fn documents(
             }
         )
     } else {
+        let at = ui::paged(f.p, found.len());
+        let rows: String = found
+            .iter()
+            .skip((at.0 - 1) * ui::PER_PAGE)
+            .take(ui::PER_PAGE)
+            .map(|(c, i, q, inv, bills)| {
+                team::with_money_of(M::Presupuestos, c, || row(&s, c, *i, q, *inv, *bills))
+            })
+            .collect();
         html += &format!(
-            "<div class=tblwrap><table><thead><tr><th>Presupuesto<th>Fecha<th>Estado<th class=n>Importe<th>Documentos</thead><tbody>{rows}</tbody></table></div>"
+            "<div class=tblwrap><table><thead><tr><th>Presupuesto<th>Fecha<th>Estado<th class=n>Importe<th>Documentos</thead><tbody>{rows}</tbody></table></div>{}",
+            ui::pager(
+                "/crm/documentos",
+                &format!("&amp;stage={}{}", esc(&f.stage), ui::asked(&f.q)),
+                at,
+                &format!("{} presupuestos", import::wizard::thousands(found.len()))
+            )
         )
     }
     Ok(Html(web::page(&html)))
@@ -113,7 +130,15 @@ impl Filter {
 fn signed(q: &Quote) -> bool {
     q.contract.as_ref().is_some_and(|d| d.signature.is_some())
 }
-fn row(c: &Contact, i: usize, q: &Quote, inv: Option<&Invoice>, bills: bool) -> String {
+fn row(
+    s: &Settings,
+    c: &Contact,
+    i: usize,
+    q: &Quote,
+    inv: Option<&Invoice>,
+    bills: bool,
+) -> String {
+    let project = kanban::opens(s, c, q);
     let id = c.id;
     let frozen = team::preview();
     let mut s = format!(
@@ -137,9 +162,9 @@ fn row(c: &Contact, i: usize, q: &Quote, inv: Option<&Invoice>, bills: bool) -> 
         }
     }
     if q.status == QuoteStatus::Accepted {
-        if team::can(M::Proyectos, A::Ver) {
+        if project {
             s += &format!(
-                "<a class=link href='/crm/proyectos#{}'>Proyecto →</a>",
+                "<a class=link href='/crm/proyectos?open={}'>Proyecto →</a>",
                 esc(&q.number)
             );
         }
@@ -153,8 +178,8 @@ fn row(c: &Contact, i: usize, q: &Quote, inv: Option<&Invoice>, bills: bool) -> 
 fn invoice_links(c: &Contact, i: usize, q: &Quote, inv: Option<&Invoice>) -> String {
     fiscal::draft_link(c, i, "Borrador de prueba ↓")
         + &format!(
-            "<a class=link href='/crm/cobros#{}'>{} →</a>",
-            esc(&q.number),
+            "<a class=link href='{}'>{} →</a>",
+            work::card_url(&q.number),
             match inv {
                 Some(v) if work::may_see_balance(c) => format!(
                     "<span>{} · {}</span>",

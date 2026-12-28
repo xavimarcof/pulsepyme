@@ -102,10 +102,15 @@ fn state(s: &Settings) -> Res<()> {
     let Some(rows) = super::board() else {
         return Err("no está en marcha".into());
     };
+    let status = admin::call("status".into());
+    // Sin buzones no hace falta lo que necesita el correo.
+    let mail = status.as_ref().map_or(true, |v| v["mail"] != false);
+    let fine = |r: &super::board::Row| r.fine || r.lacks && !mail;
     for (key, row) in &rows {
         let mark = match row.fine {
             _ if key == super::board::OPEN => "ojo ",
             true => "bien",
+            false if fine(row) => "—   ",
             false => "MAL ",
         };
         let mut line = format!("  {mark}  {}", row.name);
@@ -121,7 +126,7 @@ fn state(s: &Settings) -> Res<()> {
         }
         println!("{line}");
     }
-    if let Ok(v) = admin::call("status".into())
+    if let Ok(v) = status
         && v["claimed"] == false
     {
         println!("\nNadie lo ha estrenado todavía. Pide el enlace con: pulsepyme enlace")
@@ -129,7 +134,7 @@ fn state(s: &Settings) -> Res<()> {
     if let Some(r) = super::latest() {
         println!("\nHay una versión nueva, la {}: {}", r.version, r.url)
     }
-    if rows.values().all(|r| r.fine) {
+    if rows.values().all(fine) {
         Ok(())
     } else {
         Err("hay algo que no va bien".into())

@@ -68,7 +68,7 @@ fn attach(
         .ok_or(Refusal::Missing)?
         .to_owned();
     let mut cs =
-        work::billable(db, perms::M::Facturacion, perms::A::Ver).map_err(|_| Refusal::Failed)?;
+        work::bill(db, key, perms::M::Facturacion, perms::A::Ver).map_err(|_| Refusal::Failed)?;
     cs.retain(|c| team::bills(perms::M::Facturacion, perms::A::Ver, c));
     let (_, _, q) = work::accepted(&cs)
         .find(|(_, _, q)| q.number == key)

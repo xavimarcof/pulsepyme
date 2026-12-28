@@ -529,7 +529,7 @@ pub(crate) async fn worker_call(payload: Vec<u8>, max: u64) -> Option<Value> {
     .flatten()
 }
 /// Una petición a un proveedor con clave. La hace el operario.
-pub(crate) async fn send(api: &Api, prompt: &str) -> Result<String, ia::Fault> {
+pub(crate) async fn send(api: &Api, prompt: &str) -> Result<(String, ia::Used), ia::Fault> {
     use ia::KeyState;
     let payload = serde_json::to_vec(&(api, prompt)).map_err(|_| KeyState::Format)?;
     if payload.len() > 250_000 {
@@ -537,7 +537,10 @@ pub(crate) async fn send(api: &Api, prompt: &str) -> Result<String, ia::Fault> {
     }
     let response = worker_call(payload, 65536).await.ok_or(KeyState::Network)?;
     match response["text"].as_str().map(str::trim) {
-        Some(text) if !text.is_empty() && !api.leaks(text) => Ok(text.to_owned()),
+        Some(text) if !text.is_empty() && !api.leaks(text) => {
+            let used = ia::Used::deserialize(&response["used"]).unwrap_or_default();
+            Ok((text.to_owned(), used))
+        }
         Some(_) => Err(KeyState::Format.into()),
         None => Err(ia::Fault::read(&response)),
     }
@@ -567,12 +570,15 @@ async fn call(db: &Database, api: &Api, prompt: &str, waits: bool) -> Result<ia:
         },
         // Quien le pone su propia clave decide a dónde van sus datos: no hay relevo con nadie más.
         _ => {
-            control::reserve(db, source.name, true)?;
+            let held = control::reserve(db, source.name, true)?;
             return match send(api, prompt).await {
-                Ok(text) => Ok(ia::Reply {
-                    text,
-                    provider: OWN.into(),
-                }),
+                Ok((text, used)) => {
+                    control::settle(db, held, &used, ia::cost_at(api, &used));
+                    Ok(ia::Reply {
+                        text,
+                        provider: OWN.into(),
+                    })
+                }
                 Err(fault) => Err(format!("Su proveedor: {}", fault.explain())),
             };
         }

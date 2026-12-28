@@ -15,6 +15,10 @@ pub struct View {
     pub(super) q: String,
     pub(super) filter: String,
     pub(super) month: String,
+    /// Qué columna y qué página de ella, si no cabe entera, o qué tarjeta hay que enseñar.
+    g: usize,
+    p: usize,
+    ver: String,
 }
 /// Cada vista es un módulo.
 fn allowed(view: &str) -> bool {
@@ -36,24 +40,26 @@ pub async fn projects(State(db): State<Db>, Query(mut view): Query<View>) -> Ans
         return Err(DENY);
     }
     let s = read(&db).map_err(|_| FAIL)?;
-    let cs = if view.open == "new" {
-        pool(&db)
-    } else {
-        let linked = s.projects.values().map(|p| p.client).collect();
-        crate::directory::project_pool(&db, &linked)
-    }
-    .map_err(|_| FAIL)?;
     let cols = columns(&s);
     let empty = Project::default();
-    let all = items(&s, &cs, &empty);
-    let today = chrono::Local::now().date_naive();
     if view.open == "new" {
+        let (finder, clients) = clients(&db, &view.q)?;
         return Ok(page(format!(
-            "<div class=knew>{}<h1>Nuevo proyecto</h1><article><small>Los proyectos de cliente se asignan al responsable de su ficha.</small>{}</article></div>",
+            "<div class=knew>{}<h1>Nuevo proyecto</h1>{finder}<article><small>Los proyectos de cliente se asignan al responsable de su ficha.</small>{}</article></div>",
             ui::back(BASE, "Tablero"),
-            editor("", &empty, &cols, &cs, team::can(M::Proyectos, A::Asignar))
+            editor(
+                "",
+                &empty,
+                &cols,
+                &clients,
+                team::can(M::Proyectos, A::Asignar)
+            )
         )));
     }
+    let linked = s.projects.values().map(|p| p.client).collect();
+    let cs = crate::directory::project_pool(&db, &linked).map_err(|_| FAIL)?;
+    let all = items(&s, &cs, &empty);
+    let today = chrono::Local::now().date_naive();
     if !view.open.is_empty() {
         let r = all
             .iter()
@@ -78,6 +84,44 @@ pub async fn projects(State(db): State<Db>, Query(mut view): Query<View>) -> Ans
         board.lanes(&rows) + &board.settings()
     };
     Ok(page(h))
+}
+/// El buscador de clientes, si no caben todos en la lista, y el campo para elegir uno.
+fn clients(db: &Database, q: &str) -> Answer<(String, String)> {
+    let seen = crate::directory::visible(db).map_err(|_| FAIL)?;
+    let mut rows: Vec<_> = seen.iter().collect();
+    let mut finder = String::new();
+    if rows.len() > web::CHOICES || !q.trim().is_empty() {
+        finder = ui::finder(
+            BASE,
+            ("open", "new"),
+            "Buscar cliente",
+            "Nombre, empresa o teléfono",
+            q,
+        )
+    }
+    let find = search::Query::new(q);
+    if !find.is_empty() {
+        rows.retain(|r| r.found(&find));
+        if rows.is_empty() {
+            finder += "<p role=status>Ningún cliente coincide con la búsqueda.</p>"
+        }
+    }
+    rows.sort_by_cached_key(|r| search::fold(&r.name));
+    let (options, rest) = web::people(&rows);
+    let inner = format!("<option value=0>Proyecto interno</option>{options}");
+    // Si la búsqueda deja a uno solo, ya está elegido.
+    let inner = if !find.is_empty() && rows.len() == 1 {
+        inner.replacen(
+            &format!("<option value={}>", rows[0].id),
+            &format!("<option value={} selected>", rows[0].id),
+            1,
+        )
+    } else {
+        inner
+    };
+    let field =
+        format!("<label class=wide>Cliente<select name=client>{inner}</select></label>{rest}");
+    Ok((finder, field))
 }
 fn page(body: String) -> Html<String> {
     Html(web::page(&format!(
@@ -225,14 +269,32 @@ impl Board<'_> {
     fn lanes(&self, rows: &[&Item]) -> String {
         let cols = self.cols;
         let mut h = String::from("<div class=kboard>");
+        let view = self.view;
+        let part = web::Sections {
+            g: view.g,
+            p: view.p,
+            q: view.q.clone(),
+            ver: view.ver.clone(),
+        };
+        let keep = format!(
+            "&amp;view={}&amp;filter={}",
+            esc(&view.view),
+            esc(&view.filter)
+        );
         for i in order(cols.len()) {
-            let set: Vec<_> = rows.iter().filter(|r| r.p.phase == i).collect();
+            let mut set: Vec<_> = rows.iter().filter(|r| r.p.phase == i).collect();
+            if i == 3 {
+                // De lo terminado interesa lo último.
+                set.sort_by(|a, b| b.p.due.cmp(&a.p.due))
+            }
+            let at = set.iter().position(|r| r.key == view.ver);
+            let (skip, take, nav) = part.window_at(i, set.len(), "proyectos", &keep, at);
             h += &format!(
-                "<section class=klane data-phase={i}><h2><i></i>{}<span>{}</span></h2>",
+                "<section class=klane id=grupo-{i} data-phase={i}><h2><i></i>{}<span>{}</span></h2>{nav}",
                 esc(&cols[i]),
                 set.len()
             );
-            for r in &set {
+            for r in set.iter().skip(skip).take(take) {
                 h += &card(r, cols, &self.day)
             }
             if set.is_empty() {

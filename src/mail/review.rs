@@ -225,7 +225,8 @@ async fn review(db: &Db, a: Account, m: Msg, mut w: Wait) -> Turn {
         return Turn::Idle;
     }
     let ask = request(card == store::Card::Here, &text);
-    let said = ia::trabajos::generate(db, "review", Some(ia::Use::MailClass), &ask).await;
+    let said =
+        ia::trabajos::generate(db, "Revisión del correo", Some(ia::Use::MailClass), &ask).await;
     let said = match said {
         Ok(v) => v["text"].as_str().unwrap_or_default().to_owned(),
         Err(why) => return Turn::Down(why),

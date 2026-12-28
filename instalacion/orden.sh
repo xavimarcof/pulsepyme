@@ -114,27 +114,46 @@ direccion(){
   aplica
   echo "Ahora se abre en $d"
 }
+# De una versión no se vuelve a otra anterior: los datos ya están en el formato nuevo.
+no_atras(){ # no_atras LA_QUE_HAY LA_NUEVA
+  [ "$1" ] && [ "$2" ] && [ "$1" != "$2" ] || return 0
+  # Con «~», la 1.0-beta va antes que la 1.0.
+  [ "$(printf '%s\n' "$1" "$2" | tr - '~' | sort -V 2>/dev/null | head -n1)" != "$(tr - '~' <<<"$2")" ] ||
+    fallo "La $2 es anterior a la $1, que es la que tienes. No se ha cambiado nada."
+}
+version_pedida(){ # vX.Y.Z o X.Y.Z; sin nada, la última
+  local v=${1:-latest}
+  v=${v#v}
+  case $v in latest) ;; [0-9]*.[0-9]*.[0-9]*) case $v in *[!0-9A-Za-z.-]*) fallo "No es una versión: $v";; esac;; *) fallo "No es una versión: $v. Se escribe como 0.1.0";; esac
+  printf '%s' "$v"
+}
 actualizar(){
-  local antes despues tenia
+  local antes despues tenia quiero vieja
+  quiero=$(version_pedida "${1:-}") || exit 1
+  # La que se puso al instalar con --version no ata: «actualizar» pasa a la última.
+  vieja=$(valor VERSION) vieja=${vieja:-latest}
   tenia=$(docker inspect -f '{{.Image}}' pulsepyme 2>/dev/null) || fallo 'PulsePyme no está en marcha. Ponlo con: pulsepyme iniciar'
   antes=$(dentro version 2>/dev/null | cut -d' ' -f2 || true)
   echo 'Antes de nada, una copia…'
   dentro copia >/dev/null || fallo 'Sin copia no se actualiza. Mira qué pasa con: pulsepyme estado'
-  echo 'Descargando la última versión…'
-  docker pull -q "$IMAGEN:$(valor VERSION)" >/dev/null || fallo 'No se ha podido descargar.'
+  echo 'Descargando…'
+  docker pull -q "$IMAGEN:$quiero" >/dev/null || fallo 'No se ha podido descargar. No se ha cambiado nada.'
+  no_atras "$antes" "$(docker run --rm "$IMAGEN:$quiero" version 2>/dev/null | cut -d' ' -f2 || true)"
   # La orden nueva viene con la versión nueva y es la que sigue.
   cp -p "$0" "$0.antes"
+  pon VERSION "$quiero"
   renueva
   if ! PULSEPYME_CASA=$CASA "$0" aplicar; then
     echo 'La versión nueva no arranca. Se vuelve a la que tenías…' >&2
-    docker tag "$tenia" "$IMAGEN:$(valor VERSION)"
+    pon VERSION "$vieja"
+    docker tag "$tenia" "$IMAGEN:$vieja"
     mv -f "$0.antes" "$0"
     PULSEPYME_CASA=$CASA "$0" aplicar
     fallo "Sigues con la $antes, y todo está como antes."
   fi
   rm -f "$0.antes"
   despues=$(dentro version | cut -d' ' -f2)
-  if [ "$antes" = "$despues" ]; then echo "Ya tenías la última, la $despues."; else echo "Actualizado: de la $antes a la $despues."; fi
+  if [ "$antes" = "$despues" ]; then echo "Ya tenías $([ "$quiero" != latest ] || printf 'la última, ')la $despues."; else echo "Actualizado: de la $antes a la $despues."; fi
 }
 renueva(){
   local nueva=$0.nueva
@@ -187,7 +206,7 @@ pulsepyme, el CRM de este equipo.
 
   pulsepyme estado              cómo va y cuándo fue la última copia
   pulsepyme enlace              un enlace para estrenarlo o para volver a entrar si has perdido el acceso
-  pulsepyme actualizar          pasa a la última versión (antes hace una copia)
+  pulsepyme actualizar [X.Y.Z]  pasa a la última versión, o a la que digas (antes hace una copia)
   pulsepyme direccion [URL]     dice con qué dirección se abre, o la cambia
   pulsepyme copia [ARCHIVO]     hace una copia ahora; con un nombre, la deja en ese archivo
   pulsepyme copias              las copias que hay
@@ -205,7 +224,7 @@ case ${1:-ayuda} in
   copia) if [ "${2:-}" = - ]; then dentro copia -; elif [ "${2:-}" ]; then copia_a "$2"; echo "Copia en $2"; else dentro copia; fi;;
   restaurar) restaurar "${2:-}";;
   direccion) direccion "${2:-}";;
-  actualizar) actualizar;;
+  actualizar) actualizar "${2:-}";;
   aplicar) aplica;;
   iniciar) aplica; echo "En marcha: $(valor PULSEPYME_DIRECCION)/crm";;
   parar) compose stop >/dev/null; echo 'Parado.';;

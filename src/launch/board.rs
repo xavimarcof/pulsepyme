@@ -18,6 +18,9 @@ pub(crate) struct Row {
     pub last: i64,
     #[serde(default)]
     pub next: i64,
+    /// No le pasa nada: le falta algo que solo hace falta para conectar buzones.
+    #[serde(default)]
+    pub lacks: bool,
 }
 /// La fila que solo está cuando el núcleo no deja aislar los archivos. No es una avería: es algo que saber.
 pub(crate) const OPEN: &str = "nucleo";
@@ -57,6 +60,10 @@ impl Board {
             let _ = super::write_private(&self.path, &raw);
         }
     }
+}
+/// ¿Falta en el equipo lo que necesita el correo?
+pub(crate) fn lacking() -> bool {
+    board().is_some_and(|rows| rows.values().any(|r| r.lacks))
 }
 /// Lo que dice el tablón, si es reciente.
 pub(crate) fn board() -> Option<BTreeMap<String, Row>> {

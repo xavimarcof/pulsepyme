@@ -209,7 +209,7 @@ def ejecutar(b):
         saldo = saldo["total"] - sum(x["amount"] for x in saldo["receipts"])
         saldo = f"{saldo // 100:,}".replace(",", ".") + f",{saldo % 100:02d} €"
         carla = c.como("carla")
-        aviso = lambda quien: next((visible(x) for x in re.findall(r"<a class='row [^']*' href='/crm/cobros#P-0001-001'>.*?</a>", quien.get("").text, re.S)), "")
+        aviso = lambda quien: next((visible(x) for x in re.findall(r"<a class='row [^']*' href='/crm/cobros\?ver=P-0001-001#P-0001-001'>.*?</a>", quien.get("").text, re.S)), "")
         b.ok("De partida, la directora comercial ve en el centro de mando el cobro que vence hoy con su saldo", "Cobro para hoy" in aviso(carla) and saldo in aviso(carla), (saldo, aviso(carla)))
         for que, campo in (("Cobros · Ver", "p.cobros.ver"), ("Cobros · Consultar importes", "p.cobros.importes")):
             personales(c, "ana", "carla", [(campo, "0")])
@@ -226,7 +226,7 @@ def ejecutar(b):
         todo = lambda quien, ruta="": html.unescape(quien.get(ruta).text)
         bloque = lambda quien: visible(next(iter(re.findall(r"<summary>(?:(?!</summary>).)*F-2026-014.*?</summary>", quien.get("").text, re.S)), ""))
         cobro = lambda quien, clave: visible(next(iter(re.findall(rf"<article class=inv id='{clave}'>.*?</article>", quien.get("/cobros").text, re.S)), ""))
-        documento = lambda quien: next((visible(x) for x in re.findall(r"<a class=link href='/crm/cobros#P-0001-001'>.*?</a>", quien.get("/documentos").text)), "")
+        documento = lambda quien: next((visible(x) for x in re.findall(r"<a class=link href='/crm/cobros\?ver=P-0001-001#P-0001-001'>.*?</a>", quien.get("/documentos").text)), "")
         cifra = lambda quien, rotulo, ruta="": next(iter(re.findall(rf"{rotulo}<strong>([^<]*)()" if ruta else rf"{rotulo}</small><b>([^<]*)</b><span>([^<]*)", todo(quien, ruta))), ("", ""))
         pendiente = cifra(carla, "Pendiente de cobro")
         b.ok("De partida, la directora comercial ve el saldo en el bloque de facturas, en Documentos y en Cobros, y el total pendiente", f"Saldo {saldo}" in bloque(carla) and f"Saldo {saldo}" in documento(carla) and saldo in cobro(carla, "P-0001-001") and pendiente[0].endswith("€") and cifra(carla, "Cobrado", "/informe")[0].endswith("€"), (bloque(carla), documento(carla), cobro(carla, "P-0001-001"), pendiente))

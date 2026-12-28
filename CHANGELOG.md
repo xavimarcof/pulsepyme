@@ -2,6 +2,13 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.5
+
+- Con miles de fichas, las listas largas van por páginas: presupuestos, cobros, contratos, proyectos e informes. Con 10.000 contactos y 3.000 facturas ninguna pantalla tarda más de tres décimas ni pesa más de medio mega.
+- El gasto de la IA es el de verdad: lo que dice el proveedor que ha cobrado o, si no lo dice, el texto que ha leído y escrito por su tarifa. Antes, cada petición contaba un céntimo. La pantalla dice qué parte sigue siendo una estimación.
+- Sin buzones conectados, ya no se avisa de que falta Python. Si falta al conectar uno, se dice.
+- Groq ha retirado Llama 3.3 de sus cuentas normales: ya no se propone.
+
 ## 0.1.0-beta.4
 
 - Se puede borrar del todo a un contacto, para cuando alguien pide que borres sus datos. Solo quien tiene el rol de Propietario, escribiendo una palabra para confirmarlo. Si tiene facturas, se quedan ellas y sus datos fiscales. Su correo sale del CRM y no vuelve a entrar.

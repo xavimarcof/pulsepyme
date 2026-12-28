@@ -42,7 +42,7 @@ def ejecutar(b):
         importes.sembrar(c)
         # Una vuelta que no se puede abrir no sale, y las demás siguen en su sitio.
         vuelta = lambda quien, ruta: re.findall(r"class=back href='/crm([^']*)'", c.como(quien).get(ruta).text)
-        b.igual("La ficha fiscal vuelve a su factura en Cobros", vuelta("ana", "/facturas/P-0008-001"), ["/cobros#P-0008-001"])
+        b.igual("La ficha fiscal vuelve a su factura en Cobros", vuelta("ana", "/facturas/P-0008-001"), ["/cobros?ver=P-0008-001#P-0008-001"])
         b.igual("El redactor, a la bandeja solo a quien la tiene", (vuelta("ana", "/buzon/redactar?ct=1"), vuelta("carlos", "/buzon/redactar?ct=1")), (["/buzon"], []))
         gente = [(clave, rol) for clave, _, _, _, rol, *_ in EQUIPO if clave in c.ids]
         for clave, rol in gente:

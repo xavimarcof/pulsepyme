@@ -180,7 +180,9 @@ async fn attend(mut stream: UnixStream, db: Db, key: String) {
 }
 fn reply(db: &Db, name: &str, op: &Value) -> Res<Value> {
     match name {
-        "status" => Ok(json!({"claimed":org::claimed(),"company":control::current().name})),
+        "status" => Ok(
+            json!({"claimed":org::claimed(),"company":control::current().name,"mail":mail::connected()}),
+        ),
         "link" => link(db, op["login"].as_str()),
         _ => Err("Orden desconocida".into()),
     }

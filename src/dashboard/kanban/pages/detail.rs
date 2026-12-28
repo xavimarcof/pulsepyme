@@ -15,12 +15,12 @@ fn form(key: &str, p: &Project, op: ProjectOp) -> String {
         p.log.len()
     )
 }
-/// `assigns`: si la persona puede elegir quién lo lleva.
+/// `clients`: en uno nuevo, el campo para elegir cliente. `assigns`: si la persona puede elegir quién lo lleva.
 pub(super) fn editor(
     key: &str,
     p: &Project,
     cols: &[String],
-    cs: &[Contact],
+    clients: &str,
     assigns: bool,
 ) -> String {
     let new = key.is_empty();
@@ -35,11 +35,7 @@ pub(super) fn editor(
         esc(&p.title)
     );
     if new {
-        out += "<label class=wide>Cliente<select name=client><option value=0>Proyecto interno</option>";
-        for c in cs.iter().filter(|c| team::sees(c)) {
-            out += &option(c.id, &format!("{} · {}", c.name, c.company), false)
-        }
-        out += "</select></label>"
+        out += clients
     }
     let mut rest = String::new();
     if assigns {
@@ -107,7 +103,7 @@ pub(super) fn detail(r: &Item, cols: &[String]) -> String {
     h += &activity(r, edits);
     h += "</section><section><article><h2>Detalles</h2>";
     h += &if edits {
-        editor(r.key, r.p, cols, &[], r.reach(A::Asignar))
+        editor(r.key, r.p, cols, "", r.reach(A::Asignar))
     } else {
         facts(r, cols)
     };

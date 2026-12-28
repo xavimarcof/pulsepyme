@@ -349,6 +349,7 @@ fn part(glyph: &str, row: &launch::Row) -> String {
         info.push(format!("Próxima · {}", at(row.next)))
     }
     let (label, color) = match (row.fine, row.next > 0) {
+        (false, _) if row.lacks && !mail::connected() => ("Sin usar", ""),
         (false, _) => ("Revisar", "warn"),
         (true, true) => ("Programado", "on"),
         (true, false) => ("En marcha", "on"),

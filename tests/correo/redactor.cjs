@@ -19,7 +19,7 @@ const ver = (nombre, ok, detalle) => console.log((ok ? 'BIEN ' : 'MAL ') + nombr
   const base = 'https://127.0.0.1:' + server.address().port;
   const de = w => { const [cn, ...cv] = demo.sesiones[w].split('='); return { name: cn, value: cv.join('='), url: base + '/crm', secure: true, httpOnly: true, sameSite: 'Strict' }; };
   const sesion = de(login);
-  const browser = await pw.chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--ignore-certificate-errors', '--no-sandbox'] });
+  const browser = await pw.chromium.launch({ executablePath:process.env.CHROMIUM||'/usr/bin/chromium', args: ['--ignore-certificate-errors', '--no-sandbox'] });
   const abre = async (extra = {}) => {
     const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1100, height: 900 }, reducedMotion: 'reduce', ...extra });
     await ctx.addCookies([sesion]);

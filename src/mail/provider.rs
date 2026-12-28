@@ -54,6 +54,9 @@ pub fn explain(code: &str) -> &'static str {
         "unsupported" => "El proveedor no ofrece esta función.",
         "busy" => "Ya hay una operación en curso con esta cuenta.",
         "unassigned" => "Decide primero quién usa este buzón en Ajustes → Correo.",
+        "missing" if crate::launch::lacking() => {
+            "Falta instalar Python 3 y su módulo cryptography en el equipo del CRM. En un minuto se puede volver a probar."
+        }
         "missing" => "El servicio que atiende este correo no está en marcha.",
         "config" => {
             "Falta la aplicación de Google o de Microsoft. Añádela en Ajustes → Integraciones."

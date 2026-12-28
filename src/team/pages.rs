@@ -158,7 +158,10 @@ pub async fn board(
     }
     Ok(Html(page(&(s + "</div>"))))
 }
-pub async fn report(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
+pub async fn report(
+    State(db): State<Db>,
+    axum::extract::Query(view): axum::extract::Query<web::Sections>,
+) -> Result<Html<String>, StatusCode> {
     let people = directory::visible(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let mut cs = directory::quotes(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let quotes = can(M::Presupuestos, A::Ver);
@@ -204,25 +207,28 @@ pub async fn report(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
         return Ok(Html(page(&s)));
     }
     s += "<article><h2>Presupuestos por revisar</h2>";
+    let open: Vec<_> = cs
+        .iter()
+        .flat_map(|c| c.quotes.iter().enumerate().map(move |(i, q)| (c, i, q)))
+        .filter(|(_, _, q)| matches!(q.status, QuoteStatus::Draft | QuoteStatus::Sent))
+        .collect();
+    let at = ui::paged(view.p, open.len());
     let mut rows = String::new();
-    for c in cs {
-        for (i, q) in c
-            .quotes
-            .iter()
-            .enumerate()
-            .filter(|(_, q)| matches!(q.status, QuoteStatus::Draft | QuoteStatus::Sent))
-        {
-            rows += &format!(
-                "<a class=row href='/crm/p/{}/{i}'><div><span>{} · {}</span><small>{} · {}</small></div>{}<b class=num>{}</b></a>",
-                c.id,
-                esc(&c.name),
-                q.number,
-                ui::date(&q.date),
-                esc(&q.item),
-                ui::quote(q.status),
-                web::money_if(on(M::Presupuestos, A::Importes, &c), q.total)
-            )
-        }
+    for (c, i, q) in open
+        .iter()
+        .skip((at.0 - 1) * ui::PER_PAGE)
+        .take(ui::PER_PAGE)
+    {
+        rows += &format!(
+            "<a class=row href='/crm/p/{}/{i}'><div><span>{} · {}</span><small>{} · {}</small></div>{}<b class=num>{}</b></a>",
+            c.id,
+            esc(&c.name),
+            q.number,
+            ui::date(&q.date),
+            esc(&q.item),
+            ui::quote(q.status),
+            web::money_if(on(M::Presupuestos, A::Importes, c), q.total)
+        )
     }
     if rows.is_empty() {
         rows = ui::empty(
@@ -233,5 +239,11 @@ pub async fn report(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
         )
     }
     s += &rows;
+    s += &ui::pager(
+        "/crm/informe",
+        "",
+        at,
+        &format!("{} presupuestos", import::wizard::thousands(open.len())),
+    );
     Ok(Html(page(&(s + "</article>"))))
 }

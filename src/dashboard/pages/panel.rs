@@ -33,8 +33,14 @@ pub fn render(db: &Database, panel: &directory::Panel, hub: &bots::Hub) -> Res<S
     s += &agenda.next();
     s += &six_months(&settings);
     if see.bill {
-        let priced: Vec<Contact> = priced.into_iter().cloned().collect();
-        s += &billing(&priced, &settings, today, None);
+        s += &billing(
+            priced
+                .into_iter()
+                .flat_map(|c| work::accepted(std::slice::from_ref(c))),
+            &settings,
+            today,
+            None,
+        );
     }
     s += "</section><section>";
     s += &summary(&settings, cs, &see, &totals, today);

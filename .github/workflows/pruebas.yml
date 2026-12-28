@@ -23,6 +23,19 @@ jobs:
       - run: cargo build --locked --release
       - name: Recorrido completo, con datos inventados
         run: ./verificar.sh recorrido
+  pantallas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils python3-cryptography
+      - run: cargo build --locked --release
+      - run: npm install --prefix "$RUNNER_TEMP/navegador" --no-save --ignore-scripts playwright-core@1.66.0
+      - name: Las pantallas, en el Chrome de la máquina
+        run: NODE_PATH="$RUNNER_TEMP/navegador/node_modules" CHROMIUM=/usr/bin/google-chrome ./verificar.sh pantallas
   instalacion:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -41,3 +54,13 @@ jobs:
         run: tests/preguntas.sh
       - name: Instalar, usar, copiar, recuperar y quitar
         run: tests/instalacion.sh pulsepyme:prueba
+      - name: Actualizar desde la última publicada
+        run: docker pull -q ghcr.io/xavimarcof/pulsepyme:latest && DESDE=ghcr.io/xavimarcof/pulsepyme:latest tests/instalacion.sh pulsepyme:prueba
+      - name: Sin Docker, en un Debian y un Ubuntu recién estrenados
+        run: |
+          docker buildx build --target ejecutable --output dist .
+          mv dist/pulsepyme dist/pulsepyme-linux-amd64
+          (cd dist && sha256sum pulsepyme-linux-amd64 >SHA256SUMS)
+          tests/limpio.sh nativo debian:trixie dist
+          tests/limpio.sh nativo ubuntu:24.04 dist
+          tests/limpio.sh desde debian:trixie dist

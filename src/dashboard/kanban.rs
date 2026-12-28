@@ -188,6 +188,15 @@ pub fn reaches(a: perms::A, p: &Project, client: Option<&Contact>) -> bool {
             None => p.assigned.is_empty() && team::reach(m, a, "", &[]),
         }
 }
+/// ¿Puede la persona abrir el proyecto de este presupuesto aceptado?
+pub fn opens(s: &Settings, c: &Contact, q: &Quote) -> bool {
+    let empty = Project::default();
+    reaches(
+        perms::A::Ver,
+        s.projects.get(&q.number).unwrap_or(&empty),
+        Some(c),
+    )
+}
 /// Pasa a otra persona los proyectos asignados directamente a alguien.
 pub fn reassign(db: &Database, from: &str, to: &str) -> Res<usize> {
     if from.is_empty() {
@@ -220,6 +229,12 @@ pub fn assigned(db: &Database) -> Vec<(String, usize)> {
         }
     }
     out.into_iter().collect()
+}
+/// Las fichas que hacen falta para un solo proyecto: la de su presupuesto y la de su cliente. Como en
+/// `pool`, la visibilidad la decide el permiso del proyecto.
+fn cards_near(db: &Database, s: &Settings, key: &str, client: u64) -> Res<Vec<Contact>> {
+    let own = s.projects.get(key).map_or(0, |p| p.client);
+    crate::directory::cards_near(db, key, &[own, client])
 }
 /// Todas las fichas, para resolver el cliente de cada proyecto. La visibilidad de
 /// un proyecto la decide su propio permiso, no el de contactos.

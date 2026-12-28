@@ -6,7 +6,7 @@ fs.writeFileSync(dir+'/pulsepyme-totp',crypto.randomBytes(32));
 fs.writeFileSync(dir+'/pulsepyme-agents',crypto.randomBytes(32));
 const llave=crypto.randomBytes(32).toString('hex'),setup=crypto.createHash('sha256').update(llave).digest('hex')+':'+(Math.floor(Date.now()/1000)+86400);
 const server=cp.spawn(process.env.BIN||process.cwd()+'/target/release/pulsepyme',['serve'],{cwd:dir,env:{...process.env,CRM_SIGNING:"1",CRM_MCP_ORIGIN:"https://mcp.example.org",TZ:"Europe/Madrid",CREDENTIALS_DIRECTORY:dir,CRM_RUN:dir,CRM_ORIGIN:origin,CRM_SETUP:setup,CRM_GOOGLE_DIR:dir+'/google',CRM_BUZONES_DIR:dir+'/imap'}})
-const b=process.env.WEBKIT ? await webkit.launch({executablePath:process.env.WEBKIT_BIN}) : await chromium.launch({executablePath:'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
+const b=process.env.WEBKIT ? await webkit.launch({executablePath:process.env.WEBKIT_BIN}) : await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--ignore-certificate-errors','--no-sandbox']});
 let failures=0;
 try {
 // Se presenta como un iPhone: allí los avisos piden instalar antes la app. Los demás móviles, en avisos.cjs.

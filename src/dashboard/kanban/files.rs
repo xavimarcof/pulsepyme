@@ -16,7 +16,7 @@ fn private_path(id: &str) -> ResultK<std::path::PathBuf> {
 }
 fn accessible(db: &Database, key: &str, action: perms::A) -> ResultK<Settings> {
     let s = read(db).map_err(|_| Refusal::Failed)?;
-    let cs = pool(db).map_err(|_| Refusal::Failed)?;
+    let cs = cards_near(db, &s, key, 0).map_err(|_| Refusal::Failed)?;
     if team::preview()
         || !items(&s, &cs, &Project::default())
             .iter()

@@ -16,7 +16,7 @@ const ver = (nombre, ok, detalle) => console.log((ok ? 'BIEN ' : 'MAL ') + nombr
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const base = 'https://127.0.0.1:' + server.address().port;
   const [cn, ...cv] = demo.sesiones[login].split('=');
-  const browser = await pw.chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--ignore-certificate-errors', '--no-sandbox'] });
+  const browser = await pw.chromium.launch({ executablePath:process.env.CHROMIUM||'/usr/bin/chromium', args: ['--ignore-certificate-errors', '--no-sandbox'] });
   const abre = async movil => {
     const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: movil ? { width: 390, height: 844 } : { width: 1366, height: 768 }, hasTouch: movil, isMobile: movil, reducedMotion: 'reduce' });
     await ctx.addCookies([{ name: cn, value: cv.join('='), url: base + '/crm', secure: true, httpOnly: true, sameSite: 'Strict' }]);

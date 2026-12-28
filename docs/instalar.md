@@ -133,9 +133,21 @@ pulsepyme actualizar
 
 Hace una copia, descarga la última versión y la pone. Si no llega a arrancar, vuelve sola a la que tenías. Ajustes avisa cuando hay una.
 
+Para pasar a una concreta, `pulsepyme actualizar 0.1.0`. No se puede ir a una anterior a la que tienes. Si instalaste con `--version`, `pulsepyme actualizar` te lleva también a la última; en las betas 1 a 4 se quedaba en esa: pon antes `VERSION=latest` en `ajustes.env`.
+
 Con Compose a mano no hay copia ni vuelta atrás automáticas. Hazla tú antes: `docker compose exec pulsepyme pulsepyme copia`, y luego `docker compose pull && docker compose up -d`.
 
 Los datos se convierten solos al formato nuevo. Una vez que la nueva ha arrancado, volver a la anterior no está garantizado: para eso está la copia que se hace justo antes.
+
+## Desde otro sitio
+
+El instalador descarga de GitHub. Para usar una copia en tu red o una versión tuya, ponle delante una de estas variables:
+
+- `PULSEPYME_IMAGEN`: otra imagen de Docker, sin la versión. Se recuerda para las actualizaciones.
+- `PULSEPYME_DESCARGA`: la dirección de una carpeta con los ejecutables y su `SHA256SUMS`, sin Docker. No se recuerda: hay que decirla también al actualizar.
+- `PULSEPYME_PROYECTO`: otro repositorio con sus versiones publicadas.
+
+Lo que venga de ahí se ejecuta con permisos de administración, y las huellas salen del mismo sitio que el programa: no te protegen de quien lo controle. Usa solo sitios tuyos. El instalador dice de dónde descarga cuando no es el de siempre.
 
 ## Cambiar de servidor
 

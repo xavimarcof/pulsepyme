@@ -13,8 +13,6 @@ pub struct Filter {
     /// Se viene de borrar uno.
     pub(super) borrado: u8,
 }
-/// Contactos por página en el listado.
-const PER_PAGE: usize = 100;
 pub(super) fn new_lead() -> String {
     format!(
         "{}{}<article>{}</article>",
@@ -72,16 +70,25 @@ fn directory(cs: &directory::Rows, f: &Filter) -> String {
     }
     s += "<div class=tblwrap><table><thead><tr><th>Contacto<th class=c-data>Datos<th>Fase<th>Próximo seguimiento<th class=n>Presupuestos abiertos</thead><tbody>";
     let total = rows.len();
-    let pages = total.div_ceil(PER_PAGE).max(1);
-    let current = f.p.clamp(1, pages);
-    let shown = rows.into_iter().skip((current - 1) * PER_PAGE);
-    for c in shown.take(PER_PAGE) {
+    let at = ui::paged(f.p, total);
+    for c in rows
+        .into_iter()
+        .skip((at.0 - 1) * ui::PER_PAGE)
+        .take(ui::PER_PAGE)
+    {
         s += &row(c, &today)
     }
     s += "</tbody></table></div>";
-    if pages > 1 {
-        s += &pager(f, current, pages, total)
+    let mut keep = ui::asked(&f.q);
+    if !f.stage.is_empty() {
+        keep = format!("&amp;stage={}{keep}", esc(&f.stage))
     }
+    s += &ui::pager(
+        "/crm/contactos",
+        &keep,
+        at,
+        &format!("{} contactos", import::wizard::thousands(total)),
+    );
     s
 }
 /// ¿Se le ofrece a la persona dar de alta un lead?
@@ -244,25 +251,6 @@ fn row(c: &directory::Row, today: &str) -> String {
         } else {
             "<span class=muted>—</span>".into()
         }
-    )
-}
-fn pager(f: &Filter, current: usize, pages: usize, total: usize) -> String {
-    let link = |page: usize, label: &str, on: bool| {
-        if !on {
-            return format!("<span class='btn ghost' aria-disabled=true>{label}</span>");
-        }
-        let mut query = format!("p={page}");
-        if !f.stage.is_empty() {
-            query += &format!("&amp;stage={}", esc(&f.stage))
-        }
-        query += &ui::asked(&f.q);
-        format!("<a class=btn href='/crm/contactos?{query}'>{label}</a>")
-    };
-    format!(
-        "<nav class=pager aria-label='Páginas'>{}<span>Página {current} de {pages} · {} contactos</span>{}</nav>",
-        link(current - 1, "Anteriores", current > 1),
-        import::wizard::thousands(total),
-        link(current + 1, "Siguientes", current < pages),
     )
 }
 /// Codifica un texto para usarlo en un parámetro de URL.

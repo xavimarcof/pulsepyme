@@ -42,7 +42,7 @@ pub async fn page(
     }
     let error = StatusCode::INTERNAL_SERVER_ERROR;
     let s = read(&db).map_err(|_| error)?;
-    let mut cs = billable(&db, perms::M::Facturacion, perms::A::Ver).map_err(|_| error)?;
+    let mut cs = work::bill(&db, &key, perms::M::Facturacion, perms::A::Ver).map_err(|_| error)?;
     cs.retain(|c| team::bills(perms::M::Facturacion, perms::A::Ver, c));
     let found = work::accepted(&cs)
         .find(|(_, _, q)| q.number == key)
@@ -76,7 +76,7 @@ fn sheet(s: &Settings, (c, idx, q): (&Contact, usize, &Quote), rev: &str) -> Str
     let prepares = inv.is_none() && may(FiscalOp::Draft);
     let mut h = format!(
         "{}<div class=ph><div><small class=eyebrow>Ficha fiscal</small><h1>{}</h1><p>{}</p></div></div>",
-        ui::back(&format!("/crm/cobros#{k}"), "Facturación y cobros"),
+        ui::back(&work::card_url(key), "Facturación y cobros"),
         match inv {
             Some(_) => "Factura registrada",
             None if prepares => "Preparar factura",
@@ -138,12 +138,13 @@ fn sheet(s: &Settings, (c, idx, q): (&Contact, usize, &Quote), rev: &str) -> Str
     );
     if let Some(i) = inv {
         h += &format!(
-            "<article><div class=cardhead><h2>{}</h2>{}</div><p>Emisión {} · Vencimiento {} · {}</p><a class=link href='/crm/cobros#{k}'>Ver cobros y movimientos →</a></article>",
+            "<article><div class=cardhead><h2>{}</h2>{}</div><p>Emisión {} · Vencimiento {} · {}</p><a class=link href='{}'>Ver cobros y movimientos →</a></article>",
             esc(&i.reference),
             ui::payment(i.state()),
             ui::date(&i.date),
             ui::date(&i.due),
-            web::kept(format!("Saldo {}", money(i.balance())))
+            web::kept(format!("Saldo {}", money(i.balance()))),
+            work::card_url(key)
         );
         if let Some(cr) = &i.credit {
             h += &format!(

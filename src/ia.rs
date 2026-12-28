@@ -16,10 +16,12 @@ mod alta;
 mod direccion;
 pub(crate) mod fallos;
 mod pages;
+mod precios;
 mod relevo;
 pub(crate) mod trabajos;
 pub use alta::ready;
 pub use pages::{attempt, connect_block, page, save, start, status, tools};
+pub(crate) use precios::{Used, cost_at};
 pub use relevo::{
     COMPANY, Fault, Pause, Reply, Source, alerts, answering, candidates, names, order_names, pause,
 };
@@ -53,6 +55,8 @@ pub struct Provider {
     pub modelos_formato: Listing,
     pub cabecera: KeyHeader,
     pub sugeridos: Vec<String>,
+    /// Lo que cobra cada modelo, en dólares por millón de tokens: los que lee y los que escribe.
+    pub precios: BTreeMap<String, [f64; 2]>,
     /// Campos que se añaden a cada petición.
     pub extra: Value,
     pub consola: String,
@@ -75,13 +79,20 @@ impl Provider {
 }
 #[derive(Deserialize)]
 struct File {
+    /// El día en que se miraron las tarifas en la web de cada proveedor.
+    #[serde(default)]
+    tarifas: String,
     proveedores: Vec<Provider>,
 }
-pub static CATALOG: LazyLock<Vec<Provider>> = LazyLock::new(|| {
-    serde_json::from_str::<File>(include_str!("ia/proveedores.json"))
-        .map(|f| f.proveedores)
-        .unwrap_or_default()
-});
+fn file() -> Option<File> {
+    serde_json::from_str(include_str!("ia/proveedores.json")).ok()
+}
+pub static CATALOG: LazyLock<Vec<Provider>> =
+    LazyLock::new(|| file().map(|f| f.proveedores).unwrap_or_default());
+/// De cuándo son las tarifas del catálogo.
+pub fn priced() -> Option<chrono::NaiveDate> {
+    file()?.tarifas.parse().ok()
+}
 pub fn provider(key: &str) -> Option<&'static Provider> {
     CATALOG.iter().find(|p| p.clave == key)
 }

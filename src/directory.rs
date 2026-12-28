@@ -27,6 +27,8 @@ pub(super) struct Row {
     signed: bool,
     pub assigned: String,
     pub shared: Vec<String>,
+    /// Los números de sus presupuestos, que son también la clave de su factura y de su proyecto.
+    numbers: Box<[Box<str>]>,
     /// De un contacto borrado: solo cuenta para sus facturas.
     erased: bool,
     /// Lo que se busca, preparado con `search`: nombre, empresa y correo; los teléfonos y el NIF. Vive
@@ -68,6 +70,7 @@ impl Row {
                 })
                 .max(),
             quoted: !c.quotes.is_empty(),
+            numbers: c.quotes.iter().map(|q| q.number.as_str().into()).collect(),
             sent: c
                 .quotes
                 .iter()
@@ -291,6 +294,23 @@ fn subset(
 }
 pub(super) fn quotes(db: &Database) -> Res<Vec<Contact>> {
     subset(db, |r| r.quoted && r.visible(), team::sees)
+}
+/// La ficha que lleva el presupuesto con esa clave, sin mirar los permisos de nadie: los mira quien la pide.
+/// Leerlas todas para esto tarda más cuanto más grande es la empresa.
+pub(super) fn holding(db: &Database, key: &str) -> Res<Vec<Contact>> {
+    cards_near(db, key, &[])
+}
+/// Lo mismo, con las fichas que se digan además. También sin mirar permisos.
+pub(super) fn cards_near(db: &Database, key: &str, also: &[u64]) -> Res<Vec<Contact>> {
+    subset(
+        db,
+        |r| also.contains(&r.id) || r.numbers.iter().any(|n| **n == *key),
+        |_| true,
+    )
+}
+/// Las que tienen propuestas de la IA por revisar.
+pub(super) fn proposed(db: &Database) -> Res<Vec<Contact>> {
+    subset(db, |r| r.review > 0 && r.visible(), team::sees)
 }
 pub(super) fn invoices(db: &Database, m: perms::M) -> Res<Vec<Contact>> {
     subset(

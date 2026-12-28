@@ -84,11 +84,11 @@ pub(super) fn apply(db: &Database, f: Edit) -> ResultK<String> {
         return Err(Refusal::Denied);
     }
     let mut s = read(db).map_err(|_| Refusal::Failed)?;
-    let cs = pool(db).map_err(|_| Refusal::Failed)?;
     if f.op == ProjectOp::Columns {
         return rename_columns(db, s, &f);
     }
     authorize(&f)?;
+    let cs = cards_near(db, &s, &f.key, f.client).map_err(|_| Refusal::Failed)?;
     let key = target(&s, &cs, &f)?;
     let cols = columns(&s);
     let p = s.projects.entry(key.clone()).or_default();
@@ -120,7 +120,10 @@ pub(super) fn apply(db: &Database, f: Edit) -> ResultK<String> {
     } else if f.back == "card" || f.op == ProjectOp::Create {
         format!("{BASE}?open={key}")
     } else {
-        format!("{BASE}#{key}")
+        {
+            let key = web::urlencode(&key);
+            format!("{BASE}?ver={key}#{key}")
+        }
     })
 }
 fn rename_columns(db: &Database, mut s: Settings, f: &Edit) -> ResultK<String> {

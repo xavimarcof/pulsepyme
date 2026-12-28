@@ -13,7 +13,7 @@ impl Priority {
     }
 }
 pub async fn center(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
-    let cs = all(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let cs = directory::proposed(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let mut rows: Vec<_> = cs
         .iter()
         .flat_map(|c| {

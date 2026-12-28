@@ -2,6 +2,7 @@
 # La instalación entera como la hace cualquiera: instalar.sh, abrir el enlace, copiar, recuperar, cambiar de
 # puerto, actualizar y quitarlo. Con un registro de Docker propio, para no descargar la imagen publicada.
 #   tests/instalacion.sh IMAGEN
+#   DESDE=OTRA tests/instalacion.sh IMAGEN     se instala OTRA, se estrena y se actualiza a IMAGEN antes de seguir
 # Usa el contenedor y el volumen «pulsepyme»: no se ejecuta donde ya haya una instalación.
 set -euo pipefail
 imagen=${1:-pulsepyme:prueba} puerto=${PUERTO:-12541} otro=$((${PUERTO:-12541} + 1)) registro=$((${PUERTO:-12541} + 2))
@@ -13,7 +14,7 @@ fin(){
   docker rm -fv pulsepyme pulsepyme-registro >/dev/null 2>&1 || true
   docker volume rm pulsepyme >/dev/null 2>&1 || true
   docker network rm pulsepyme_default >/dev/null 2>&1 || true
-  docker rmi "localhost:$registro/pulsepyme:latest" >/dev/null 2>&1 || true
+  docker rmi "localhost:$registro/pulsepyme:"{latest,9.9.9,0.0.1} >/dev/null 2>&1 || true
   rm -rf "$D"
 }
 trap fin EXIT
@@ -27,7 +28,7 @@ docker run -d --name pulsepyme-registro -p "127.0.0.1:$registro:5000" registry:3
 nombre=localhost:$registro/pulsepyme m=$D/pulsepyme
 # Los sitios se le dicen solo a instalar.sh: la orden tiene que acordarse sin ayuda, como en un equipo de verdad.
 instala(){ PULSEPYME_IMAGEN=$nombre PULSEPYME_CASA=$D/casa PULSEPYME_ORDEN=$m bash instalar.sh "$@"; }
-docker tag "$imagen" "$nombre:latest"
+docker tag "${DESDE:-$imagen}" "$nombre:latest"
 for i in 1 2 3 4 5 6 7 8 9 10; do docker push -q "$nombre:latest" >/dev/null 2>&1 && break; sleep 1; done
 
 inicio=$(date +%s)
@@ -42,10 +43,18 @@ instala --local "$puerto" --si >"$D/salida2" 2>&1 && mal 'deja instalar encima' 
 bien 'estado'
 python3 tests/estrenar.py "$enlace" >"$D/cuenta" || mal 'no se puede estrenar'
 bien 'estrenado: cuenta creada y dentro'
+if [ "${DESDE:-}" ]; then
+  de=$("$m" version | cut -d' ' -f2) a=$(docker run --rm "$imagen" version | cut -d' ' -f2)
+  docker tag "$imagen" "$nombre:latest"; docker push -q "$nombre:latest" >/dev/null
+  "$m" actualizar >"$D/act" 2>&1 || { cat "$D/act"; mal "no se actualiza desde la $de"; }
+  [ "$("$m" version | cut -d' ' -f2)" = "$a" ] || { cat "$D/act"; mal "sigue en la $de"; }
+  python3 tests/estrenar.py --entrar "http://localhost:$puerto" <"$D/cuenta" || mal 'no se entra después de actualizar'
+  bien "actualizado de la $de a la $a, y se entra con la misma cuenta"
+fi
 "$m" copia "$D/copia.age" >/dev/null; [ -s "$D/copia.age" ] || mal 'la copia está vacía'
 head -c 21 "$D/copia.age" | grep 'age-encryption.org/v1' >/dev/null || mal 'la copia no es age'
 clave=$("$m" clave | tr -d '\r' | grep -oE '([0-9A-Z]{5}-){5}[0-9A-Z]{5}') || mal 'no enseña la clave'
-[ "$("$m" copias | wc -l)" = 1 ] || mal 'no aparece en la lista'
+[ "$("$m" copias | wc -l)" -ge 1 ] || mal 'no aparece en la lista'
 bien 'copia, lista y clave'
 "$m" direccion "http://localhost:$otro" >/dev/null
 [ "$(pagina "http://localhost:$otro/crm/acceso")" = 200 ] && [ "$(pagina "http://localhost:$puerto/crm/acceso")" = 000 ] || mal 'no cambia de dirección'
@@ -55,6 +64,23 @@ bien 'cambio de dirección'
 rellena(){ ! grep -q '^\(CASA\|IMAGEN\)=.*__' "$m" && [ "$(stat -c %a "$m")" = 755 ]; }
 rellena || mal 'la orden nueva no sabe dónde está'
 bien 'actualizar'
+# Fijada en una versión al instalar: «actualizar» no se queda en ella, y se puede pedir otra.
+docker tag "$imagen" "$nombre:9.9.9"; docker push -q "$nombre:9.9.9" >/dev/null
+fijada(){ grep '^VERSION=' "$D/casa/ajustes.env"; }
+"$m" actualizar v9.9.9 >"$D/act" || { cat "$D/act"; mal 'no pasa a la que se pide'; }
+[ "$(fijada)" = VERSION=9.9.9 ] && [ "$(docker inspect -f '{{.Config.Image}}' pulsepyme)" = "$nombre:9.9.9" ] || mal 'no se queda con la que se pide'
+"$m" actualizar 9.9.8 >"$D/act" 2>&1 && mal 'dice que ha puesto una versión que no existe'
+[ "$(fijada)" = VERSION=9.9.9 ] || mal 'cambia los ajustes sin haber descargado nada'
+"$m" actualizar 'x; id' >"$D/act" 2>&1 && mal 'admite cualquier cosa como versión'
+docker build -q -t "$nombre:0.0.1" - >/dev/null <<F
+FROM $imagen
+ENTRYPOINT ["echo", "pulsepyme", "0.0.1"]
+F
+docker push -q "$nombre:0.0.1" >/dev/null
+"$m" actualizar 0.0.1 >"$D/act" 2>&1 && mal 'vuelve a una anterior'
+grep -q 'es anterior' "$D/act" || { cat "$D/act"; mal 'no dice que es anterior'; }
+"$m" actualizar >"$D/act" && [ "$(fijada)" = VERSION=latest ] || { cat "$D/act"; mal 'se queda clavado en una versión'; }
+bien 'actualizar a una versión concreta, y salir de ella'
 # Desde la beta 1 o la 2, que dejan la orden nueva sin rellenar.
 sed -i 's/orden | rellena >/orden | cat >/' "$m"
 "$m" actualizar >"$D/act" 2>&1 || { cat "$D/act"; mal 'no se actualiza desde la beta 1'; }
