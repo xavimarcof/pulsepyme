@@ -186,6 +186,18 @@ fn title(c: &Contact, t: &Task, bare: bool) -> String {
         format!("{}{}", prefix(c, t), t.text)
     }
 }
+/// Lo que se lee al abrir la cita, para llamar sin tener que entrar en la ficha.
+fn about(c: &Contact) -> String {
+    let mut out = String::new();
+    let company = if c.company == c.name { "" } else { &c.company };
+    for (label, text) in [("Empresa", company), ("Teléfono", &c.phone)] {
+        let text = text.trim();
+        if !text.is_empty() {
+            let _ = writeln!(out, "{label}: {text}");
+        }
+    }
+    out
+}
 /// Cuándo empieza y cuándo acaba, en hora universal.
 fn span(day: NaiveDate, time: NaiveTime, minutes: u16) -> Option<(NaiveDateTime, NaiveDateTime)> {
     let at = Local.from_local_datetime(&day.and_time(time)).earliest()?;

@@ -92,6 +92,8 @@ def ejecutar(b):
         local = datetime.datetime.fromisoformat(cita["start"]["dateTime"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Madrid"))
         b.igual("a su hora, con lo que dura y el sitio", (local.strftime("%Y-%m-%d %H:%M"), dura.seconds // 60, cita["location"]), (dia(2) + " 10:30", 45, "Calle Mayor 3"))
         b.contiene("con el enlace a su ficha", cita["description"], f"{c.origen}/crm/f/{suya}")
+        llama = f"Teléfono: {fichas[suya]['phone']}"
+        b.contiene("y su teléfono, para llamar desde el calendario", cita["description"], llama)
         n = len(g.calls)
         ahora()
         b.igual("Si no cambia nada, no se escribe nada", ([m for m, *_ in g.calls[n:]], len(titulos())), (["GET"], len(sale)))
@@ -169,6 +171,13 @@ def ejecutar(b):
         t = carlos.get("/agenda").text
         b.ok("Lo que se apunta en Google espera en la agenda a que se diga con quién es", "De tu Google Calendar, sin contacto" in t and f"Comida con {nombre}" in t and "Dentista &lt;b&gt;" in t and "Dentista <b>" not in t)
         b.ok("y propone a quien nombra", f"Es de {nombre}" in t, resumen(carlos.get("/agenda")))
+        apellido = nombre.split()[-1]
+        solo = sum(apellido in f["name"].split() for f in fichas.values() if f["stage"] != "Archivado" and f.get("assigned") == login("carlos")) == 1
+        g.note(CORREO, f"Café {apellido.lower()}", dict(dateTime=manana("12:00")), dict(dateTime=manana("12:30")))
+        ahora()
+        fila = carlos.get("/agenda").text.split(f"Café {apellido.lower()}")[1].split("class=row")[0]
+        b.igual("Basta el apellido, si solo hay una persona que se llame así", f"Es de {nombre}" in fila, solo)
+        pide(carlos, "dejar", cita=re.search(r"name=cita value='([^']+)'", fila)[1])
         b.ok("Lo que se repite no se trae", "Gimnasio" not in t)
         b.sin("Solo lo ve su dueña o dueño", ana.get("/agenda"), "Dentista", "Comida con")
         cual = lambda texto: next(html.unescape(x[1]) for x in re.finditer(r"name=cita value='([^']+)'", carlos.get("/agenda").text) if texto in carlos.get(SITIO + "?cita=" + quote(html.unescape(x[1]))).text)
@@ -189,9 +198,12 @@ def ejecutar(b):
         pide(carlos, "ajustar", bare="1")
         ahora()
         b.igual("Sin nombres ni textos no queda ninguno de los clientes", [x for x in titulos() if nombre in x or "Visita" in x or "muestrario" in x], [])
+        notas = lambda: [e.get("description", "") for e in g.live(CORREO)]
+        b.igual("ni ningún teléfono", [x for x in notas() if "Teléfono:" in x or "Empresa:" in x], [])
         pide(carlos, "ajustar")
         ahora()
         b.ok("y vuelven al quitarlo, sin haber perdido nada", sum("Visita" in x for x in titulos()) == 12 and tarea(suya, "Llevar el muestrario nuevo")[1])
+        b.ok("con sus teléfonos", any(llama in x for x in notas()), notas())
 
         # ── permisos que cambian ──
         b.estado("(la ficha pasa a otra persona)", ana.post("/guardar", dict(op="asignar", id=otra, name=login("laura"))), 303)

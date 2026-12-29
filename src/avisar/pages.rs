@@ -54,7 +54,6 @@ fn state(url: &str, last: Option<&Last>, waiting: usize) -> String {
         |t| format!("Próximo intento, a las {}", t.format("%H:%M")),
     );
     let queue = match waiting {
-        // Lo que acaba de pasar no está ni en la cola: se busca cada poco.
         0 => "<p class=fine>Lo que pasa en el CRM tarda hasta un minuto en salir.</p>".into(),
         1 if !failing => "<p>Hay 1 aviso en camino. Sale en menos de un minuto.</p>".into(),
         n if !failing => {
@@ -69,7 +68,15 @@ fn state(url: &str, last: Option<&Last>, waiting: usize) -> String {
         }
         _ => "",
     };
-    format!("<p>{}</p>{hint}{queue}", ui::badge(tone, &text))
+    let what = last
+        .filter(|l| !l.kind.is_empty())
+        .map_or_else(String::new, |l| {
+            format!(
+                " Lo último: {}.",
+                Kind::parse(&l.kind).label().to_lowercase()
+            )
+        });
+    format!("<p>{}{what}</p>{hint}{queue}", ui::badge(tone, &text))
 }
 pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
     let broken = |_| StatusCode::INTERNAL_SERVER_ERROR;
@@ -78,6 +85,11 @@ pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
         store::queue(&db).map_err(broken)?,
         store::last(&db).map_err(broken)?,
     );
+    let coming = if targets.is_empty() {
+        vec![]
+    } else {
+        coming(&db).map_err(broken)?
+    };
     let mut body = format!(
         "{}{}",
         ui::back(
@@ -92,7 +104,8 @@ pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
         )
     );
     for t in &targets {
-        let waiting = queue.iter().filter(|i| i.target == t.id).count();
+        let waiting = queue.iter().filter(|i| i.target == t.id).count()
+            + coming.iter().filter(|n| t.kinds.contains(n.kind)).count();
         body += &format!(
             "<article id=p{0}><h2>{1}</h2>{2}{3}<details><summary>Comprobar que el aviso es nuestro</summary><p>Cada aviso lleva en la cabecera <code>x-pulsepyme-firma</code> su HMAC-SHA256 con esta clave. No hace falta usarla para que funcione.</p><label class=wide>Clave<input readonly value='{4}'></label></details><div class=links>{5}{6}</div></article>",
             t.id,

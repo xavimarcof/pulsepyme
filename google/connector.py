@@ -32,6 +32,8 @@ AUTH = "https://accounts.google.com/o/oauth2/v2/auth?"
 CALENDARS = "https://www.googleapis.com/calendar/v3/calendars"
 CAL_SCOPE = SCOPE+"calendar.app.created"    # only the calendars this application creates
 CAL_SCOPES = {CAL_SCOPE, "openid", "email"}
+# What the CRM writes in a description, also after Google's own editor has turned it into HTML.
+CAL_NOTE = re.compile(r"(?:(?:Empresa|Teléfono): .*?(?:\n|<br\s*/?>))*Ficha en el CRM: (?:<a\s[^>]*>.*?</a>|[^\s<]+)")
 CAL_STATE = "cal_"                          # the CRM tells by it, on the way back, what was being connected
 CAL_MARK = "pulsepyme"                      # private property with the identifier of the activity
 
@@ -566,6 +568,12 @@ def event(e):
     return dict(out,title=line(str(e.get("summary") or ""),1000),place=line(str(e.get("location") or ""),500),repeats=bool(e.get("recurrence")),
                 day=str(start.get("date") or ""),start=str(start.get("dateTime") or ""),end=str(end.get("dateTime") or ""),people=people[:20])
 
+def renote(text, note):
+    """The description with our lines renewed and the person's own kept. None if they have removed ours."""
+    if not text.strip(): return note
+    new,n=CAL_NOTE.subn(lambda _: note,text,count=1)
+    return new if n else None
+
 class Connector:
     def __init__(self, folder, origin, key, http=request):
         self.redirect=origin.rstrip("/")+"/crm/ajustes/correo/google/retorno"
@@ -950,6 +958,10 @@ class Connector:
                 # Written before, and the answer was lost.
                 match=None
                 body.pop("id")
+        elif x.get("renote") is True:
+            now=self.cal_api(a,place,timeout=8)
+            text=renote(str(now.get("description") or ""),str(x.get("note") or "")[:2000])
+            if text is not None: body["description"]=text
         return etag(self.cal_api(a,place,tell,body,method="PATCH",match=match,timeout=8))
 
     def cal_off(self, a, r):

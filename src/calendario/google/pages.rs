@@ -45,7 +45,7 @@ fn form(op: GoogleOp, inside: &str, button: &str) -> String {
 fn options(c: &Choice) -> String {
     let tick = |on| if on { " checked" } else { "" };
     format!(
-        "<label class=wide><input type=checkbox name=all value=1{}> Todo lo que veo en la agenda, y no solo lo mío</label><label class=wide><input type=checkbox name=bare value=1{}> Sin nombres ni textos: solo qué es y cuándo</label>",
+        "<label class=wide><input type=checkbox name=all value=1{}> Todo lo que veo en la agenda, y no solo lo mío</label><label class=wide><input type=checkbox name=bare value=1{}> Sin detalles: solo se lee «Llamada», «Reunión» o «Seguimiento» y la hora, sin con quién ni para qué</label>",
         tick(c.all),
         tick(c.bare)
     )
@@ -102,7 +102,7 @@ pub(crate) async fn card(db: &Database) -> String {
             return format!("{head}{what}<p>{how}</p></article>");
         }
         return format!(
-            "{head}{what}{}<p>Lo que lleve el calendario queda también en los servidores de Google. Si no quieres que salgan los nombres de tus clientes, marca la segunda casilla.</p></article>",
+            "{head}{what}{}<p>Lo que lleve el calendario queda también en los servidores de Google. Cada cita lleva el nombre del contacto, su empresa, su teléfono y lo que hay que hacer. Si no quieres que salgan de aquí, marca la segunda casilla.</p></article>",
             form(
                 GoogleOp::Connect,
                 &options(&choice.unwrap_or_default()),
@@ -342,8 +342,18 @@ fn guess(l: &Loose, rows: &[&Arc<directory::Row>]) -> Option<u64> {
         };
         says(&r.name) || says(&r.company)
     };
-    one(rows.iter().filter(invited).map(|r| r.id).collect())
+    // «Reunión Ortega»: basta el nombre o el apellido, si solo hay una persona que se llame así.
+    let partly = |r: &&&Arc<directory::Row>| {
+        let name = search::fold(&r.name);
+        let long = |w: &&str| w.chars().count() > 3;
+        name.split_whitespace()
+            .filter(long)
+            .any(|w| title.contains(&format!(" {w} ")))
+    };
+    let first = one(rows.iter().filter(invited).map(|r| r.id).collect());
+    first
         .or_else(|| one(rows.iter().filter(named).map(|r| r.id).collect()))
+        .or_else(|| one(rows.iter().filter(partly).map(|r| r.id).collect()))
 }
 /// La vuelta desde Google. No hace nada: devuelve lo que trae como un formulario, para canjearlo con la
 /// sesión de quien lo empezó.

@@ -93,7 +93,7 @@ Solo el operario de Google. Va por persona y no por buzón: cada una puede conec
 | `cal_links` | — | `links:[{user,google,state}]` |
 | `cal_start` | `user, session` | La dirección de Google. Al volver, `finish` contesta `calendar:true` |
 | `cal_pull` | `user, cursor, title, zone` | `events, cursor, whole` (es la lista entera, no solo lo nuevo) |
-| `cal_push` | `user, items` (hasta 50) | `done:[{ok,etag}\|{ok:false,error}]`, en el mismo orden; lo que no cabe en el tiempo se queda fuera |
+| `cal_push` | `user, items` (hasta 50). La descripción solo se escribe al crearla; con `renote` se renuevan nuestras líneas y se respeta lo demás | `done:[{ok,etag}\|{ok:false,error}]`, en el mismo orden; lo que no cabe en el tiempo se queda fuera |
 | `cal_off` | `user, force?` | `cleared`: si se ha podido borrar de Google |
 
 El permiso es `calendar.app.created`: el operario crea un calendario y no ve ningún otro. Si la persona lo borra, `cal_pull` da `lost` una vez y el siguiente lo hace de nuevo.

@@ -63,6 +63,8 @@ struct Known {
     when: When,
     title: String,
     place: String,
+    /// Los detalles que se escribieron. Vacío, si solo lleva el enlace a la ficha.
+    about: String,
     /// La persona la ha quitado de su calendario ya hecha: no se le vuelve a poner.
     hidden: bool,
 }
@@ -140,6 +142,7 @@ struct Want {
     when: When,
     title: String,
     place: String,
+    about: String,
 }
 impl Want {
     fn of(c: &Contact, t: &Task, bare: bool) -> Self {
@@ -154,10 +157,22 @@ impl Want {
             } else {
                 slot.place.into()
             },
+            about: if bare { String::new() } else { super::about(c) },
         }
     }
     fn same(&self, k: &Known) -> bool {
-        self.when == k.when && mark(&self.title) == k.title && mark(&self.place) == k.place
+        self.when == k.when
+            && mark(&self.title) == k.title
+            && mark(&self.place) == k.place
+            && self.details() == k.about
+    }
+    /// La huella de los detalles. Sin ellos, nada: así no se reescribe lo que ya estaba.
+    fn details(&self) -> String {
+        if self.about.is_empty() {
+            String::new()
+        } else {
+            mark(&self.about)
+        }
     }
     fn known(&self, id: String, etag: String) -> Known {
         Known {
@@ -167,6 +182,7 @@ impl Want {
             when: self.when.clone(),
             title: mark(&self.title),
             place: mark(&self.place),
+            about: self.details(),
             hidden: false,
         }
     }
@@ -178,7 +194,9 @@ impl Want {
             // Si ha invitado a alguien desde Google, que se entere de que cambia el día o el sitio; de lo
             // demás, no.
             "tell": before.is_some_and(|k| !k.when.day.is_empty() && (k.when != self.when || k.place != mark(&self.place))),
-            "note": format!("Ficha en el CRM: {}/crm/f/{}", origin(), self.card),
+            // Al cambiar los detalles se renuevan los nuestros, sin tocar lo que haya escrito la persona.
+            "renote": before.is_some_and(|k| k.about != self.details()),
+            "note": format!("{}Ficha en el CRM: {}/crm/f/{}", self.about, origin(), self.card),
         });
         let day = self.when.day.parse::<NaiveDate>().unwrap_or_default();
         match span(day, &self.when) {
@@ -349,6 +367,7 @@ fn receive(db: &Database, link: &mut Link, told: Vec<Told>, whole: bool, bare: b
                 when,
                 title: mark(&e.title),
                 place: mark(&e.place),
+                about: String::new(),
                 hidden: false,
             };
             link.known.entry(e.uid).or_insert(copy);
@@ -686,6 +705,7 @@ fn adopt(db: &Database, user: u64, id: &str, card: u64) -> Res<()> {
                 when: l.when,
                 title: mark(&l.title),
                 place: mark(&l.place),
+                about: String::new(),
                 hidden: false,
             },
         );
@@ -705,6 +725,7 @@ mod tests {
             },
             title: title.into(),
             place: String::new(),
+            about: String::new(),
         }
     }
     fn written(link: &mut Link, wants: &[Want]) -> usize {

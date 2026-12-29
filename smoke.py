@@ -424,6 +424,7 @@ with tempfile.TemporaryDirectory() as d:
   t,got=answers(json.dumps(dict(tipo='exportar',datos='clientes',responsable='Fulano')))
   assert web('/chat','id=0&q=Los+de+Fulano')=='303'
   t.join(2)
+  assert 'Volver a este archivo' in web('/chat') and "exportar?tipo=clientes&amp;quien=nadie'" in web('/chat')
   assert 'nadie' in asked(got) and 'a nombre de «Fulano»' in web('/chat') and 'exportar/archivo' not in web('/chat')
   assert "name=estado" in web('/datos/exportar?tipo=clientes')
   assert web('/chat','id=0&clear=yes')=='303'

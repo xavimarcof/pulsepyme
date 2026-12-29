@@ -171,6 +171,16 @@ fn render(
             esc(&t.pregunta),
             esc(&t.asistente.respuesta).replace('\n', "<br>")
         );
+        // Los archivos pedidos antes siguen a mano; el último lleva su tarjeta entera.
+        if i + 1 < turns.len() && t.asistente.tipo == Topic::Export && !t.asistente.query.is_empty()
+        {
+            s += &format!(
+                "<p><a class='btn sm' href='{}/exportar?{}'>{}Volver a este archivo</a></p>",
+                import::wizard::BASE,
+                esc(&t.asistente.query),
+                ui::icon("file-down")
+            )
+        }
     }
     if turns.is_empty() {
         s += "<div id=ultimo>";

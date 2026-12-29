@@ -2,6 +2,17 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.9
+
+- En Google Calendar, al abrir una cita se ven la empresa y el teléfono del contacto, además del enlace a su ficha. Lo que hayas apuntado tú en la cita se conserva.
+- La casilla para no mandar esos datos a Google se llama «Sin detalles» y dice qué se leerá en el calendario.
+- Si apuntas en el móvil «Reunión Ortega», el CRM propone ponerla en la ficha de esa persona. Antes hacía falta el nombre entero.
+- El asistente deja a mano los archivos que le has pedido antes, y no solo el último.
+- Los Excel llevan el nombre del responsable, además de su cuenta.
+- En los avisos a otros programas, lo que acabas de hacer sale enseguida como «en camino», y se dice de qué era lo último que ha llegado.
+
+Google Calendar ya se ha probado con una cuenta real. WhatsApp, todavía no.
+
 ## 0.1.0-beta.8
 
 - WhatsApp de la empresa, por la conexión oficial de Meta. Lo que escribe un cliente sale en su ficha y se le contesta desde ahí, con fotos y documentos, y se ve si lo ha leído. Pasadas 24 horas de su último mensaje se empieza con una plantilla. Cada conversación la ve quien lleva a ese contacto. Hace falta un número que no esté en la aplicación del móvil, y los mensajes los cobra Meta.

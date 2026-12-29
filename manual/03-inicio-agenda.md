@@ -39,13 +39,13 @@ Lo que apuntas en el CRM sale en tu Google Calendar en un minuto, y lo que mueve
 
 Si dice que antes hay que dar de alta el CRM en Google, lo hace una sola vez quien lo administra, en **Ajustes → Integraciones**.
 
-El CRM crea en tu cuenta un calendario con el nombre de tu empresa y **solo ve ese**: tus demás citas no las lee. Para que algo de tu móvil entre en la agenda, apúntalo en ese calendario. Sale en la agenda, en «De tu Google Calendar, sin contacto», y pasa a la ficha cuando dices con quién es. Las citas que se repiten no se traen.
+El CRM crea en tu cuenta un calendario con el nombre de tu empresa y **solo ve ese**: tus demás citas no las lee. Para que algo de tu móvil entre en la agenda, apúntalo en ese calendario. Sale en la agenda, en «De tu Google Calendar, sin contacto», y pasa a la ficha cuando dices con quién es. Si pones su nombre o su apellido, el CRM te propone a esa persona. Las citas que se repiten no se traen.
 
 - **Si borras una cita en Google**, aquí queda cancelada. Si desaparecen más de diez de golpe, se toma por un error y se vuelven a poner.
 - **Si cambias la misma en los dos sitios**, vale lo del CRM.
 - **«Desconectar»** borra de Google el calendario del CRM. En el CRM se queda todo.
 
-Lo que lleve el calendario queda también en los servidores de Google. Si no quieres que salgan los nombres de tus clientes, marca «Sin nombres ni textos: solo qué es y cuándo».
+Lo que lleve el calendario queda también en los servidores de Google. Cada cita dice con quién es y para qué, y al abrirla salen la empresa, el teléfono y el enlace a la ficha. Si no quieres que esos datos salgan del CRM, abre «Qué se ve» y marca «Sin detalles»: en el calendario solo se leerá «Llamada», «Reunión» o «Seguimiento» y la hora.
 
 ## Ver la agenda en otro calendario
 <!-- ruta: /crm/agenda/calendario | permiso: agenda.ver | palabras: outlook, calendario del iphone, apple, mac, suscribirse, suscripcion, ics, ical, enlazar calendario | pantallas: /crm/agenda/calendario | preguntas: ¿Cómo la veo en el calendario del iPhone?; ¿Puedo ver la agenda en Outlook? -->

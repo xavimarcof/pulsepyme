@@ -94,6 +94,7 @@ class Calendario:
         e = cal["events"].get(path[2])
         if not e or (method == "DELETE" and e["status"] == "cancelled"): raise K.classify(410 if e else 404, "deleted")
         if match and match != e["etag"]: raise K.classify(412, "conditionNotMet")
+        if method == "GET": return self.told_as(e)
         if q.get("sendUpdates") == "all": self.told.append((method, e.get("summary")))
         if method == "DELETE":
             self._touch(e, status="cancelled")

@@ -100,9 +100,12 @@ def ejecutar(b):
         b.igual("firmada, con su nombre y su número", (cab["x-pulsepyme-firma"], cab["x-pulsepyme-evento"], cab["x-pulsepyme-entrega"], cab["content-type"]), ("sha256=" + hmac.new(clave.encode(), cuerpo, hashlib.sha256).hexdigest(), "prueba", x["id"], "application/json; charset=utf-8"))
         b.contiene("y la pantalla dice que se ha recibido", ana.get(AJUSTE), "Recibido ·")
 
+        b.contiene("y de qué era lo último", ana.get(AJUSTE), "Lo último: prueba.")
         alta("Rosa Gil", company="Bar «Rosa»", phone="600 111 222")
         rosa = next(f for f in c.estado()["contacts"] if f["name"] == "Rosa Gil")
+        b.contiene("Lo que acaba de pasar ya sale en camino", ana.get(AJUSTE), "Hay 1 aviso en camino")
         r = pasa()
+        b.ok("y al llegar se dice qué ha llegado", "Lo último: contacto nuevo." in ana.get(AJUSTE).text and "en camino" not in ana.get(AJUSTE).text)
         d = r[0]["datos"]["contacto"] if r else {}
         b.igual("Un contacto nuevo se avisa una vez", eventos(r), ["contacto.nuevo"])
         b.igual("con sus datos y el enlace a su ficha", [d.get(k) for k in ("id", "nombre", "empresa", "correo", "fase", "enlace")], [rosa["id"], "Rosa Gil", "Bar «Rosa»", "rosa@nuevo.example", rosa["stage"], f"{c.origen}/crm/f/{rosa['id']}"])

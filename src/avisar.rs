@@ -28,6 +28,8 @@ const MOST: usize = 5;
 const BURST: usize = 50;
 /// Lo que se espera tras cada fallo seguido, en segundos. Después, siempre lo último.
 const WAITS: [i64; 5] = [60, 300, 1800, 7200, 21600];
+/// El nombre del aviso inventado con el que se prueba.
+const PROOF: &str = "prueba";
 /// Lo que no se ha podido entregar en tres días ya no se entrega.
 const STALE: i64 = 3 * 86400;
 
@@ -105,6 +107,8 @@ struct Item {
 struct Last {
     at: i64,
     code: u16,
+    /// De qué era. Con la hora sola no se sabe si lo que se acaba de hacer ya ha salido.
+    kind: String,
     /// Fallos seguidos.
     fails: usize,
     /// Hasta cuándo no se vuelve a probar.
@@ -125,6 +129,7 @@ impl Last {
             code,
             fails,
             next: now + wait,
+            ..Default::default()
         }
     }
     /// Tras una prueba: si contesta, lo que esperaba sale en la próxima vuelta. Si no, los avisos de verdad
@@ -140,8 +145,8 @@ impl Last {
             None => Last {
                 at: now,
                 code,
-                fails: 0,
                 next: now,
+                ..Default::default()
             },
         }
     }
@@ -221,6 +226,13 @@ fn fresh(all: &BTreeSet<News>, seen: &BTreeSet<String>) -> Vec<News> {
     }
     new.retain(|n| many[n.kind] <= BURST);
     new
+}
+/// Lo que acaba de pasar y aún no se ha apuntado a nadie: también está en camino.
+fn coming(db: &Database) -> Res<Vec<News>> {
+    Ok(match store::seen(db)? {
+        Some(seen) => fresh(&so_far(db)?, &seen),
+        None => vec![],
+    })
 }
 /// Apunta lo nuevo a cada programa que lo ha pedido.
 fn look(db: &Database, targets: &[Target]) -> Res<()> {
@@ -374,7 +386,10 @@ async fn deliver(db: &Database) -> Res<()> {
         if let Some(code) = code {
             last = store::last(db)?;
             let known = last.get(&item.target);
-            let mark = Last::after(known, code, org::now());
+            let mark = Last {
+                kind: news.map_or_else(String::new, |n| n.kind.into()),
+                ..Last::after(known, code, org::now())
+            };
             if mark.fails > 0 {
                 held.insert(item.target);
             }
@@ -512,9 +527,12 @@ async fn test(db: &Database, id: u64) -> Res<()> {
             "enlace": format!("{}/crm", origin()),
         },
     });
-    let code = send(t, "prueba", &random(12)?, org::now(), &demo).await?;
+    let code = send(t, PROOF, &random(12)?, org::now(), &demo).await?;
     let mut last = store::last(db)?;
-    let mark = Last::tried(last.get(&id), code, org::now());
+    let mark = Last {
+        kind: PROOF.into(),
+        ..Last::tried(last.get(&id), code, org::now())
+    };
     last.insert(id, mark);
     store::settle(db, &store::queue(db)?, &last)
 }

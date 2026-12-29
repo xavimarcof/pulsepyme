@@ -52,8 +52,24 @@ fn known(there: bool, v: V) -> V {
 /// Reúne los registros que el usuario actual puede ver.
 pub(super) fn gather(db: &Database, what: What) -> Res<Data> {
     let mut data = collect(db, what)?;
+    name_owners(&mut data);
     redact(what, &mut data);
     Ok(data)
+}
+/// Junto a la cuenta de quien lo lleva, que es lo que se vuelve a leer al importar, cómo se llama.
+fn name_owners(data: &mut Data) {
+    let Some(i) = data.cols.iter().position(|c| c.0 == "responsable") else {
+        return;
+    };
+    let col = ("responsable_nombre", "Nombre del responsable".into(), 24.0);
+    data.cols.insert(i + 1, col);
+    for r in &mut data.recs {
+        let name = match r.cells.get(i) {
+            Some(V::Text(login)) => V::text(&org::name_of(login)),
+            _ => V::Empty,
+        };
+        r.cells.insert(i + 1, name)
+    }
 }
 fn collect(db: &Database, what: What) -> Res<Data> {
     if !set(what).is_some_and(may) {

@@ -80,7 +80,7 @@ Cuando pasa algo en el CRM se le cuenta a otro programa, y ese hace el resto: ap
 3. Marca de qué quieres que se le avise y pulsa «Empezar a avisar».
 4. Pulsa «Mandar una prueba». Si dice «Recibido», ya está.
 
-El aviso tarda hasta un minuto. Si el otro programa no contesta, se vuelve a intentar durante tres días. De lo que ya había en el CRM, y de una importación grande, no se avisa.
+El aviso tarda hasta un minuto. La pantalla dice cuántos están en camino y de qué era el último. Si el otro programa no contesta, se vuelve a intentar durante tres días. De lo que ya había en el CRM, y de una importación grande, no se avisa.
 
 Cada aviso lleva los datos del contacto fuera del CRM. Ponlo solo en programas que uses con permiso para tratar esos datos.
 

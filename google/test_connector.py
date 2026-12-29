@@ -1819,6 +1819,21 @@ class Agenda(unittest.TestCase):
         self.assertTrue(self.put()["ok"], "una borrada se recupera")
         self.assertEqual(self.g.live("ana@correo.example")[0]["status"], "confirmed")
 
+    def test_los_detalles_se_renuevan_sin_pisar_lo_apuntado(self):
+        self.link(), self.ask("cal_pull", user=7)
+        ficha = "Ficha en el CRM: https://crm.example/crm/f/1"
+        old, new = "Empresa: Bar Rosa\nTeléfono: 600\n" + ficha, "Teléfono: 700\n" + ficha
+        self.put(note=ficha)
+        event = lambda: self.g.live("ana@correo.example")[0]
+        again = lambda note: self.assertTrue(self.put(new=False, etag="", renote=True, note=note)["ok"])
+        again(old)
+        self.assertEqual(event()["description"], old, "las de antes solo llevaban el enlace")
+        for before, after in [(old + "\nLlevar el metro", new + "\nLlevar el metro"), ("Traer café\n" + old, "Traer café\n" + new), ("", new), ("Solo lo mío", "Solo lo mío"),
+                              ('Empresa: Bar Rosa<br>Teléfono: 600<br>Ficha en el CRM: <a href="https://crm.example/crm/f/1">https://crm.example/crm/f/1</a><br>Mío', new + "<br>Mío")]:
+            self.g.move("ana@correo.example", "Marta", description=before)
+            again(new)
+            self.assertEqual(event()["description"], after)
+
     def test_paginas_y_cursor_caducado(self):
         self.link()
         cursor = self.ask("cal_pull", user=7)["cursor"]

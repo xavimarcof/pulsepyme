@@ -74,7 +74,7 @@ Mejor saberlo antes:
 
 - **No emite facturas.** Prepara el borrador con todos los datos y lleva la cuenta de las que emites con la aplicación de la AEAT o con tu programa de facturación, que es el que cumple con Hacienda y con Verifactu.
 - **Está en español**, y pensado para cómo se trabaja en España: NIF, IVA y euros. Lo demás está por traducir, y [toda ayuda es bienvenida](CONTRIBUTING.md#traducir).
-- **WhatsApp y Google Calendar son nuevos.** Están probados con servicios simulados, todavía no con cuentas reales.
+- **WhatsApp es nuevo.** Está probado con un servicio simulado, todavía no con un número real.
 - **Es para equipos pequeños.** Está probado con decenas de personas y decenas de miles de fichas, no con miles de personas.
 - **Es una beta.** Funciona y tiene miles de comprobaciones automáticas, pero la ha usado poca gente. Haz caso a lo de las copias, y si algo falla, [cuéntalo](https://github.com/xavimarcof/pulsepyme/issues/new/choose).
 
