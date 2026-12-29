@@ -180,7 +180,7 @@ const SCREENS=[
  ['equipo-ia','/equipo-ia'],['agentes','/agentes'],['catalogo','/catalogo'],
  ['ajustes','/ajustes'],['ajustes-equipo','/ajustes/equipo'],['ajustes-objetivo','/ajustes/objetivo'],
  ['ajustes-servicios','/ajustes/automatizaciones'],['ajustes-correo','/ajustes/correo'],['ajustes-mcp','/ajustes/mcp'],
- ['ajustes-empresa','/ajustes/empresa'],['ajustes-limites','/ajustes/control'],
+ ['ajustes-whatsapp','/ajustes/whatsapp'],['ajustes-avisar','/ajustes/avisar'],['ajustes-formulario','/ajustes/formulario'],['agenda-calendario','/agenda/calendario'],['ajustes-empresa','/ajustes/empresa'],['ajustes-limites','/ajustes/control'],
  ['ajustes-app','/ajustes/iphone'],['mi-cuenta','/cuenta'],['quien-entra','/ajustes/equipo/dominios'],
  ['busqueda-agenda','/agenda?q=llamar'],['busqueda-documentos','/documentos?q=ferrer%20sonrisa'],['busqueda-cobros','/cobros?q=puig'],['busqueda-sin-nada','/cobros?q=zzz'],['importaciones','/datos/historial'],['importaciones-busqueda','/datos/historial?q=zzz'],
  ...(process.env.EXTRA||'').split(',').filter(Boolean).map(p=>[p.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,''),p]),

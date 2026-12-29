@@ -39,9 +39,9 @@ En Google Workspace puede que quien administra lo tenga desactivado. Con esta v�
 
 Para varias cuentas, o si no puedes usar contraseñas de aplicación. Hay que registrar una aplicación en Google Cloud, a tu nombre y una sola vez. Los pasos están en **Ajustes → Integraciones → Google**, con los enlaces y la dirección de retorno lista para copiar:
 
-1. **Crea un proyecto** en Google Cloud y activa la API de Gmail.
+1. **Crea un proyecto** en Google Cloud y activa la API de Gmail. Si alguien va a conectar su calendario, activa también la de Google Calendar.
 2. **Presenta la aplicación.** «Interno» si usáis Google Workspace y solo vais a conectar vuestras cuentas. Si no, «Externo», y **publícala**: mientras está en pruebas, Google corta el acceso a los siete días.
-3. **Añade los permisos** `gmail.readonly` y `gmail.send`. No se pide nada de contactos, Drive ni calendario. Con `gmail.modify`, que es opcional, lo que marques, muevas o archives se hace también en Gmail; sin él se queda en el CRM.
+3. **Añade los permisos** `gmail.readonly` y `gmail.send`. Para el calendario, `calendar.app.created`: con él el CRM solo ve el calendario que crea él mismo, y se pide aparte, a quien lo conecta. No se pide nada de contactos ni de Drive. Con `gmail.modify`, que es opcional, lo que marques, muevas o archives se hace también en Gmail; sin él se queda en el CRM.
 4. **Crea un cliente** de tipo «Aplicación web» con esta dirección de retorno:
 
    ```

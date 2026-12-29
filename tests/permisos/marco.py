@@ -445,7 +445,7 @@ class Empresa(Instancia):
         n = cab.get("audit", 0)
         lineas = [l for l in raw.split(b"\n") if l]
         # Correo: detrás del registro van las líneas del correo (cuentas, mensajes, salida y ajustes).
-        fin = len(lineas) - sum((cab.get("mail") or {}).values())
+        fin = len(lineas) - sum((cab.get("mail") or {}).values()) - cab.get("whatsapp", 0)
         return [json.loads(l) for l in lineas[fin - n : fin]] if n else []
 
     def usuario(self, ident):

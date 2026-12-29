@@ -5,12 +5,12 @@
 //! navegador. El CRM no tiene red: genera y comprueba a través del operario `provider-worker`.
 use super::*;
 use crate::states::{choices, states};
+use crate::vault::{FAIL, Vault};
 use bots::provider::{Api, KeyHeader, Kind, Listing, Probe, url_ok};
-use chacha20poly1305::{ChaCha20Poly1305, KeyInit, Nonce, aead::Aead};
 use perms::{A, M};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
-use std::sync::{LazyLock, Mutex, OnceLock};
+use std::sync::{LazyLock, OnceLock};
 
 mod alta;
 mod direccion;
@@ -30,7 +30,6 @@ pub(crate) use relevo::{ask, usable};
 
 const FILE: &str = "ia.enc";
 type Check<T> = Result<T, &'static str>;
-const FAIL: &str = "No se pudo guardar la configuración privada";
 
 // ── Catálogo ──
 #[derive(Deserialize, Default, Clone)]
@@ -210,75 +209,15 @@ impl Data {
         self.log.truncate(30)
     }
 }
-struct Vault {
-    cipher: ChaCha20Poly1305,
-    data: Mutex<Data>,
-}
-static VAULT: OnceLock<Vault> = OnceLock::new();
-impl Vault {
-    fn open(key: &[u8]) -> Check<Vault> {
-        let cipher = ChaCha20Poly1305::new_from_slice(key).map_err(|_| FAIL)?;
-        let data = match std::fs::read(FILE) {
-            Ok(bytes) => {
-                let (nonce, body) = bytes.split_at_checked(12).ok_or(FAIL)?;
-                let raw = cipher
-                    .decrypt(Nonce::from_slice(nonce), body)
-                    .map_err(|_| FAIL)?;
-                serde_json::from_slice(&raw).map_err(|_| FAIL)?
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Data::default(),
-            Err(_) => return Err(FAIL),
-        };
-        Ok(Vault {
-            cipher,
-            data: Mutex::new(data),
-        })
-    }
-    fn edit(&self, f: impl FnOnce(&mut Data) -> Check<()>) -> Check<()> {
-        let mut guard = self.data.lock().map_err(|_| FAIL)?;
-        let mut data = guard.clone();
-        f(&mut data)?;
-        let mut nonce = [0u8; 12];
-        getrandom::getrandom(&mut nonce).map_err(|_| FAIL)?;
-        let raw = serde_json::to_vec(&data).map_err(|_| FAIL)?;
-        let mut bytes = nonce.to_vec();
-        bytes.extend(
-            self.cipher
-                .encrypt(Nonce::from_slice(&nonce), raw.as_slice())
-                .map_err(|_| FAIL)?,
-        );
-        std::fs::write("ia.tmp", bytes).map_err(|_| FAIL)?;
-        std::fs::rename("ia.tmp", FILE).map_err(|_| FAIL)?;
-        *guard = data;
-        Ok(())
-    }
-}
-/// Abre el cofre al arrancar. Si el archivo no se puede leer con la clave actual (se ha
-/// restaurado en otro servidor), el CRM arranca igual y las claves hay que volver a ponerlas.
+static VAULT: OnceLock<Vault<Data>> = OnceLock::new();
+/// Abre el cofre al arrancar.
 pub fn init() {
-    let Some(key) = env::var_os("CREDENTIALS_DIRECTORY")
-        .and_then(|d| std::fs::read(std::path::PathBuf::from(d).join("pulsepyme-agents")).ok())
-    else {
-        return;
-    };
-    match Vault::open(&key) {
-        Ok(v) => {
-            let _ = VAULT.set(v);
-        }
-        Err(_) => {
-            eprintln!("ia: no se pueden leer las claves guardadas; se apartan en ia.enc.ilegible");
-            let _ = std::fs::rename(FILE, "ia.enc.ilegible");
-            if let Ok(v) = Vault::open(&key) {
-                let _ = VAULT.set(v);
-            }
-        }
+    if let Some(v) = Vault::at_start(FILE) {
+        let _ = VAULT.set(v);
     }
 }
 fn data() -> Data {
-    VAULT
-        .get()
-        .and_then(|v| v.data.lock().ok().map(|d| d.clone()))
-        .unwrap_or_default()
+    VAULT.get().map(Vault::read).unwrap_or_default()
 }
 fn edit(f: impl FnOnce(&mut Data) -> Check<()>) -> Check<()> {
     VAULT.get().ok_or(FAIL)?.edit(f)
@@ -740,38 +679,6 @@ mod tests {
             assert!(api.validate().is_ok(), "{}", p.clave);
             assert!(brand::find(&p.logo).is_some(), "logo {}", p.logo);
         }
-    }
-    #[test]
-    fn cofre_cifrado_y_atado_a_su_clave() {
-        let v = Vault {
-            cipher: ChaCha20Poly1305::new_from_slice(&[7; 32]).unwrap(),
-            data: Mutex::default(),
-        };
-        let dir = std::env::temp_dir().join(format!("ia-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let body = serde_json::to_vec(&Data {
-            keys: BTreeMap::from([(
-                "openai".to_owned(),
-                Key {
-                    secret: "clave-CENTINELA".into(),
-                    ..Default::default()
-                },
-            )]),
-            ..Default::default()
-        })
-        .unwrap();
-        let sealed = v
-            .cipher
-            .encrypt(Nonce::from_slice(&[1; 12]), body.as_slice())
-            .unwrap();
-        assert!(!String::from_utf8_lossy(&sealed).contains("CENTINELA"));
-        let other = ChaCha20Poly1305::new_from_slice(&[8; 32]).unwrap();
-        assert!(
-            other
-                .decrypt(Nonce::from_slice(&[1; 12]), sealed.as_slice())
-                .is_err()
-        );
-        let _ = std::fs::remove_dir_all(dir);
     }
     #[test]
     fn saldos() {

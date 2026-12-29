@@ -6,6 +6,9 @@ sync, bodies, attachments, idempotent sending and label changes.
 The OAuth client belongs to whoever installs the CRM and arrives through the socket
 (client_set, from Settings). It is kept in the state folder, encrypted like the accounts;
 until there is one, connecting an account answers "config" and nothing else changes.
+
+It also keeps, person by person, the calendar the CRM shares with them (the cal_ operations): one
+calendar of its own in their Google account. It has no access to the rest of their calendars.
 """
 import base64, binascii, hashlib, hmac, json, mmap, os, re, secrets, socketserver, threading, time
 from html import unescape
@@ -14,7 +17,7 @@ from email import policy
 from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import parsedate_to_datetime, formatdate, make_msgid, getaddresses
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 from urllib.error import HTTPError
 from cryptography.fernet import Fernet
@@ -26,6 +29,11 @@ UPLOAD = "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?up
 TOKEN = "https://oauth2.googleapis.com/token"
 REVOKE = "https://oauth2.googleapis.com/revoke"
 AUTH = "https://accounts.google.com/o/oauth2/v2/auth?"
+CALENDARS = "https://www.googleapis.com/calendar/v3/calendars"
+CAL_SCOPE = SCOPE+"calendar.app.created"    # only the calendars this application creates
+CAL_SCOPES = {CAL_SCOPE, "openid", "email"}
+CAL_STATE = "cal_"                          # the CRM tells by it, on the way back, what was being connected
+CAL_MARK = "pulsepyme"                      # private property with the identifier of the activity
 
 SMALL = 131072              # request size of every operation except a send
 BIG = 40_000_000            # request size of a send
@@ -67,6 +75,9 @@ class Blob:
 
 def classify(status, reason="", retry=None):
     """Google's HTTP status and error reason as a Failure. The response text is never kept."""
+    if status==403 and reason in ("accessNotConfigured","SERVICE_DISABLED"): return Failure("disabled",status,reason)
+    if status in (409,412): return Failure("conflict",status,reason)
+    if status==410: return Failure("gone",status,reason)
     if status==429 or (status==403 and reason in QUOTA):
         return Failure("limit",status,reason,**({"retry":retry} if retry else {}))
     if status==404: return Failure("gone",status,reason)
@@ -137,7 +148,7 @@ def unpack(buf, blob=None):
             return rest
     return json.loads((bytes(buf) if isinstance(buf,memoryview) else buf) or b'{}')
 
-def request(url, fields=None, token=None, *, body=None, ctype=None, limit=LIMIT, timeout=7, blob=None):
+def request(url, fields=None, token=None, *, body=None, ctype=None, limit=LIMIT, timeout=7, blob=None, method=None, match=None):
     data=None
     headers={}
     if token: headers["Authorization"]="Bearer "+token
@@ -149,9 +160,10 @@ def request(url, fields=None, token=None, *, body=None, ctype=None, limit=LIMIT,
             headers["Content-Type"]="application/json"
             data=json.dumps(fields).encode()
         else: data=urlencode(fields).encode()
+    if match: headers["If-Match"]=match
     opener=build_opener(ProxyHandler({}),NoRedirect())
     try:
-        with opener.open(Request(url,data,headers),timeout=timeout) as f:
+        with opener.open(Request(url,data,headers,method=method),timeout=timeout) as f:
             buf=slurp(f,min(limit,CEILING))
     except HTTPError as e:
         try: detail=e.read(65536)
@@ -539,11 +551,27 @@ def reply(result):
     head=json.dumps({k:v for k,v in result.items() if k!="data"},ensure_ascii=False).encode("utf-8","replace")
     return [head[:-1]+b',"data":"',*blob.parts,b'"}']
 
+def etag(found):
+    value=found.get("etag") if isinstance(found,dict) else None
+    return value if isinstance(value,str) and len(value)<=200 else ""
+
+def event(e):
+    """A calendar event as the CRM reads it, or None if it is a loose occurrence of one that repeats."""
+    if not isinstance(e,dict) or not isinstance(e.get("id"),str) or len(e["id"])>1024 or e.get("recurringEventId"): return None
+    mark=((e.get("extendedProperties") or {}).get("private") or {}).get(CAL_MARK)
+    out=dict(id=e["id"],etag=etag(e),uid=mark if isinstance(mark,str) else "",gone=e.get("status")=="cancelled")
+    if out["gone"]: return out
+    start,end=e.get("start") or {},e.get("end") or {}
+    people=[str(x.get("email") or "").lower()[:254] for x in e.get("attendees") or [] if isinstance(x,dict) and not x.get("self")]
+    return dict(out,title=line(str(e.get("summary") or ""),1000),place=line(str(e.get("location") or ""),500),repeats=bool(e.get("recurrence")),
+                day=str(start.get("date") or ""),start=str(start.get("dateTime") or ""),end=str(end.get("dateTime") or ""),people=people[:20])
+
 class Connector:
     def __init__(self, folder, origin, key, http=request):
         self.redirect=origin.rstrip("/")+"/crm/ajustes/correo/google/retorno"
         self.keep=folder/'client.enc'
         self.store=folder/'accounts.enc'
+        self.shelf=folder/'calendars.enc'
         self.ledger=folder/'sent.journal'
         self.cipher=Fernet(key)
         self.pending={}
@@ -559,6 +587,7 @@ class Connector:
         self.sending=set()
         self.client=self.sealed(self.keep)
         self.accounts=(self.sealed(self.store) or {"accounts":[]})["accounts"]
+        self.links=(self.sealed(self.shelf) or {"links":[]})["links"]
         self.adopt()
         self.journal={}
         self.appended=0
@@ -576,6 +605,10 @@ class Connector:
         """Caller holds self.lock."""
         self.seal(self.store,{"accounts":self.accounts})
 
+    def file(self):
+        """The calendars. Caller holds self.lock."""
+        self.seal(self.shelf,{"links":self.links})
+
     # ── OAuth client ──
     def adopt(self):
         """Google gives each authorization to one client: with another one, or with none, the account has to be
@@ -583,6 +616,9 @@ class Connector:
         lost=[a for a in self.accounts if a["state"]=="ok" and a["client"]!=(self.client or {}).get("id")]
         for a in lost: a["state"]="reauth"
         if lost: self.commit()
+        lost=[a for a in self.links if a["state"]=="ok" and a["client"]!=(self.client or {}).get("id")]
+        for a in lost: a["state"]="reauth"
+        if lost: self.file()
 
     def client_get(self):
         with self.lock:
@@ -620,7 +656,8 @@ class Connector:
 
     # ── accounts ──
     def find(self, email):
-        return next((a for a in self.accounts if a["email"]==email),None)
+        """An account by its address, or the calendar of a person by its key ("cal:12")."""
+        return next((a for a in self.links if a["email"]==email),None) if email.startswith("cal:") else next((a for a in self.accounts if a["email"]==email),None)
 
     def guard(self, kind, email):
         with self.lock: return self.guards.setdefault((kind,email),threading.Lock())
@@ -641,12 +678,14 @@ class Connector:
             if e.reason in ("invalid_client","unauthorized_client","deleted_client"): raise Failure("client",e.status,e.reason) from None
             raise
 
-    def begin(self, r, scopes):
+    def begin(self, r, scopes, prefix=""):
         now=time.monotonic()
-        if not address(r["email"]): raise Failure("account")
+        if not prefix and not address(r["email"]): raise Failure("account")
         with self.lock: client=self.client
         if not client: raise Failure("config")
         state=secrets.token_urlsafe(32)
+        while not prefix and state.startswith(CAL_STATE): state=secrets.token_urlsafe(32)
+        state=(prefix+state)[:43]
         verifier=secrets.token_urlsafe(64)
         challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
         with self.lock:
@@ -655,7 +694,7 @@ class Connector:
             self.pending[state]=(now,r["session"],r["email"],verifier,client["id"])
         return dict(url=AUTH+urlencode(dict(client_id=client["id"],redirect_uri=self.redirect,
             response_type="code",access_type="offline",prompt="consent select_account",scope=" ".join(sorted(scopes)),
-            login_hint=r["email"],state=state,code_challenge=challenge,code_challenge_method="S256")))
+            **({} if prefix else dict(login_hint=r["email"])),state=state,code_challenge=challenge,code_challenge_method="S256")))
 
     def finish(self, r):
         now=time.monotonic()
@@ -663,12 +702,15 @@ class Connector:
             self.pending={k:v for k,v in self.pending.items() if now-v[0]<600}
             attempt=self.pending.pop(r["state"],None)
         if not attempt or attempt[1]!=r["session"] or not r["code"]: raise Failure("state")
+        # Whoever asks says what it was for: a calendar never ends up registered as a mailbox.
+        if attempt[2].startswith("cal:")!=(r.get("calendar") is True): raise Failure("state")
         try: t=self.token(code=r["code"],code_verifier=attempt[3],grant_type="authorization_code",redirect_uri=self.redirect)
         except Failure as e:
             if e.reason=="invalid_grant": raise Failure("state",e.status,e.reason) from None
             raise
         granted=set(t.get("scope","").split())
         if not t.get("refresh_token"): raise Failure("auth")
+        if attempt[2].startswith("cal:"): return self.cal_finish(attempt,t,granted)
         if not SCOPES.issubset(granted): raise Failure("scope")
         email=self.http(API+"profile",token=t["access_token"])["emailAddress"].lower()
         if email!=attempt[2]: raise Failure("account")
@@ -707,7 +749,7 @@ class Connector:
                     if a and a["refresh"]==refresh:
                         a["state"]="reauth"
                         self.tokens.pop(email,None)
-                        self.commit()
+                        self.file() if email.startswith("cal:") else self.commit()
                 raise Failure("auth",e.status,e.reason) from None
             value=t["access_token"]
             life=t.get("expires_in")
@@ -750,6 +792,7 @@ class Connector:
             if not isinstance(extra,list) or not all(isinstance(x,str) and re.fullmatch(r"[A-Za-z0-9:/._-]{1,120}",x) for x in extra): raise Failure("invalid")
             if any(short(x) not in BASE and not (short(x)==MODIFY and self.wider()) for x in extra): raise Failure("scope")
             return self.begin(dict(r,email=r["email"].lower()),SCOPES|{full(x) for x in extra})
+        if isinstance(op,str) and op.startswith("cal_"): return self.cal(op,r)
         with self.lock:
             a=self.find(str(r.get("account") or "").lower())
             a=a and dict(a)
@@ -757,7 +800,9 @@ class Connector:
         email=a["email"]
         if op=="disconnect":
             self.forget(email)
-            return self.revoke(a["refresh"])
+            with self.lock: shared=any(l["google"]==email for l in self.links)
+            # Google withdraws everything a person granted at once: it would also take their calendar.
+            return {} if shared else self.revoke(a["refresh"])
         run={"sync":self.sync,"body":self.body,"attachment":self.attachment,"raw":self.raw,"send":self.send,
              "modify":self.modify,"check":self.check}.get(op)
         if not run: raise Failure("unsupported")
@@ -770,6 +815,162 @@ class Connector:
             try: return run(a,r)
             finally: self.sync_slots.release()
         finally: guard.release()
+
+    # ── the calendar of each person ──
+    def cal(self, op, r):
+        if op=="cal_links":
+            with self.lock: return dict(links=[dict(user=a["user"],google=a["google"],state=a["state"]) for a in self.links])
+        user=r.get("user")
+        if not isinstance(user,int) or isinstance(user,bool) or not 0<user<1<<53: raise Failure("invalid")
+        key="cal:%d"%user
+        if op=="cal_start":
+            if not isinstance(r.get("session"),str) or not r["session"]: raise Failure("invalid")
+            return self.begin(dict(email=key,session=r["session"]),CAL_SCOPES,CAL_STATE)
+        with self.lock:
+            a=self.find(key)
+            a=a and dict(a)
+        if not a: raise Failure("account")
+        run={"cal_pull":self.cal_pull,"cal_push":self.cal_push,"cal_off":self.cal_off}.get(op)
+        if not run: raise Failure("unsupported")
+        if a["state"]!="ok" and op!="cal_off": raise Failure("auth")
+        with self.guard("sync",key): return run(a,r)
+
+    def cal_finish(self, attempt, t, granted):
+        if CAL_SCOPE not in granted: raise Failure("scope")
+        # The identity arrives straight from Google over TLS, in the answer to our own request.
+        try: google=json.loads(base64.urlsafe_b64decode(t["id_token"].split(".")[1]+"==="))["email"].lower()
+        except (KeyError,ValueError,IndexError,AttributeError,TypeError): raise Failure("auth") from None
+        key=attempt[2]
+        with self.lock:
+            if not self.client or self.client["id"]!=attempt[4]: raise Failure("state")
+            known=self.find(key)
+            if not known and len(self.links)>=200: raise Failure("unsupported")
+            fresh=dict(refresh=t["refresh_token"],scopes=sorted(short(s) for s in granted),state="ok",client=attempt[4])
+            # The calendar belongs to a Google account and to the application that created it.
+            if known and known["google"]==google and known["maker"]==attempt[4]: known.update(fresh)
+            else:
+                self.links=[a for a in self.links if a["email"]!=key]
+                self.links.append(dict(email=key,user=int(key[4:]),google=google,calendar="",maker=attempt[4],added=int(time.time()),**fresh))
+            self.tokens.pop(key,None)
+            self.file()
+        return dict(address=google,calendar=True)
+
+    def cal_api(self, a, path, query=None, fields=None, **options):
+        try: return self.api(a["email"],CALENDARS+path,query,fields,**options)
+        except Failure as e:
+            if str(e)=="invalid" and e.reason=="fullSyncRequired": raise Failure("gone",e.status,e.reason) from None
+            raise
+
+    def cal_home(self, a, r):
+        """The path of their calendar. It is created the first time."""
+        if not a["calendar"]:
+            made=self.cal_api(a,"",None,dict(summary=line(str(r.get("title") or ""),80) or "PulsePyme",timeZone=str(r.get("zone") or "Europe/Madrid")[:60]),timeout=10).get("id")
+            if not isinstance(made,str) or not 0<len(made)<=1024: raise Failure("network")
+            with self.lock:
+                now=self.find(a["email"])
+                if not now: raise Failure("account")
+                now["calendar"]=a["calendar"]=made
+                self.file()
+        return "/"+quote(a["calendar"],safe="")
+
+    def cal_pull(self, a, r):
+        """What has changed since the cursor. Without one, or when Google no longer accepts it, everything there is."""
+        given=r.get("cursor") or ""
+        if not isinstance(given,str) or len(given)>4000: raise Failure("invalid")
+        fresh=not a["calendar"]
+        home=self.cal_home(a,r)
+        if fresh: given=""
+        def read(sync):
+            events,page=[],""
+            for _ in range(40):
+                query=[("maxResults",250),("singleEvents","false"),("showDeleted","true")]
+                if sync: query.append(("syncToken",sync))
+                if page: query.append(("pageToken",page))
+                found=self.cal_api(a,home+"/events",query,timeout=15)
+                events+=[x for x in map(event,found.get("items") or []) if x]
+                page=found.get("nextPageToken") or ""
+                if not page: return events,str(found.get("nextSyncToken") or "")
+            raise Failure("large")
+        try:
+            try: events,cursor=read(given)
+            except Failure as e:
+                # An old cursor: read again from the start. If the calendar itself is missing, that fails too.
+                if str(e)!="gone" or not given: raise
+                given=""
+                events,cursor=read("")
+        except Failure as e:
+            if str(e)!="gone": raise
+            with self.lock:
+                now=self.find(a["email"])
+                if now:
+                    now["calendar"]=""
+                    self.file()
+            raise Failure("lost") from None
+        return dict(events=events,cursor=cursor,whole=not given)
+
+    def cal_push(self, a, r):
+        """Writes a batch, one by one. Each answer goes in the place of its item; what does not fit in the time is left out."""
+        items=r.get("items")
+        if not isinstance(items,list) or not 0<len(items)<=50 or not all(isinstance(x,dict) and isinstance(x.get("id"),str) and re.fullmatch(r"[a-v0-9]{5,200}|[A-Za-z0-9_]{5,200}",x["id"]) for x in items): raise Failure("invalid")
+        home=self.cal_home(a,r)+"/events"
+        until=self.clock()+self.budget
+        out=[]
+        for x in items:
+            if self.clock()>until: break
+            try: out.append(dict(ok=True,etag=self.cal_write(a,home,x)))
+            except Failure as e:
+                if str(e) not in ("gone","conflict","invalid"):
+                    if not out: raise
+                    break
+                out.append(dict(ok=False,error=str(e)))
+        return dict(done=out)
+
+    def cal_write(self, a, home, x):
+        place=home+"/"+x["id"]
+        tell=[("sendUpdates","all" if x.get("tell") is True else "none")]
+        match=x.get("etag") if isinstance(x.get("etag"),str) else None
+        if x.get("drop") is True:
+            try: self.cal_api(a,place,tell,method="DELETE",timeout=8)
+            except Failure as e:
+                if str(e)!="gone": raise
+            return ""
+        body=dict(summary=line(str(x.get("title") or ""),1000),location=line(str(x.get("place") or ""),500),status="confirmed",
+                  transparency="opaque" if x.get("start") else "transparent",
+                  extendedProperties=dict(private={CAL_MARK:str(x.get("uid") or "")[:200]}))
+        # Changing between a time and a whole day needs the other form emptied.
+        for side in ("start","end"):
+            moment=x.get(side)
+            body[side]=dict(dateTime=moment,date=None) if moment else dict(date=str(x.get("day" if side=="start" else "until") or ""),dateTime=None,timeZone=None)
+        if x.get("new") is True:
+            body=dict(body,id=x["id"],description=str(x.get("note") or "")[:2000])
+            for side in ("start","end"): body[side]={k:v for k,v in body[side].items() if v}
+            try: return etag(self.cal_api(a,home,tell,body,timeout=8))
+            except Failure as e:
+                if e.status!=409: raise
+                # Written before, and the answer was lost.
+                match=None
+                body.pop("id")
+        return etag(self.cal_api(a,place,tell,body,method="PATCH",match=match,timeout=8))
+
+    def cal_off(self, a, r):
+        """Takes the calendar away from their account, with what the CRM wrote in it, and forgets the authorization."""
+        cleared=not a["calendar"]
+        if a["state"]=="ok" and a["calendar"]:
+            try:
+                self.cal_api(a,"/"+quote(a["calendar"],safe=""),method="DELETE",timeout=10)
+                cleared=True
+            except Failure as e:
+                cleared=str(e)=="gone"
+                if str(e) in ("network","limit") and r.get("force") is not True: raise
+        with self.lock:
+            self.links=[l for l in self.links if l["email"]!=a["email"]]
+            self.tokens.pop(a["email"],None)
+            self.file()
+            shared=any(l["google"]==a["google"] for l in self.links+[dict(google=m["email"]) for m in self.accounts])
+        if not shared:
+            try: self.revoke(a["refresh"])
+            except Failure: pass
+        return dict(cleared=cleared)
 
     # ── sync ──
     def cursor(self, text, tag):

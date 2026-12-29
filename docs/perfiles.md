@@ -49,6 +49,7 @@ Control total de la empresa, los usuarios, la facturación, la seguridad y la co
 | Envíos programados | Toda la empresa | Ver, Crear, Eliminar |
 | Cuentas de correo | Toda la empresa | Ver, Configurar, Editar |
 | Reglas de correo | Toda la empresa | Ver, Configurar |
+| WhatsApp | Toda la empresa | Ver, Enviar, Eliminar |
 | Importación y exportación | Toda la empresa | Ver, Importar, Exportar, Restaurar |
 | Usuarios | Toda la empresa | Ver, Crear, Editar, Archivar, Restaurar, Asignar, Aprobar |
 | Roles | Toda la empresa | Ver, Crear, Editar, Archivar, Restaurar |
@@ -100,6 +101,7 @@ Gestiona usuarios, roles, equipos y la configuración operativa. No puede tocar 
 | Envíos programados | Toda la empresa | Ver, Crear, Eliminar |
 | Cuentas de correo | Toda la empresa | Ver, Configurar, Editar |
 | Reglas de correo | Toda la empresa | Ver, Configurar |
+| WhatsApp | Toda la empresa | Ver, Enviar, Eliminar |
 | Importación y exportación | Toda la empresa | Ver, Importar, Exportar, Restaurar |
 | Usuarios | Toda la empresa | Ver, Crear, Editar, Archivar, Restaurar, Asignar, Aprobar |
 | Roles | Toda la empresa | Ver, Crear, Editar, Archivar, Restaurar |
@@ -149,6 +151,7 @@ Ve y dirige toda la actividad comercial: clientes, oportunidades, presupuestos, 
 | Envíos programados | Toda la empresa | Ver, Crear |
 | Cuentas de correo | Toda la empresa | Ver |
 | Reglas de correo | Toda la empresa | Ver |
+| WhatsApp | Toda la empresa | Ver, Enviar, Eliminar |
 | Importación y exportación | Toda la empresa | Ver, Importar, Exportar |
 | Usuarios | Toda la empresa | Ver |
 | Equipos y departamentos | Toda la empresa | Ver |
@@ -180,6 +183,7 @@ Trabaja sus propios leads, clientes, oportunidades, seguimientos, presupuestos y
 | Respuestas | Toda la empresa | Ver, Enviar |
 | Reenvíos | Toda la empresa | Ver, Enviar |
 | Envíos programados | Toda la empresa | Ver, Crear |
+| WhatsApp | Solo los suyos | Ver, Enviar |
 | Importación y exportación | Toda la empresa | Ver, Exportar |
 
 ### Facturación
@@ -277,6 +281,7 @@ Atiende a los clientes: consulta sus fichas, anota, programa seguimientos, respo
 | Lectura de mensajes | Toda la empresa | Ver, Descargar |
 | Buzón personal | Toda la empresa | Ver |
 | Respuestas | Toda la empresa | Ver, Enviar |
+| WhatsApp | Toda la empresa | Ver, Enviar |
 
 Campos ocultos: Información fiscal.
 

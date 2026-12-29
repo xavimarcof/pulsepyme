@@ -44,7 +44,8 @@ La primera vez eliges cuánto quieres ver, y se cambia cuando quieras:
 - **Cobrar.** Vencimientos, cobros parciales y lo que te deben, de un vistazo.
 - **Correo de verdad.** Gmail, Outlook, Hostinger, IONOS y casi cualquier buzón IMAP ([cuáles no](docs/correo.md)): bandeja, hilos, plantillas, reglas y programar envíos, junto a la ficha de cada cliente.
 - **Traer lo que ya tienes.** Excel o CSV con cualquier orden de columnas. Lo entiende, te enseña qué va a hacer y se puede deshacer.
-- **Con lo que ya usas.** Un formulario para tu web, la agenda en Google Calendar, Outlook o el iPhone, y avisos a [n8n, Make o Zapier](docs/conectores.md) cuando pasa algo.
+- **WhatsApp, por la conexión oficial.** Los clientes escriben al número de la empresa y se les contesta desde su ficha.
+- **Con lo que ya usas.** Un formulario para tu web, la agenda sincronizada con Google Calendar en los dos sentidos o a la vista en Outlook y el iPhone, y avisos a [n8n, Make o Zapier](docs/conectores.md) cuando pasa algo.
 - **Equipo.** Cada persona ve lo suyo: por apartado, por equipo o solo sus clientes. También gente de fuera, como tu gestoría, con acceso solo a lo que toca.
 
 <p align="center">
@@ -73,6 +74,7 @@ Mejor saberlo antes:
 
 - **No emite facturas.** Prepara el borrador con todos los datos y lleva la cuenta de las que emites con la aplicación de la AEAT o con tu programa de facturación, que es el que cumple con Hacienda y con Verifactu.
 - **Está en español**, y pensado para cómo se trabaja en España: NIF, IVA y euros. Lo demás está por traducir, y [toda ayuda es bienvenida](CONTRIBUTING.md#traducir).
+- **WhatsApp y Google Calendar son nuevos.** Están probados con servicios simulados, todavía no con cuentas reales.
 - **Es para equipos pequeños.** Está probado con decenas de personas y decenas de miles de fichas, no con miles de personas.
 - **Es una beta.** Funciona y tiene miles de comprobaciones automáticas, pero la ha usado poca gente. Haz caso a lo de las copias, y si algo falla, [cuéntalo](https://github.com/xavimarcof/pulsepyme/issues/new/choose).
 

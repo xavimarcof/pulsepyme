@@ -25,6 +25,7 @@
 {"id": "mensaje", "ruta": "/buzon?q=rosa", "ancho": 1900, "alto": 1000, "pasos": [["pulsa", "#filas li:has-text('Web de la óptica') a.mlink"], ["espera", 1500]], "recorte": [".mhead", ".mmsg"], "margen": 0, "maximo": 740, "marcas": [["#lectura a:has-text('Responder'), #lectura button:has-text('Responder')", 1], ["aside.mcrm", 2], ["#lectura .mhead details.mmenu:last-of-type > summary, #lectura .mhead details:last-of-type > summary", 3]]},
 {"id": "redactar", "ruta": "/buzon/redactar?ct=3", "ancho": 1100, "recorte": "main", "margen": 0},
 {"id": "rebotado", "ruta": "/buzon/salida", "recorte": "main", "margen": 0, "maximo": 640},
+{"id": "whatsapp", "ruta": "/whatsapp/1", "ancho": 1100, "alto": 640, "recorte": "main", "margen": 0},
 {"id": "asistente", "ruta": "/chat", "ancho": 1100, "pasos": [["escribe", "main textarea[name=q]", "¿Cómo hago un presupuesto?"], ["va", "main button[aria-label=Preguntar]"]], "recorte": "main", "margen": 0},
 {"id": "revisar", "ruta": "/f/11", "recorte": ["main .profile", "article:has(h2:text-is('Consulta comercial'))"]},
 {"id": "agentes", "ruta": "/agentes", "recorte": [".ph", ".cols"], "maximo": 700},

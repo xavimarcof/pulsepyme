@@ -64,7 +64,7 @@ En **Ajustes → Integraciones → n8n, Make, Zapier y otros** se pone la direcc
 
 Los importes van en euros, con el IVA. En una factura, `contacto` es `null` si a esa persona se la ha borrado.
 
-- **Tarda hasta 20 segundos**, y de cada cosa se avisa una vez. De lo que había antes de ponerlo no se avisa, ni de lo que llega de golpe: si aparecen más de 50 a la vez, es una importación.
+- **Tarda hasta un minuto**, y de cada cosa se avisa una vez. De lo que había antes de ponerlo no se avisa, ni de lo que llega de golpe: si aparecen más de 50 a la vez, es una importación.
 - **Vale cualquier respuesta 2xx.** Si no llega, se vuelve a intentar al minuto, a los 5, a la media hora, a las 2 horas y después cada 6, durante tres días. El `id` y la `fecha`, que es cuándo pasó, son los mismos en cada intento; los datos, los del momento en que sale. «Mandar una prueba» no gasta ninguno. Un 400, 413, 415 o 422 lo descarta. Las redirecciones no se siguen.
 - **La dirección** va por `https://` o, si el programa está en tu red, por `http://`, como `http://192.168.1.20:5678/webhook/…`. Si PulsePyme está en Docker y el otro programa en el mismo equipo, `http://host.docker.internal:5678/webhook/…`.
 - **La firma** va en `x-pulsepyme-firma`: `sha256=` y el HMAC-SHA256 del cuerpo, en hexadecimal, con la clave que enseña esa pantalla. `x-pulsepyme-evento` y `x-pulsepyme-entrega` repiten el nombre y el número.

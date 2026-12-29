@@ -116,7 +116,9 @@ fn exports() -> String {
         .filter(|e| may && export::may(e))
         .map(|e| {
             let to = format!("{BASE}/exportar?tipo={}", e.what);
-            tile(&to, e.icon, e.label, e.hint)
+            // Con el verbo: los mismos nombres salen arriba, en lo que se importa.
+            let label = format!("Exportar {}{}", e.label[..1].to_lowercase(), &e.label[1..]);
+            tile(&to, e.icon, &label, e.hint)
         })
         .collect();
     let none = if tiles.is_empty() {

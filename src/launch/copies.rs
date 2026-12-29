@@ -24,7 +24,7 @@ const NAME: &str = "pulsepyme-";
 const END: &str = ".tar.gz.age";
 /// Lo que se guarda tal como está: cada archivo se sustituye de una vez, así que nunca se lee a medias.
 const FOLDERS: [&str; 3] = ["claves", "buzones", "google"];
-const LOOSE: [&str; 2] = ["agents.enc", "ia.enc"];
+const LOOSE: [&str; 3] = ["agents.enc", "ia.enc", "whatsapp.enc"];
 const FILES: &str = "project-files";
 /// Las últimas que no se borran nunca, por antiguas que sean.
 const KEEP: usize = 3;

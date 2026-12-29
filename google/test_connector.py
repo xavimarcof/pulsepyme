@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import connector as K
 from connector import Connector, Failure, classify
+from calendario_falso import Calendario
 from cryptography.fernet import Fernet
 
 ORIGIN = "https://crm.example"
@@ -1744,6 +1745,147 @@ def memory_child(folder):
     # VmHWM es el máximo de este proceso; ru_maxrss arrastraría el del proceso de pruebas que lo lanzó.
     peak = re.search(r"VmHWM:\s+(\d+) kB", Path("/proc/self/status").read_text())
     print(json.dumps(dict(maxrss_kb=int(peak[1]) if peak else resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, **seen)), flush=True)
+
+
+# ───────────────────────── El calendario de cada persona ─────────────────────────
+
+class Agenda(unittest.TestCase):
+    """Un conector con su carpeta y un Google Calendar falso."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="pul-google-cal-")
+        self.g, self.key = Calendario(), Fernet.generate_key()
+        self.c = Connector(Path(self.tmp.name), ORIGIN, self.key, self.g)
+        self.ask("client_set", **CLIENT)
+
+    def tearDown(self): self.tmp.cleanup()
+
+    def ask(self, op, **kw):
+        return self.c.process(dict(v=2, op=op, **kw))
+
+    def bad(self, wanted, op, **kw):
+        with self.assertRaises(Failure) as e: self.ask(op, **kw)
+        self.assertEqual(str(e.exception), wanted)
+
+    def link(self, user=7, email="ana@correo.example", **kw):
+        state, code = self.g.consent(self.ask("cal_start", user=user, session="s1")["url"], email, **kw)
+        return self.ask("finish", state=state, code=code, session="s1", calendar=True)
+
+    def put(self, uid="seg-1", ident="abc123", **kw):
+        item = dict(id=ident, uid=uid, title="Llamada · Marta: precio", place="", start="2030-01-02T09:00:00Z", end="2030-01-02T09:30:00Z", new=True, note="nota")
+        return self.ask("cal_push", user=7, items=[dict(item, **kw)])["done"][0]
+
+    def test_conectar_pide_solo_su_calendario(self):
+        url = self.ask("cal_start", user=7, session="s1")["url"]
+        q = parse_qs(urlsplit(url).query)
+        self.assertEqual(set(q["scope"][0].split()), {K.SCOPE + "calendar.app.created", "openid", "email"})
+        self.assertTrue(q["state"][0].startswith("cal_") and len(q["state"][0]) == 43 and "login_hint" not in q)
+        self.assertEqual(self.link(), dict(address="ana@correo.example", calendar=True))
+        self.assertEqual(self.ask("cal_links")["links"], [dict(user=7, google="ana@correo.example", state="ok")])
+        self.assertEqual(self.ask("accounts")["accounts"], [], "no es un buzón")
+        for f in Path(self.tmp.name).iterdir(): self.assertNotIn(b"refresco", f.read_bytes())
+
+    def test_un_calendario_no_acaba_de_buzon_ni_al_reves(self):
+        state, code = self.g.consent(self.ask("cal_start", user=7, session="s1")["url"], "ana@correo.example")
+        self.bad("state", "finish", state=state, code=code, session="s1")
+        state, code = self.g.consent(self.ask("cal_start", user=7, session="s1")["url"], "ana@correo.example")
+        self.bad("state", "finish", state=state, code=code, session="otra", calendar=True)
+        with self.assertRaises(Failure) as e: self.link(scopes=["openid", "email"])
+        self.assertEqual(str(e.exception), "scope")
+        self.assertEqual(self.ask("cal_links")["links"], [])
+        for user in (0, -1, "7", True, None): self.bad("invalid", "cal_start", user=user, session="s1")
+        self.bad("account", "cal_pull", user=7)
+
+    def test_escribir_leer_y_no_repetir(self):
+        self.link()
+        first = self.ask("cal_pull", user=7, title="Taller", zone="Europe/Madrid")
+        self.assertEqual((first["events"], first["whole"], self.g.of("ana@correo.example")[0]["name"]), ([], True, "Taller"))
+        tag = self.put()["etag"]
+        self.assertTrue(tag)
+        self.assertTrue(self.put()["ok"], "si se perdió la respuesta, se escribe encima")
+        self.assertEqual(len(self.g.live("ana@correo.example")), 1)
+        got = self.ask("cal_pull", user=7, cursor=first["cursor"])
+        self.assertEqual([(e["uid"], e["title"], e["start"], e["gone"]) for e in got["events"]], [("seg-1", "Llamada · Marta: precio", "2030-01-02T09:00:00Z", False)])
+        self.assertFalse(got["whole"])
+        self.assertEqual(self.ask("cal_pull", user=7, cursor=got["cursor"])["events"], [])
+        # Cambiar con una marca vieja no pisa lo que ha cambiado la persona.
+        self.g.move("ana@correo.example", "Marta", location="Bar")
+        self.assertEqual(self.put(new=False, etag=tag), dict(ok=False, error="conflict"))
+        self.assertTrue(self.put(new=False, etag="", start="", end="", day="2030-01-02", until="2030-01-03")["ok"])
+        event = self.g.live("ana@correo.example")[0]
+        self.assertEqual({k: v for k, v in event["start"].items() if v}, {"date": "2030-01-02"})
+        self.assertEqual(event["description"], "nota", "lo que haya apuntado allí no se toca")
+        self.assertEqual(self.ask("cal_push", user=7, items=[dict(id="abc123", drop=True)])["done"], [dict(ok=True, etag="")])
+        self.assertEqual(self.ask("cal_push", user=7, items=[dict(id="abc123", drop=True)])["done"], [dict(ok=True, etag="")])
+        self.assertTrue(self.put()["ok"], "una borrada se recupera")
+        self.assertEqual(self.g.live("ana@correo.example")[0]["status"], "confirmed")
+
+    def test_paginas_y_cursor_caducado(self):
+        self.link()
+        cursor = self.ask("cal_pull", user=7)["cursor"]
+        self.g.page = 2
+        for n in range(5): self.g.note("ana@correo.example", "Cita %d" % n, {"date": "2030-01-0%d" % (n + 1)}, {"date": "2030-01-0%d" % (n + 2)})
+        got = self.ask("cal_pull", user=7, cursor=cursor)
+        self.assertEqual(([e["title"][-1] for e in got["events"]], got["whole"]), (list("01234"), False))
+        self.g.floor = 10**6
+        got = self.ask("cal_pull", user=7, cursor=got["cursor"])
+        self.assertEqual((len(got["events"]), got["whole"]), (5, True))
+        self.g.note("ana@correo.example", "Suelta", {"date": "2030-01-01"}, {"date": "2030-01-02"}, recurringEventId="x")
+        self.g.note("ana@correo.example", "Cada lunes", {"date": "2030-01-01"}, {"date": "2030-01-02"}, recurrence=["RRULE:FREQ=WEEKLY"])
+        self.g.floor = 0
+        got = self.ask("cal_pull", user=7, cursor=got["cursor"])["events"]
+        self.assertEqual([(e["title"], e["repeats"]) for e in got], [("Cada lunes", True)])
+
+    def test_calendario_borrado_y_api_sin_activar(self):
+        self.link()
+        self.g.fault("/calendars", 403, "accessNotConfigured")
+        self.bad("disabled", "cal_pull", user=7)
+        cursor = self.ask("cal_pull", user=7)["cursor"]
+        self.g.calendars.clear()
+        self.bad("lost", "cal_pull", user=7, cursor=cursor)
+        self.assertEqual((self.ask("cal_pull", user=7, cursor=cursor)["whole"], len(self.g.calendars)), (True, 1))
+
+    def test_permiso_retirado_y_otra_aplicacion(self):
+        self.link()
+        self.ask("cal_pull", user=7)
+        self.g.revoke("ana@correo.example")
+        self.bad("auth", "cal_pull", user=7)
+        self.assertEqual(self.ask("cal_links")["links"][0]["state"], "reauth")
+        self.link()
+        self.ask("cal_pull", user=7)
+        self.assertEqual(len(self.g.calendars), 1, "vuelve a su calendario de antes")
+        self.link(email="otra@correo.example")
+        self.ask("cal_pull", user=7)
+        self.assertEqual(len(self.g.of("otra@correo.example")), 1)
+        self.ask("client_drop")
+        self.assertEqual(self.ask("cal_links")["links"][0]["state"], "reauth")
+
+    def test_desconectar_borra_solo_lo_suyo(self):
+        self.link()
+        self.link(user=8, email="leo@correo.example")
+        for user in (7, 8): self.ask("cal_pull", user=user)
+        self.g.fault("/calendars/", 503)
+        self.bad("network", "cal_off", user=7)
+        self.assertEqual(self.ask("cal_off", user=7), dict(cleared=True))
+        self.assertEqual((len(self.g.of("ana@correo.example")), len(self.g.of("leo@correo.example"))), (0, 1))
+        self.assertEqual([l["user"] for l in Connector(Path(self.tmp.name), ORIGIN, self.key, self.g).links], [8])
+        # Con el correo de la misma cuenta conectado no se retira el permiso: se llevaría los dos.
+        self.c.accounts.append(dict(email="leo@correo.example", refresh="r", scopes=[], state="ok", client=CLIENT["id"], added=0))
+        self.ask("cal_off", user=8)
+        self.assertFalse(any(g["revoked"] for g in self.g.refresh.values() if g["email"] == "leo@correo.example"))
+
+    def test_peticion_con_if_match_y_metodo(self):
+        seen = []
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_PATCH(h):
+                seen.append((h.command, h.headers.get("If-Match")))
+                h.send_response(200)
+                h.end_headers()
+                h.wfile.write(b"{}")
+            def log_message(self, *a): pass
+        with http.server.HTTPServer(("127.0.0.1", 0), H) as server:
+            threading.Thread(target=server.handle_request, daemon=True).start()
+            K.request("http://127.0.0.1:%d/" % server.server_port, {"a": 1}, "t", method="PATCH", match='"3"')
+        self.assertEqual(seen, [("PATCH", '"3"')])
 
 
 if __name__ == "__main__":

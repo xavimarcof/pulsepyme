@@ -47,13 +47,19 @@ fn state(url: &str, last: Option<&Last>, waiting: usize) -> String {
             )
         }
     };
+    let failing = last.is_some_and(|l| l.fails > 0);
     let again = last.filter(|l| l.fails > 0 && l.next > org::now());
     let again = again.and_then(|l| local(l.next)).map_or_else(
         || "Se vuelve a intentar enseguida".into(),
         |t| format!("Próximo intento, a las {}", t.format("%H:%M")),
     );
     let queue = match waiting {
-        0 => String::new(),
+        // Lo que acaba de pasar no está ni en la cola: se busca cada poco.
+        0 => "<p class=fine>Lo que pasa en el CRM tarda hasta un minuto en salir.</p>".into(),
+        1 if !failing => "<p>Hay 1 aviso en camino. Sale en menos de un minuto.</p>".into(),
+        n if !failing => {
+            format!("<p>Hay {n} avisos en camino. Salen en los próximos minutos.</p>")
+        }
         1 => format!("<p>Hay 1 aviso esperando. {again}, y así durante tres días.</p>"),
         n => format!("<p>Hay {n} avisos esperando. {again}, y así durante tres días.</p>"),
     };

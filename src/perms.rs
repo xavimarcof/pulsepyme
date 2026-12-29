@@ -158,6 +158,7 @@ catalog!(M, MODULES, NM, {
     CorreoProgramado = "correo_programado",
     CorreoCuentas = "correo_cuentas",
     CorreoReglas = "correo_reglas",
+    Whatsapp = "whatsapp",
     Datos = "datos",
     Usuarios = "usuarios",
     Roles = "roles",
@@ -799,6 +800,28 @@ pub const INFO: [Info; NM] = [
         needs: &[],
     },
     Info {
+        m: M::Whatsapp,
+        label: "WhatsApp",
+        group: "Comunicación",
+        hint: "Conversaciones por el número de WhatsApp de la empresa. Las de un teléfono que no está en ninguna ficha las ve solo quien alcanza toda la empresa.",
+        scoped: true,
+        acts: &[
+            (
+                A::Ver,
+                "Leer las conversaciones de las fichas que puede ver, y sus archivos.",
+            ),
+            (
+                A::Enviar,
+                "Contestar, empezar conversaciones y decir de qué ficha son.",
+            ),
+            (
+                A::Eliminar,
+                "Borrar una conversación entera, con sus archivos.",
+            ),
+        ],
+        needs: &[],
+    },
+    Info {
         m: M::Datos,
         label: "Importación y exportación",
         group: "Administración",
@@ -1345,6 +1368,7 @@ pub const TEMPLATES: [Template; 12] = [
             (M::CorreoProgramado, "VC", ALL),
             (M::CorreoCuentas, "V", ALL),
             (M::CorreoReglas, "V", ALL),
+            (M::Whatsapp, "VNX", ALL),
             (M::Datos, "VIO", ALL),
             (M::Usuarios, "V", ALL),
             (M::Equipos, "V", ALL),
@@ -1379,6 +1403,7 @@ pub const TEMPLATES: [Template; 12] = [
             (M::CorreoRespuestas, "VN", ALL),
             (M::CorreoReenvios, "VN", ALL),
             (M::CorreoProgramado, "VC", ALL),
+            (M::Whatsapp, "VN", OWN),
             (M::Datos, "VO", ALL),
         ],
         hidden: &[],
@@ -1480,6 +1505,7 @@ pub const TEMPLATES: [Template; 12] = [
             (M::BuzonLectura, "VD", ALL),
             (M::BuzonPersonal, "V", ALL),
             (M::CorreoRespuestas, "VN", ALL),
+            (M::Whatsapp, "VN", ALL),
         ],
         hidden: &[Field::Fiscal],
     },
@@ -1604,6 +1630,8 @@ const SEND: Need = Need::Any(&[
 ]);
 /// Quien pone el formulario de la web y los avisos a otros programas.
 const CONNECT: Need = Need::Any(&[(M::Integraciones, A::Configurar)]);
+/// Quien ve conversaciones de WhatsApp.
+const CHAT: Need = Need::Any(&[(M::Whatsapp, A::Ver)]);
 /// Quien ve la agenda.
 const AGENDA: Need = Need::Any(&[(M::Agenda, A::Ver)]);
 const MAILBOX: Need = Need::Any(&[(M::CorreoCuentas, A::Configurar), (M::Buzon, A::Configurar)]);
@@ -1657,6 +1685,8 @@ const RULES: &[Rule] = &[
     ),
     get("/crm/agenda/calendario", AGENDA, M::Mando),
     post("/crm/agenda/calendario", AGENDA, M::Mando),
+    get("/crm/agenda/google", AGENDA, M::Mando),
+    post("/crm/agenda/google", AGENDA, M::Mando),
     get("/crm/f/*", CONTACT, M::Presupuestos),
     // El manejador exige además ser la persona propietaria.
     get("/crm/f/*/borrar", START, M::Presupuestos),
@@ -1798,6 +1828,21 @@ const RULES: &[Rule] = &[
         Need::Any(&[(M::Facturacion, A::Ver)]),
         M::Facturacion,
     ),
+    get("/crm/whatsapp", CHAT, M::Mando),
+    post(
+        "/crm/whatsapp",
+        Need::Any(&[(M::Whatsapp, A::Enviar)]),
+        M::Mando,
+    ),
+    // Cada operación de la conversación comprueba además su ficha y su permiso.
+    get("/crm/whatsapp/*", CHAT, M::Mando),
+    post("/crm/whatsapp/*", CHAT, M::Mando),
+    get("/crm/whatsapp/*/*", CHAT, M::Mando),
+    post(
+        "/crm/whatsapp/*/archivo",
+        Need::Any(&[(M::Whatsapp, A::Enviar)]),
+        M::Mando,
+    ),
     get("/crm/mando", Need::Any(&[(M::Mando, A::Ver)]), M::Mando),
     // Cada operación del panel se autoriza en `dashboard::apply`.
     post("/crm/mando", Need::Open, M::Mando),
@@ -1928,6 +1973,8 @@ const RULES: &[Rule] = &[
     post("/crm/ajustes/formulario", CONNECT, M::Mando),
     get("/crm/ajustes/avisar", CONNECT, M::Mando),
     post("/crm/ajustes/avisar", CONNECT, M::Mando),
+    get("/crm/ajustes/whatsapp", CONNECT, M::Mando),
+    post("/crm/ajustes/whatsapp", CONNECT, M::Mando),
     post("/crm/ajustes/integraciones", MAILBOX, M::Mando),
     get("/crm/ajustes/integraciones/retorno", MAILBOX, M::Mando),
     post("/crm/ajustes/integraciones/retorno", MAILBOX, M::Mando),
@@ -1954,7 +2001,8 @@ const RULES: &[Rule] = &[
         Need::Any(&[(M::Agentes, A::Configurar)]),
         M::Mando,
     ),
-    get("/crm/ajustes/correo/google/retorno", MAILBOX, M::Mando),
+    // Vuelven aquí el correo y el calendario de cada persona. No hace nada: quien canjea es el formulario.
+    get("/crm/ajustes/correo/google/retorno", Need::Open, M::Mando),
     post("/crm/ajustes/correo/google", MAILBOX, M::Mando),
     get("/crm/buzon", MAIL, M::Mando),
     get("/crm/buzon/lista", MAIL, M::Mando),

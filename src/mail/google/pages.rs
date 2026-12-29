@@ -43,6 +43,11 @@ fn notice(text: &str) -> Response {
     Redirect::to(&format!("/crm/ajustes/correo?aviso={q}")).into_response()
 }
 pub async fn callback(Query(a): Query<Action>) -> Response {
+    // Google solo admite una dirección de vuelta por aplicación registrada: vale para el correo y para el
+    // calendario de cada persona.
+    if let Some(page) = calendario::google::returned(&a.code, &a.state, &a.error) {
+        return page;
+    }
     integraciones::returned(
         &a.code,
         &a.state,
@@ -50,6 +55,10 @@ pub async fn callback(Query(a): Query<Action>) -> Response {
         "/crm/ajustes/correo/google",
         &format!("<input type=hidden name=op value={}>", GoogleOp::Finish),
         "Si Google decía que la aplicación está en pruebas o que tu organización la ha bloqueado, revísalo en Ajustes → Integraciones → Google y vuelve a intentarlo.",
+        &integraciones::Trip {
+            what: "el buzón",
+            back: "/crm/ajustes/correo",
+        },
     )
 }
 pub async fn action(State(db): State<Db>, headers: HeaderMap, Form(a): Form<Action>) -> Response {

@@ -48,7 +48,7 @@ La empresa ordena hasta seis proveedores. Contesta el primero que puede.
 | No responde (`network`) | A los 2 minutos |
 | Respuesta que no se entiende (`format`) | En la siguiente: no hay pausa |
 
-La hora que dice el proveedor se respeta entre 30 segundos y 6 horas: puede haberse recargado antes. Las pausas acaban también al probar la conexión con éxito o al cambiar la clave. El orden, las pausas y las claves están en `ia.enc`, cifrado con `claves/pulsepyme-agents`.
+La hora que dice el proveedor se respeta entre 30 segundos y 6 horas: puede haberse recargado antes. Las pausas acaban también al probar la conexión con éxito o al cambiar la clave. El orden, las pausas y las claves están en `ia.enc`, cifrado con `claves/pulsepyme-agents`. El cofre (`vault.rs`) es el mismo que guarda las claves de WhatsApp.
 
 Los proveedores no se ponen de acuerdo en cómo decir que no. OpenAI contesta 429 sin saldo; Anthropic, 400; Perplexity, 401; OpenRouter puede dar un error con un 200. Las excepciones están en `fallos.rs`.
 
@@ -99,7 +99,7 @@ Lo que suele salir mal:
 - **Qwen** tiene una clave por región. Otra dirección solo se admite si acaba como diga `zona`.
 - **Las listas largas vienen por páginas.** Se pide la mayor.
 
-Las tarjetas «Próximamente» (calendarios, WhatsApp) no tienen nada detrás.
+Las tarjetas «Próximamente» (calendario de Microsoft, facturación) no tienen nada detrás.
 
 ## Las pruebas
 

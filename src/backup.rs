@@ -28,6 +28,9 @@ struct Snapshot {
     audit: u64,
     /// Cuántas cuentas, mensajes, envíos y ajustes del correo van al final, uno por línea.
     mail: mail::store::Saved,
+    /// Conversaciones, mensajes y archivos de WhatsApp: los últimos de todos. Las copias de antes no lo traen.
+    #[serde(default)]
+    whatsapp: u64,
 }
 fn snapshot(db: &Database, mail: mail::store::Saved) -> Res<Snapshot> {
     // The server runs on a single thread and no writes interleave before the first await.
@@ -36,6 +39,7 @@ fn snapshot(db: &Database, mail: mail::store::Saved) -> Res<Snapshot> {
     Ok(Snapshot {
         version: FORMAT,
         mail,
+        whatsapp: whatsapp::size(&db.begin_read().map_err(err)?)?,
         org,
         avatars,
         audit,
@@ -139,6 +143,10 @@ pub(crate) async fn send(db: &Database, stream: &mut tokio::net::UnixStream) -> 
     for line in letters.metas()? {
         stream.write_all(b"\n").await.map_err(err)?;
         stream.write_all(line.as_bytes()).await.map_err(err)?;
+    }
+    for line in whatsapp::backup(&tx)? {
+        stream.write_all(b"\n").await.map_err(err)?;
+        stream.write_all(line?.as_bytes()).await.map_err(err)?;
     }
     Ok(())
 }
@@ -246,6 +254,13 @@ fn restore_into(created: &mut bool, letters: &mut bool) -> Res<()> {
         if store.reader()?.saved()? != data.mail {
             return Err("Correo restaurado incorrectamente".into());
         }
+        whatsapp::restore(
+            &tx,
+            (0..data.whatsapp).map(|_| {
+                let line = lines.next().ok_or("Copia de WhatsApp incompleta")?;
+                line.map_err(err)
+            }),
+        )?;
         if lines.next().is_some() {
             return Err("Datos inesperados".into());
         }

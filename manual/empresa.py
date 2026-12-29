@@ -13,6 +13,8 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "tests/correo"), str(RAIZ / "tests/permisos"), str(RAIZ / "tests/integraciones")]
 from arnes import Correo  # noqa: E402
 from demo import D, OWNER, dia, login, _ok  # noqa: E402
+from marco import pedir  # noqa: E402
+from meta_falso import CLAVE, CUENTA, SECRETO, TELEFONO, Meta, firma as sello, plantilla  # noqa: E402
 from prueba_envio import empresa, entrega, guarda, manda  # noqa: E402
 from prueba_rebotes import aviso  # noqa: E402
 from revision import PETICION, almacen, respuesta  # noqa: E402
@@ -158,6 +160,34 @@ def historia(c):
     hasta(lambda: any(m.get("returns") for m in almacen(c)["msgs"] if m["subject"] == "Presupuesto de la web"))
 
 
+def whatsapp(c):
+    """El número de la empresa conectado, con tres conversaciones: dos de clientes y una de alguien nuevo."""
+    meta = Meta("Estudio Demo")
+    meta.plantillas = [
+        plantilla("cita_confirmada", "Hola {{1}}, tu cita con nosotros es el {{2}}. Si no puedes venir, contesta a este mensaje."),
+        plantilla("presupuesto_enviado", "Hola {{1}}, te hemos mandado por correo el presupuesto que nos pediste. ¿Tienes alguna duda?"),
+        plantilla("novedades_del_mes", "Este mes, la revisión de tu web es gratis.", category="MARKETING"),
+    ]
+    meta.operario(c.exe, c.dir)
+    _ok(c.post("/ajustes/whatsapp", dict(op="guardar", phone=TELEFONO, waba=CUENTA, token=CLAVE, secret=SECRETO), who=OWNER), 303)
+
+    def llega(aviso):
+        cuerpo = json.dumps(aviso).encode()
+        assert pedir(c.sock, "POST", "/crm/hooks/whatsapp", {"content-type": "application/json", "x-hub-signature-256": sello(cuerpo)}, cuerpo)[0] == 200
+
+    fichas = {f["id"]: f for f in almacen(c)["cab"]["contacts"]}
+    tel = lambda i: "34" + re.sub(r"\D", "", fichas[i]["phone"])
+    hilo = lambda i: re.search(r"/crm/whatsapp/(\d+)#", c.get(f"/f/{i}").text)[1]
+    escribe = lambda de, nombre, texto, hace: llega(meta.aviso(**meta.mensaje(de, nombre, hace=hace, texto=texto)))
+    escribe(tel(1), "Marta F.", "Hola, ¿podemos pasar la reunión a la semana que viene?", 7200)
+    _ok(c.post("/whatsapp/" + hilo(1), dict(op="escribir", key="m1", text="Claro, Marta. ¿Te va bien el martes a las 10?")), 303)
+    llega(meta.aviso(statuses=[dict(id=meta.ultimo(), status="read")]))
+    escribe(tel(1), "Marta F.", "Perfecto, el martes a las 10.", 0)
+    c.get("/whatsapp/" + hilo(1))
+    escribe(tel(3), "Lucía", "Ya he mirado el presupuesto. ¿El precio lleva el IVA?", 300)
+    escribe("34699000111", "Óscar", "Buenas, ¿hacéis tiendas en línea?", 60)
+
+
 if __name__ == "__main__":
     destino = pathlib.Path(sys.argv[1]).resolve()
     destino.mkdir(parents=True, exist_ok=True)
@@ -168,6 +198,7 @@ if __name__ == "__main__":
     try:
         c.preparar()
         historia(c)
+        whatsapp(c)
         (destino / "demo.json").write_text(json.dumps(dict(c.datos, cuentas=c.ids, sesiones=dict(c.sessions), semillas=dict(c.seeds)), ensure_ascii=False, indent=1))
         print("Empresa del manual lista en", destino, flush=True)
         while not (destino / "parar").exists():

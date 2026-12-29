@@ -220,12 +220,13 @@ OPERACIONES = {
     "/crm/facturas/*": ("dashboard/facturas.rs", "FiscalOp", {}),
     "/crm/invitar/*/*": ("signing.rs", "InviteOp", {}),
 }
-PROPIO, EMPRESA, CORREO, DATOS = "es de la cuenta de quien lo pide", "es de toda la empresa y su permiso no tiene alcance", "bloque 21, con los buzones", "bloque 16, al importar, y 17, al deshacer"
+PROPIO, EMPRESA, CORREO, CHAT, DATOS = "es de la cuenta de quien lo pide", "es de toda la empresa y su permiso no tiene alcance", "bloque 21, con los buzones", "bloque 33, con sus conversaciones", "bloque 16, al importar, y 17, al deshacer"
 SIN_FICHA = {
-    **{x: PROPIO for x in ("/crm/acceso", "/crm/salir", "/crm/apariencia", "/crm/unirse/*", "/crm/cuenta", "/crm/cuenta/foto", "/crm/cuenta/acceso", "/crm/vista-previa", "/crm/ajustes/iphone", "/crm/agenda/calendario", "/crm/chat", "/crm/buzon/devueltos", "/crm/cuenta/movil", "/crm/nivel", "/crm/ayuda")},
-    **{x: EMPRESA for x in ("/crm/f/*/borrar", "/crm/ajustes/empresa", "/crm/ajustes/copias", "/crm/ajustes/ia/conectar", "/crm/datos/ejemplo", "/crm/estreno/*", "/crm/ajustes/control", "/crm/ajustes/formulario", "/crm/ajustes/avisar", "/crm/ajustes/correo", "/crm/ajustes/correo/reglas", "/crm/ajustes/correo/conectar", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/correo/google", "/crm/ajustes/integraciones",
+    **{x: PROPIO for x in ("/crm/acceso", "/crm/salir", "/crm/apariencia", "/crm/unirse/*", "/crm/cuenta", "/crm/cuenta/foto", "/crm/cuenta/acceso", "/crm/vista-previa", "/crm/ajustes/iphone", "/crm/agenda/calendario", "/crm/agenda/google", "/crm/chat", "/crm/buzon/devueltos", "/crm/cuenta/movil", "/crm/nivel", "/crm/ayuda")},
+    **{x: EMPRESA for x in ("/crm/f/*/borrar", "/crm/ajustes/empresa", "/crm/ajustes/copias", "/crm/ajustes/ia/conectar", "/crm/datos/ejemplo", "/crm/estreno/*", "/crm/ajustes/control", "/crm/ajustes/formulario", "/crm/ajustes/avisar", "/crm/ajustes/whatsapp", "/crm/ajustes/correo", "/crm/ajustes/correo/reglas", "/crm/ajustes/correo/conectar", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/correo/google", "/crm/ajustes/integraciones",
                             "/crm/ajustes/integraciones/retorno", "/crm/ajustes/ia", "/crm/ajustes/mcp", "/crm/ajustes/integraciones/*", "/crm/agentes", "/crm/ajustes/equipo", "/crm/ajustes/equipo/*", "/crm/ajustes/equipo/*/*", "/crm/ajustes/equipo/*/*/*")},
     **{x: CORREO for x in ("/crm/buzon/accion", "/crm/buzon/crm", "/crm/buzon/ia", "/crm/buzon/sincronizar", "/crm/buzon/preferencias", "/crm/buzon/busqueda", "/crm/buzon/borrador", "/crm/buzon/borrador/adjunto", "/crm/buzon/enviar", "/crm/buzon/salida/*")},
+    **{x: CHAT for x in ("/crm/whatsapp", "/crm/whatsapp/*", "/crm/whatsapp/*/archivo")},
     **{x: DATOS for x in ("/crm/datos/importar", "/crm/datos/i/*/*", "/crm/datos/configuracion", "/crm/datos/lote/*/deshacer")},
 }
 
@@ -281,6 +282,7 @@ LECTURAS_SIN_FICHA = {
     **{x: PROPIO for x in ("/crm/unirse/*", "/crm/ayuda/*", "/crm/datos/i/*/*", "/crm/datos/i/*/fila/*", "/crm/buzon/salida/*/a/*")},
     **{x: EMPRESA for x in ("/crm/f/*/borrar", "/crm/ajustes/copias/*", "/crm/estreno/*", "/crm/app/*", "/crm/avatar/*", "/crm/datos/plantilla/*", "/crm/ajustes/correo/cuenta/*", "/crm/ajustes/correo/retirar/*", "/crm/ajustes/integraciones/*", "/crm/ajustes/equipo/*", "/crm/ajustes/equipo/*/*", "/crm/ajustes/equipo/*/*/*")},
     **{x: CORREO for x in ("/crm/buzon/m/*", "/crm/buzon/m/*/marco", "/crm/buzon/m/*/imprimir", "/crm/buzon/m/*/a/*", "/crm/buzon/m/*/i/*", "/crm/buzon/m/*/original")},
+    **{x: CHAT for x in ("/crm/whatsapp/*", "/crm/whatsapp/*/*")},
     **{x: DATOS for x in ("/crm/datos/lote/*", "/crm/datos/lote/*/deshacer", "/crm/datos/lote/*/*")},
 }
 

@@ -2,6 +2,17 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.8
+
+- WhatsApp de la empresa, por la conexión oficial de Meta. Lo que escribe un cliente sale en su ficha y se le contesta desde ahí, con fotos y documentos, y se ve si lo ha leído. Pasadas 24 horas de su último mensaje se empieza con una plantilla. Cada conversación la ve quien lleva a ese contacto. Hace falta un número que no esté en la aplicación del móvil, y los mensajes los cobra Meta.
+- Google Calendar, en los dos sentidos. Cada persona conecta el suyo: lo que apunta en el CRM sale allí, y lo que mueve, cambia o borra allí se cambia aquí. El CRM crea su propio calendario y no ve los demás.
+- Al exportar se puede elegir de quién son los datos y en qué estado están.
+- El asistente prepara el Excel que le pidas, como «los clientes de Marta». A la IA no se le mandan los datos.
+- La pantalla de los avisos a otros programas dice que tardan hasta un minuto, y cuántos están en camino.
+- Desde un presupuesto aceptado se abre su ficha fiscal con un botón.
+
+WhatsApp y Google Calendar se han probado con servicios simulados, todavía no con cuentas reales. Si los usas y algo no va, abre una incidencia.
+
 ## 0.1.0-beta.7
 
 - Antes de añadir la agenda a tu calendario se ve cuántas citas saldrían, y se avisa si iba a salir vacío. A quien no lleva ninguna ficha se le propone ver todas las que ve en la agenda.

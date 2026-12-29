@@ -16,7 +16,7 @@
    502:'El aviso no ha podido salir. Inténtalo dentro de un rato.'
  };
  const request=async(op,sub)=>{
-   const topics=[0,1,2].map(i=>boxes.some(b=>+b.value===i&&b.checked));
+   const topics=[0,1,2,3].map(i=>boxes.some(b=>+b.value===i&&b.checked));
    const mine=whose.some(r=>r.value==='mio'&&r.checked);
    const response=await fetch('/crm/ajustes/iphone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,sub:sub.toJSON(),topics,mine})});
    if(!response.ok)throw Error(WHY[response.status]||'No se pudo completar la operación. '+OFF);
@@ -42,7 +42,7 @@
      const result=await request('status',sub);
      active=result.active;
      if(active){
-       boxes.forEach(b=>b.checked=result.topics[+b.value]);
+       boxes.forEach(b=>b.checked=result.topics[+b.value]===true);
        whose.forEach(r=>r.checked=(r.value==='mio')===result.mine);
      }
    }

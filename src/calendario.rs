@@ -12,6 +12,7 @@ use perms::{A, M};
 use sha2::Sha256;
 use std::fmt::Write;
 
+pub mod google;
 mod pages;
 pub use pages::{HERE, change, file, page};
 
@@ -139,29 +140,57 @@ fn events(db: &Database, who: Arc<perms::Grant>, feed: &Feed) -> Res<Vec<Event>>
     let today = Local::now().date_naive();
     let from = (today - Duration::days(BACK)).to_string();
     team::USER.sync_scope(team::Principal::User(who), || {
-        let mut events = vec![];
-        if team::can(M::Agenda, A::Ver) {
-            // Solo se leen las fichas que tienen algo de esas fechas.
-            for row in directory::visible(db)? {
-                if row.stage == Stage::Archived
-                    || *row.until < *from
-                    || !team::reach(M::Seguimientos, A::Ver, &row.assigned, &row.shared)
-                {
-                    continue;
-                }
-                let Ok(c) = contacts::find(db, row.id) else {
-                    continue;
-                };
-                let tasks = c.tasks.iter().filter(|t| !t.cancelled && t.date >= from);
-                events.extend(tasks.filter_map(|t| Event::of(&c, t, feed.bare)))
-            }
-        }
+        let mut events = each(db, &from, |c, t| Event::of(c, t, feed.bare))?;
         // Si no caben, los más cercanos.
         events.sort_by_key(|e| (e.day - today).num_days().abs());
         events.truncate(MOST);
         events.sort_by_key(|e| (e.day, e.start));
         Ok(events)
     })
+}
+/// Recorre las actividades que ve quien pregunta, sin las canceladas ni las de antes de `from`.
+fn each<T>(
+    db: &Database,
+    from: &str,
+    mut make: impl FnMut(&Contact, &Task) -> Option<T>,
+) -> Res<Vec<T>> {
+    let mut out = vec![];
+    if !team::can(M::Agenda, A::Ver) {
+        return Ok(out);
+    }
+    // Solo se leen las fichas que tienen algo de esas fechas.
+    for row in directory::visible(db)? {
+        if row.stage == Stage::Archived
+            || *row.until < *from
+            || !team::reach(M::Seguimientos, A::Ver, &row.assigned, &row.shared)
+        {
+            continue;
+        }
+        let Ok(c) = contacts::find(db, row.id) else {
+            continue;
+        };
+        let tasks = c.tasks.iter().filter(|t| !t.cancelled && *t.date >= *from);
+        out.extend(tasks.filter_map(|t| make(&c, t)))
+    }
+    Ok(out)
+}
+/// Lo que va delante del texto de una actividad: qué es y con quién.
+fn prefix(c: &Contact, t: &Task) -> String {
+    format!("{} · {}: ", t.slot().kind, c.name)
+}
+/// Cómo se titula una actividad en un calendario. `bare`, sin decir de quién ni de qué va.
+fn title(c: &Contact, t: &Task, bare: bool) -> String {
+    if bare {
+        t.slot().kind.to_string()
+    } else {
+        format!("{}{}", prefix(c, t), t.text)
+    }
+}
+/// Cuándo empieza y cuándo acaba, en hora universal.
+fn span(day: NaiveDate, time: NaiveTime, minutes: u16) -> Option<(NaiveDateTime, NaiveDateTime)> {
+    let at = Local.from_local_datetime(&day.and_time(time)).earliest()?;
+    let start = at.with_timezone(&Utc).naive_utc();
+    Some((start, start + Duration::minutes(minutes.max(1).into())))
 }
 /// Un seguimiento, como lo entiende un calendario.
 struct Event {
@@ -178,22 +207,13 @@ impl Event {
     fn of(c: &Contact, t: &Task, bare: bool) -> Option<Self> {
         let day = t.date.parse::<NaiveDate>().ok()?;
         let slot = t.slot();
-        let start = slot.time.and_then(|time: NaiveTime| {
-            let at = Local.from_local_datetime(&day.and_time(time)).earliest()?;
-            let start = at.with_timezone(&Utc).naive_utc();
-            Some((start, start + Duration::minutes(slot.minutes.max(1).into())))
-        });
-        let title = if bare {
-            slot.kind.to_string()
-        } else {
-            format!("{} · {}: {}", slot.kind, c.name, t.text)
-        };
+        let start = slot.time.and_then(|time| span(day, time, slot.minutes));
         Some(Self {
             uid: t.uid.clone(),
             revision: t.revision,
             day,
             start,
-            title: format!("{}{title}", if t.done { "✓ " } else { "" }),
+            title: format!("{}{}", if t.done { "✓ " } else { "" }, title(c, t, bare)),
             place: if bare {
                 String::new()
             } else {

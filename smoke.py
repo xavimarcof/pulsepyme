@@ -1,4 +1,4 @@
-import subprocess as sp,tempfile,os,json,time,pathlib,re,sys,types,urllib.parse
+import html,subprocess as sp,tempfile,os,json,time,pathlib,re,sys,types,urllib.parse
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'tests'))
 import acceso
 exe=os.environ.get('BIN') or os.path.abspath('target/release/pulsepyme')
@@ -408,6 +408,25 @@ with tempfile.TemporaryDirectory() as d:
   view=web('/chat?id=1')
   # Aún no hay ningún buzón: lo redactado se lee y se copia, y no hay botón que lo envíe.
   assert 'hace falta un buzón' in view and '&lt;/textarea&gt;&lt;script&gt;' in view and 'Revisar y enviar' not in view
+  # Un archivo lo prepara el CRM: el modelo solo dice cuál, y la lista no le llega.
+  t,got=answers(json.dumps(dict(tipo='exportar',datos='clientes',responsable='nadie',estado='Lead',query='tipo=facturas')))
+  assert web('/chat','id=0&q=Un+Excel+con+los+leads+de+nadie')=='303'
+  t.join(2)
+  # No hay ninguno: se dice, y no se ofrece descargar un archivo vacío.
+  view=web('/chat')
+  assert '0 registros' in view and 'Sin responsable' in view and 'exportar/archivo' not in view
+  t,got=answers(json.dumps(dict(tipo='exportar',datos='clientes',responsable='nadie',query='tipo=facturas')))
+  assert web('/chat','id=0&q=Pues+todos+los+de+nadie')=='303'
+  t.join(2)
+  view=web('/chat')
+  link=html.unescape(re.search("href='/crm(/datos/exportar/archivo[^']+)'",view)[1])
+  assert link=='/datos/exportar/archivo?tipo=clientes&quien=nadie&formato=xlsx' and '1 registro<' in view
+  t,got=answers(json.dumps(dict(tipo='exportar',datos='clientes',responsable='Fulano')))
+  assert web('/chat','id=0&q=Los+de+Fulano')=='303'
+  t.join(2)
+  assert 'nadie' in asked(got) and 'a nombre de «Fulano»' in web('/chat') and 'exportar/archivo' not in web('/chat')
+  assert "name=estado" in web('/datos/exportar?tipo=clientes')
+  assert web('/chat','id=0&clear=yes')=='303'
   assert web('/chat','id=1&clear=yes')=='303'
   assert 'hace falta un buzón' not in web('/chat?id=1')
   # Sin nadie al otro lado se dice, y el proveedor queda en pausa hasta que se le quita.

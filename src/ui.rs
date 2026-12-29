@@ -287,9 +287,9 @@ pub fn may_post(path: &str) -> bool {
 }
 /// Contadores que requieren acción: seguimientos hasta hoy, propuestas por revisar y correo sin analizar.
 /// Cada uno cuenta solo lo que la persona puede ver.
-fn counts() -> (usize, usize, usize) {
+fn counts() -> (usize, usize, usize, usize) {
     let Some(db) = store::DB.get() else {
-        return (0, 0, 0);
+        return (0, 0, 0, 0);
     };
     let (due, review) = directory::COUNTS.try_with(|v| *v).unwrap_or_else(|_| {
         directory::visible(db)
@@ -298,11 +298,11 @@ fn counts() -> (usize, usize, usize) {
     });
     // Correos sin leer en la bandeja de entrada de los buzones que la persona ve.
     let mail = mail::unread(db);
-    (due, review, mail)
+    (due, review, mail, whatsapp::unread(db))
 }
 fn groups() -> Vec<(&'static str, Vec<Item>)> {
     use perms::{A, M};
-    let (due, review, mail) = counts();
+    let (due, review, mail, chats) = counts();
     let mut g = vec![
         (
             "Principal",
@@ -355,7 +355,10 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
         ),
         (
             "Comunicación",
-            vec![item("/crm/buzon", "Bandeja", "inbox").count(mail)],
+            vec![
+                item("/crm/buzon", "Bandeja", "inbox").count(mail),
+                item(whatsapp::HERE, "WhatsApp", "message-square").count(chats),
+            ],
         ),
         (
             "Configuración",
@@ -377,6 +380,10 @@ fn groups() -> Vec<(&'static str, Vec<Item>)> {
     // Los módulos sin acceso desaparecen de la navegación.
     for (_, items) in &mut g {
         items.retain(|i| allowed(i.href));
+        // El de WhatsApp sale cuando hay algo que ver: sin conectar solo sería una pantalla vacía.
+        items.retain(|i| {
+            i.href != whatsapp::HERE || store::DB.get().is_some_and(|db| whatsapp::used(db))
+        });
     }
     g.retain(|(_, items)| !items.is_empty());
     g
@@ -449,7 +456,7 @@ pub fn more(fields: &str, filled: bool) -> String {
 fn active(url: &str) -> &'static str {
     let (path, query) = url.split_once('?').unwrap_or((url, ""));
     let path = path.trim_end_matches('/');
-    const EXACT: [&str; 19] = [
+    const EXACT: [&str; 20] = [
         "/crm/agenda",
         "/crm/revisar",
         "/crm/contactos",
@@ -464,6 +471,7 @@ fn active(url: &str) -> &'static str {
         "/crm/equipo-ia",
         "/crm/agentes",
         "/crm/buzon",
+        "/crm/whatsapp",
         "/crm/ajustes/empresa",
         "/crm/ajustes/equipo",
         "/crm/ajustes/automatizaciones",
@@ -498,6 +506,8 @@ fn active(url: &str) -> &'static str {
         ("/crm/ajustes/integraciones", "/crm/ajustes/integraciones"),
         ("/crm/ajustes/formulario", "/crm/ajustes/integraciones"),
         ("/crm/ajustes/avisar", "/crm/ajustes/integraciones"),
+        ("/crm/ajustes/whatsapp", "/crm/ajustes/integraciones"),
+        ("/crm/whatsapp/", "/crm/whatsapp"),
         ("/crm/ajustes", "/crm/ajustes"),
         ("/crm/mando", "/crm"),
     ] {

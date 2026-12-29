@@ -19,6 +19,7 @@ pub(crate) async fn serve() -> Fallible<()> {
     // pendientes y, solo si está autorizada, la sincronización periódica).
     mail::init()?;
     ia::init();
+    whatsapp::init();
     tokio::spawn(mail::sync::run(db.clone()));
     let hub = bots::Hub::open()?;
     let remote = remote(&db, &access, &hub);
@@ -47,6 +48,8 @@ fn background(db: &Db, hub: &Arc<bots::Hub>) {
         tokio::spawn(iphone::monitor(db.clone()));
     }
     tokio::spawn(avisar::monitor(db.clone()));
+    tokio::spawn(whatsapp::monitor(db.clone()));
+    tokio::spawn(calendario::google::monitor(db.clone()));
     tokio::spawn(bots::scheduler(hub.clone(), db.clone()));
 }
 
@@ -111,6 +114,12 @@ fn private(cfg: Config, db: &Db, access: Arc<auth::Access>, hub: Arc<bots::Hub>)
         .layer(axum::middleware::from_fn_with_state((cfg, access), guard));
     let hooks = Router::new()
         .route("/crm/hooks/{id}", post(bots::hook))
+        .route(
+            "/crm/hooks/whatsapp",
+            get(whatsapp::knock)
+                .post(whatsapp::hook)
+                .layer(axum::extract::DefaultBodyLimit::max(whatsapp::HOOK_LIMIT)),
+        )
         .route("/crm/calendario/{archivo}", get(calendario::file))
         .route(
             "/crm/formulario/{marca}",
@@ -171,6 +180,12 @@ fn sales() -> Router<Db> {
                 .post(calendario::change)
                 .layer(axum::extract::DefaultBodyLimit::max(1024)),
         )
+        .route(
+            "/agenda/google",
+            get(calendario::google::whose)
+                .post(calendario::google::act)
+                .layer(axum::extract::DefaultBodyLimit::max(16 << 10)),
+        )
         .route("/invitar/{id}/{i}", post(signing::invite))
         .route("/documentos", get(work::documents))
         .route("/contratos", get(work::contracts))
@@ -183,6 +198,19 @@ fn sales() -> Router<Db> {
         .route("/catalogo", get(web::catalog))
         .route("/pdf/{id}/{idx}", get(web::pdf))
         .route("/f/{id}", get(web::detail))
+        .route("/whatsapp", get(whatsapp::list).post(whatsapp::act_all))
+        .route(
+            "/whatsapp/{id}",
+            get(whatsapp::page)
+                .post(whatsapp::act)
+                .layer(axum::extract::DefaultBodyLimit::max(128 << 10)),
+        )
+        .route(
+            "/whatsapp/{id}/archivo",
+            post(whatsapp::attach)
+                .layer(axum::extract::DefaultBodyLimit::max(whatsapp::FILE_LIMIT)),
+        )
+        .route("/whatsapp/{id}/{seq}", get(whatsapp::file))
         .route(
             "/f/{id}/borrar",
             get(contacts::erase::page).post(contacts::erase::act),
@@ -283,6 +311,12 @@ fn settings() -> Router<Db> {
             get(avisar::page)
                 .post(avisar::change)
                 .layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
+        .route(
+            "/ajustes/whatsapp",
+            get(whatsapp::setup_page)
+                .post(whatsapp::change)
+                .layer(axum::extract::DefaultBodyLimit::max(8192)),
         )
         .route("/ajustes/{area}", get(dashboard::section))
 }

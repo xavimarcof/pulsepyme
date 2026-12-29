@@ -77,7 +77,7 @@ cp.execFileSync('python3',['-B','tests/correo/revision.py'],{input:JSON.stringif
  de:'ana@example.org',asunto:'Consulta web',texto:'Soy Ana de Delta. Necesito presupuesto para una web.',categoria:'lead',resumen:'Solicitud de presupuesto para una página web.',
  propuesta:{nombre:'Ana',empresa:'Delta',prioridad:'alta',faltan:'Número de páginas y fecha de lanzamiento.',seguimiento:'Confirmar alcance de la web',asunto:'Tu proyecto web',
  respuesta:'Hola Ana, gracias por escribirnos. ¿Qué secciones necesitas para tu web y para cuándo te gustaría publicarla?'}}]})});
-for(const path of ['', '?new=1','/chat','/chat?id=1','/ajustes','/ajustes/mcp','/ajustes/correo','/ajustes/equipo','/contratos','/cobros','/proyectos','/ajustes/empresa','/ajustes/iphone','/ajustes/control','/ajustes/automatizaciones','/ajustes/objetivo','/agentes','/equipo-ia','/revisar','/f/2','/tablero','/informe','/catalogo','/buzon','/f/1','/p/1/0']){
+for(const path of ['', '?new=1','/chat','/chat?id=1','/ajustes','/ajustes/mcp','/ajustes/whatsapp','/ajustes/avisar','/agenda/calendario','/ajustes/correo','/ajustes/equipo','/contratos','/cobros','/proyectos','/ajustes/empresa','/ajustes/iphone','/ajustes/control','/ajustes/automatizaciones','/ajustes/objetivo','/agentes','/equipo-ia','/revisar','/f/2','/tablero','/informe','/catalogo','/buzon','/f/1','/p/1/0']){
  const r=await p.goto(origin+'/crm'+path);
  if(!r.ok()||p.url().includes('acceso'))throw Error(path+' '+r.status());
  await check(path===''?'inicio':path==='?new=1'?'nuevo':path.slice(1).replaceAll('/','-'));

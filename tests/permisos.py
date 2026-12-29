@@ -59,6 +59,8 @@ BLOQUES = [
     ("calendario", "29. La agenda en el calendario de cada persona: una dirección secreta y de solo lectura", "bloque_calendario"),
     ("formulario", "30. El formulario de la web: lo que llega de fuera entra en su sitio y no enseña nada", "bloque_formulario"),
     ("avisar", "31. Los avisos a otros programas: de cada cosa una vez, firmados y sin perderse", "bloque_avisar"),
+    ("google", "32. La agenda en Google Calendar: en los dos sentidos, sin repetir y sin perder nada", "bloque_google"),
+    ("whatsapp", "33. WhatsApp de la empresa: cada mensaje una vez, en su ficha y solo para quien la lleva", "bloque_whatsapp"),
 ]
 
 

@@ -178,6 +178,9 @@ pub struct Task {
 pub struct Action {
     #[serde(skip)]
     pub expected_revision: Option<u64>,
+    /// Por dónde llega el cambio, si no es por una pantalla. Se añade a lo que queda en el historial.
+    #[serde(skip)]
+    pub via: &'static str,
     pub tipo: String,
     pub hora: String,
     pub duracion: String,

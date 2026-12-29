@@ -166,6 +166,8 @@ impl Used {
             "/crm/tablero" => self.deals,
             "/crm/contratos" => self.contracts,
             "/crm/agentes" | "/crm/equipo-ia" => self.agents,
+            // Solo está en el menú si se usa.
+            "/crm/whatsapp" => true,
             _ => false,
         }
     }

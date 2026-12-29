@@ -84,6 +84,20 @@ Tres reglas que un operario no puede saltarse:
 
 `caps` dice qué puede cada cuenta (`flags`, `moves`, `archive`, `trash`, `spam`, `raw`, `attachments`…). Lo que no pueda se queda en el CRM, y la pantalla lo dice.
 
+### El calendario
+
+Solo el operario de Google. Va por persona y no por buzón: cada una puede conectar otra cuenta. `user` es su número en el CRM.
+
+| `op` | Petición | Respuesta |
+|---|---|---|
+| `cal_links` | — | `links:[{user,google,state}]` |
+| `cal_start` | `user, session` | La dirección de Google. Al volver, `finish` contesta `calendar:true` |
+| `cal_pull` | `user, cursor, title, zone` | `events, cursor, whole` (es la lista entera, no solo lo nuevo) |
+| `cal_push` | `user, items` (hasta 50) | `done:[{ok,etag}\|{ok:false,error}]`, en el mismo orden; lo que no cabe en el tiempo se queda fuera |
+| `cal_off` | `user, force?` | `cleared`: si se ha podido borrar de Google |
+
+El permiso es `calendar.app.created`: el operario crea un calendario y no ve ningún otro. Si la persona lo borra, `cal_pull` da `lost` una vez y el siguiente lo hace de nuevo.
+
 ## Conectar y retirar
 
 - **La contraseña pasa por el CRM una sola vez**, camino del operario, que la guarda cifrada. Lo que se está dando de alta caduca a la hora y solo lo ve la sesión que lo empezó.

@@ -144,6 +144,24 @@ impl Task {
             place: &s.place,
         }
     }
+    /// Lo que habría que mandar para dejarla como está: quien llama cambia solo lo suyo.
+    pub(crate) fn again(&self) -> Action {
+        let s = &self.schedule;
+        Action {
+            reference: self.uid.clone(),
+            date: self.date.clone(),
+            tipo: s.kind().to_string(),
+            hora: s.time.clone(),
+            duracion: if s.minutes == 0 {
+                String::new()
+            } else {
+                s.minutes.to_string()
+            },
+            lugar: s.place.clone(),
+            aviso: s.alert.to_string(),
+            ..Default::default()
+        }
+    }
     pub(crate) fn when(&self) -> String {
         let s = &self.schedule;
         let mut v = vec![s.kind().to_string(), ui::date(&self.date)];
@@ -194,6 +212,17 @@ impl Task {
     }
     pub(crate) fn order(&self) -> (&str, &str) {
         (&self.date, &self.schedule.time)
+    }
+}
+/// Una cita de todo el día no puede ser una llamada ni avisar unos minutos antes: pasa a ser un seguimiento
+/// que avisa por la mañana.
+pub(crate) fn fit(a: &mut Action) {
+    if a.hora.is_empty() {
+        a.duracion.clear();
+        a.tipo = Kind::FollowUp.to_string();
+        if Alert::parse(&a.aviso).is_some_and(|alert| alert.minutes() > 0) {
+            a.aviso.clear()
+        }
     }
 }
 /// El aviso de un seguimiento pendiente en el móvil, preparado para mirarlo a menudo.

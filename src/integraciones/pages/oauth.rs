@@ -1,8 +1,21 @@
 //! La salida hacia el inicio de sesión de un proveedor y la vuelta con su autorización.
 use super::*;
 
+/// Qué se está conectando, y adónde se vuelve si no se termina.
+pub(crate) struct Trip {
+    /// Como sigue a «conectar»: «el buzón».
+    pub what: &'static str,
+    pub back: &'static str,
+}
+const MAILBOX: Trip = Trip {
+    what: "el buzón",
+    back: "/crm/ajustes/correo",
+};
 /// Pantalla de salida hacia el inicio de sesión de un proveedor.
 pub fn leave(name: &str, logo: &str, url: &str) -> Response {
+    leave_with(name, logo, url, &MAILBOX)
+}
+pub(crate) fn leave_with(name: &str, logo: &str, url: &str, trip: &Trip) -> Response {
     // Aquí sí: es el botón «Conectar con…» que las guías de Google y Microsoft admiten.
     let mark = match logo {
         "gmail" | "workspace" | "google" => "google",
@@ -15,10 +28,16 @@ pub fn leave(name: &str, logo: &str, url: &str) -> Response {
         _ => name,
     };
     Html(web::settings_page(&format!(
-        "<style>{}{}</style><div class=wiz>{}<article class=card><p>{who} te pedirá que confirmes la dirección y los permisos del buzón. Cuando termines volverás al CRM para confirmar la conexión.</p><div class=wacts><a class=btn href='/crm/ajustes/correo'>Cancelar</a><a class='btn wleave' rel=noreferrer href='{}'>{}Continuar en {who}</a></div></article></div>",
+        "<style>{}{}</style><div class=wiz>{}<article class=card><p>{who} te pedirá que elijas la cuenta y que aceptes los permisos. Cuando termines volverás al CRM para confirmar la conexión.</p><div class=wacts><a class=btn href='{}'>Cancelar</a><a class='btn wleave' rel=noreferrer href='{}'>{}Continuar en {who}</a></div></article></div>",
         ui::MAIL.as_str(),
         CSS.as_str(),
-        ui::header("Conectar un buzón", &format!("Continúa en {who}"), "", ""),
+        ui::header(
+            &format!("Conectar {}", trip.what),
+            &format!("Continúa en {who}"),
+            "",
+            ""
+        ),
+        trip.back,
         esc(url),
         brand::logo(mark, 20),
     )))
@@ -39,6 +58,7 @@ pub async fn callback(Query(b): Query<Back>) -> Response {
         &format!("{PAGE}/retorno"),
         "",
         "Si tu empresa usa Microsoft 365 y la pantalla decía que hace falta la aprobación de un administrador, pídele que acepte los permisos de esta aplicación y vuelve a intentarlo.",
+        &MAILBOX,
     )
 }
 /// La cookie de sesión es SameSite=Strict: en la vuelta desde el proveedor no llega. Esta
@@ -52,7 +72,9 @@ pub(crate) fn returned(
     action: &str,
     field: &str,
     hint: &str,
+    trip: &Trip,
 ) -> Response {
+    let (what, back) = (trip.what, trip.back);
     let ok = error.is_empty()
         && !code.is_empty()
         && code.len() <= 8192
@@ -62,17 +84,17 @@ pub(crate) fn returned(
             .all(|c| c.is_ascii_alphanumeric() || b"-_".contains(&c));
     let inner = if ok {
         format!(
-            "<h1>Conectar el buzón</h1><p>Confirma solo si acabas de elegir la cuenta en la página de tu proveedor.</p><form action='{action}' method=post>{field}<input type=hidden name=state value='{}'><input type=hidden name=code value='{}'><button>Confirmar conexión</button></form><p><a href='/crm/ajustes/correo'>Cancelar</a></p>",
+            "<h1>Conectar {what}</h1><p>Confirma solo si acabas de elegir la cuenta en la página de tu proveedor.</p><form action='{action}' method=post>{field}<input type=hidden name=state value='{}'><input type=hidden name=code value='{}'><button>Confirmar conexión</button></form><p><a href='{back}'>Cancelar</a></p>",
             esc(state),
             esc(code)
         )
     } else {
         format!(
-            "<h1>Conexión sin terminar</h1><p>Se ha cancelado la autorización o el enlace no es válido. No se ha conectado nada.</p><p>{hint}</p><p><a href='/crm/ajustes/correo/conectar'>Volver a intentarlo</a></p>"
+            "<h1>Conexión sin terminar</h1><p>Se ha cancelado la autorización o el enlace no es válido. No se ha conectado nada.</p><p>{hint}</p><p><a href='{back}'>Volver a intentarlo</a></p>"
         )
     };
     Html(format!(
-        "<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name=referrer content=origin><title>Conectar el buzón</title><style>body{{font:17px/1.5 system-ui;color:#101828;background:#f7f8fa;padding:6vw;margin:0}}main{{max-width:28rem;margin:auto;background:#fff;padding:2rem;border-radius:16px}}button{{background:#0f3b32;color:#fff;min-height:44px;padding:0 1.2rem;border:0;border-radius:8px;font:inherit}}@media(prefers-color-scheme:dark){{body{{background:#0a0e1a;color:#eceff6}}main{{background:#111727}}button{{background:#eef1f8;color:#0f3b32}}a{{color:#8fd9c2}}}}</style><main>{inner}</main></html>"
+        "<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name=referrer content=origin><title>Conectar {what}</title><style>body{{font:17px/1.5 system-ui;color:#101828;background:#f7f8fa;padding:6vw;margin:0}}main{{max-width:28rem;margin:auto;background:#fff;padding:2rem;border-radius:16px}}button{{background:#0f3b32;color:#fff;min-height:44px;padding:0 1.2rem;border:0;border-radius:8px;font:inherit}}@media(prefers-color-scheme:dark){{body{{background:#0a0e1a;color:#eceff6}}main{{background:#111727}}button{{background:#eef1f8;color:#0f3b32}}a{{color:#8fd9c2}}}}</style><main>{inner}</main></html>"
     ))
     .into_response()
 }

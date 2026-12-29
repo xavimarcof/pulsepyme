@@ -320,6 +320,21 @@ pub(super) fn cards_near(db: &Database, key: &str, also: &[u64]) -> Res<Vec<Cont
         |_| true,
     )
 }
+/// La única ficha con ese teléfono, sin mirar los permisos de nadie. Si hay varias no se elige; las archivadas
+/// solo cuentan cuando no hay otra. `wa`: las cifras con su prefijo, sin nada más.
+pub(super) fn ringing(db: &Database, wa: &str) -> Res<Option<u64>> {
+    let key = search::phones(&[&format!("+{wa}")]);
+    let read = db.begin_read().map_err(err)?;
+    let rows = raw(db, &read, |r| {
+        !wa.is_empty() && !r.erased && r.phones.split(' ').any(|p| p == key)
+    })?;
+    let (old, live): (Rows, Rows) = rows.into_iter().partition(|r| r.stage == Stage::Archived);
+    let pick = if live.is_empty() { old } else { live };
+    Ok(match &pick[..] {
+        [one] => Some(one.id),
+        _ => None,
+    })
+}
 /// Las que tienen propuestas de la IA por revisar.
 pub(super) fn proposed(db: &Database) -> Res<Vec<Contact>> {
     subset(db, |r| r.review > 0 && r.visible(), team::sees)

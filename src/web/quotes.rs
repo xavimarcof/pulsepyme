@@ -59,8 +59,18 @@ fn actions(c: &Contact, q: &Quote, id: u64, idx: usize, way: &Way) -> String {
     } else {
         mail::write_link(id, &format!("Presupuesto {}", q.number), "btn")
     };
+    let bill =
+        if q.status == QuoteStatus::Accepted && team::on(perms::M::Facturacion, perms::A::Ver, c) {
+            format!(
+                "<a class=btn href='/crm/facturas/{}'>{}Ficha fiscal y facturación</a>",
+                esc(&q.number),
+                ui::icon("receipt-euro")
+            )
+        } else {
+            String::new()
+        };
     format!(
-        "<aside>{}{send}{download}{write}</aside>",
+        "<aside>{}{send}{download}{bill}{write}</aside>",
         ui::back(
             &format!("/crm/f/{id}"),
             &format!("Ficha de {}", esc(&c.name))

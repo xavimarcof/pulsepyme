@@ -59,7 +59,7 @@ enum Halt {
 }
 /// Solo se sale del CRM hacia el inicio de sesión de Google (o hacia el propio CRM en las
 /// pruebas, donde el conector es un simulador).
-fn trusted(url: &str) -> bool {
+pub(crate) fn trusted(url: &str) -> bool {
     let origin = env::var("CRM_ORIGIN").unwrap_or_default();
     url.starts_with("https://accounts.google.com/o/oauth2/v2/auth?")
         || (!origin.is_empty() && url.starts_with(&format!("{origin}{BACK}?")))

@@ -66,7 +66,7 @@ Es para quien pide que borres sus datos. Solo puede hacerlo quien tiene el rol d
 2. Lee qué se va a borrar y qué se queda.
 3. Escribe BORRAR y pulsa «Borrar para siempre».
 
-Se van la ficha, las notas, los seguimientos, los presupuestos, los contratos, los proyectos y sus correos.
+Se van la ficha, las notas, los seguimientos, los presupuestos, los contratos, los proyectos, sus correos y lo hablado por WhatsApp.
 
 - **Si tiene facturas registradas**, se quedan ellas, con sus cobros y sus datos fiscales, porque hay que guardarlas unos años. Cuántos, pregúntaselo a tu gestoría.
 - **Los correos** desaparecen del CRM y no vuelven a entrar, pero en tu buzón (Gmail, Outlook…) siguen: bórralos allí si hace falta. Los que se mandaron a varias personas se quedan.

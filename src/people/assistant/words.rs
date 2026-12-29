@@ -114,6 +114,7 @@ const MODULE_WORDS: &[(M, &[&str])] = &[
     (M::Agentes, &["agentes de ia", "agentes"]),
     (M::Asistente, &["asistente"]),
     (M::Buzon, &["buzon", "bandeja"]),
+    (M::Whatsapp, &["whatsapp"]),
     (M::Correo, &["correo electronico", "correos", "correo"]),
     (
         M::Datos,

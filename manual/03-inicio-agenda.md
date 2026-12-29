@@ -30,9 +30,26 @@ Va por fecha: vencidos, hoy, próximos 7 días y más adelante. «Completar» ci
 
 ![La agenda, con lo atrasado arriba](imagenes/agenda.webp)
 
-## Ver la agenda en tu calendario
-<!-- ruta: /crm/agenda/calendario | permiso: agenda.ver | palabras: google calendar, outlook, calendario del iphone, apple, mac, suscribirse, suscripcion, sincronizar calendario, ics, ical, enlazar calendario, mis citas en el movil | pantallas: /crm/agenda/calendario | preguntas: ¿Puedo ver la agenda en Google Calendar?; ¿Cómo la veo en el calendario del iPhone? -->
-Lo que tienes en la agenda se puede ver en el calendario que ya usas. Es solo para mirar: las citas se apuntan y se cambian en el CRM, y las que tengas en tu calendario no vienen aquí.
+## Conectar tu Google Calendar
+<!-- ruta: /crm/agenda/calendario | permiso: agenda.ver | palabras: google calendar, calendario de google, sincronizar calendario, sincronizacion, dos sentidos, bidireccional, conectar calendario, mis citas en el movil, citas de google, mover una cita en el movil | pantallas: /crm/agenda/google | preguntas: ¿Se puede conectar con Google Calendar?; ¿Si cambio una cita en Google se cambia aquí?; ¿El CRM ve mis otras citas? -->
+Lo que apuntas en el CRM sale en tu Google Calendar en un minuto, y lo que mueves, cambias o borras allí se cambia aquí. Cada persona conecta el suyo.
+
+1. En la agenda, pulsa «Verla en tu calendario».
+2. En «Google Calendar, en los dos sentidos», pulsa «Conectar con Google» y elige tu cuenta.
+
+Si dice que antes hay que dar de alta el CRM en Google, lo hace una sola vez quien lo administra, en **Ajustes → Integraciones**.
+
+El CRM crea en tu cuenta un calendario con el nombre de tu empresa y **solo ve ese**: tus demás citas no las lee. Para que algo de tu móvil entre en la agenda, apúntalo en ese calendario. Sale en la agenda, en «De tu Google Calendar, sin contacto», y pasa a la ficha cuando dices con quién es. Las citas que se repiten no se traen.
+
+- **Si borras una cita en Google**, aquí queda cancelada. Si desaparecen más de diez de golpe, se toma por un error y se vuelven a poner.
+- **Si cambias la misma en los dos sitios**, vale lo del CRM.
+- **«Desconectar»** borra de Google el calendario del CRM. En el CRM se queda todo.
+
+Lo que lleve el calendario queda también en los servidores de Google. Si no quieres que salgan los nombres de tus clientes, marca «Sin nombres ni textos: solo qué es y cuándo».
+
+## Ver la agenda en otro calendario
+<!-- ruta: /crm/agenda/calendario | permiso: agenda.ver | palabras: outlook, calendario del iphone, apple, mac, suscribirse, suscripcion, ics, ical, enlazar calendario | pantallas: /crm/agenda/calendario | preguntas: ¿Cómo la veo en el calendario del iPhone?; ¿Puedo ver la agenda en Outlook? -->
+Lo que tienes en la agenda se puede ver también en el calendario del iPhone, del Mac o de Outlook. Es solo para mirar: las citas se apuntan y se cambian en el CRM, y las que tengas en tu calendario no vienen aquí.
 
 1. En la agenda, pulsa «Verla en tu calendario» y después «Crear mi dirección».
 2. Pulsa el tuyo: «iPhone, iPad o Mac», «Google Calendar» o «Outlook.com». Si usas otro, copia la dirección y pégala donde deje suscribirse a un calendario.

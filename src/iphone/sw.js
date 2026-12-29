@@ -7,7 +7,8 @@ self.addEventListener('push',event=>{
    test:['Los avisos están activos en este dispositivo.','/crm/ajustes/iphone'],
    contact:['Hay novedades en tus contactos.','/crm#resumen'],
    task:['Tienes una actividad pendiente.','/crm/agenda'],
-   mail:['Hay novedades en tu correo del CRM.','/crm/buzon']
+   mail:['Hay novedades en tu correo del CRM.','/crm/buzon'],
+   chat:['Hay mensajes de WhatsApp sin leer.','/crm/whatsapp?ver=sin-leer']
  };
  const [body,path]=Object.hasOwn(messages,type)?messages[type]:['Hay novedades en tu espacio de trabajo.','/crm'];
  event.waitUntil(self.registration.showNotification('PulsePyme',{body,icon:'/crm/app/icon192.png',data:path}));

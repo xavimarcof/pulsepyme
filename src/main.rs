@@ -59,7 +59,9 @@ mod states;
 mod store;
 mod team;
 mod ui;
+mod vault;
 mod web;
+mod whatsapp;
 use cards::{change, private_email_review};
 use contacts::{
     Action, Contact, Deal, Profile, Quote, Task, blank,
@@ -110,6 +112,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         "hook-worker" => {
             confine(&name)?;
             avisar::worker()
+        }
+        "whatsapp-worker" => {
+            confine(&name)?;
+            whatsapp::worker()
         }
         "restore" => return Ok(backup::restore()?),
         "snapshot" => return Ok(admin::snapshot(&mut std::io::stdout())?),

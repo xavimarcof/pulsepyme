@@ -26,6 +26,7 @@ fn goodbye(c: &Contact, t: &Tally) -> String {
         (t.tasks, "seguimiento", "seguimientos"),
         (t.projects, "proyecto", "proyectos"),
         (t.mails, "correo", "correos"),
+        (t.chats, "mensaje de WhatsApp", "mensajes de WhatsApp"),
     ] {
         if n > 0 {
             list.push(plural(n, one, many))

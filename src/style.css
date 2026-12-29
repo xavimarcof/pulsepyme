@@ -388,6 +388,23 @@ a.kpi:hover{border-color:var(--line-2);box-shadow:var(--sh-2);text-decoration:no
 .bubble small{display:block;margin-bottom:2px;color:inherit;opacity:.7;font-size:11.5px;font-weight:600}
 .bubble.reply{align-self:flex-start;border-radius:16px 16px 16px 4px;background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:var(--sh-1)}
 .bubble.reply small{color:var(--ai);opacity:1}
+/* La conversación de WhatsApp: lo de la persona a la izquierda y lo de la empresa a la derecha. */
+.wa .bubble{position:relative;overflow-wrap:anywhere;animation:none}
+.wa .bubble.reply small{color:var(--text-2)}
+.wa .bubble img{display:block;max-width:min(100%,320px);max-height:360px;margin:4px 0;border-radius:10px}
+.wa .bubble q{display:block;margin:2px 0 6px;padding:4px 8px;border-left:3px solid currentColor;border-radius:4px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:13px;quotes:none}
+.wa .paper{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:var(--ctl);color:inherit;font-weight:560;text-decoration:underline}
+.wa .bubble .paper small{display:inline;margin:0}
+.wa .react{position:absolute;right:10px;bottom:-12px;padding:1px 6px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:14px;line-height:1.4}
+.wa .bubble:has(.react){margin-bottom:var(--s2)}
+.wa-note{align-self:center;color:var(--text-2);text-align:center}
+.wa-fail{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;align-self:flex-end;max-width:min(86%,640px);margin-top:calc(-1*var(--s2));color:var(--danger);font-size:13px;text-align:right}
+.chats .row:first-child{border-top:0}
+.chats .row>div{flex:1 1 200px;min-width:0}
+.chats .row small,.chats .hint-line{display:block}
+.chats .hint-line{overflow:hidden;color:var(--text-2);text-overflow:ellipsis;white-space:nowrap}
+.chats .fresh .hint-line{color:var(--text);font-weight:560}
+.wa #ultimo{display:block}
 #ultimo{display:flex;flex-direction:column;gap:var(--s4);scroll-margin-top:84px}
 .welcome{display:grid;gap:var(--s3);justify-items:start}
 .welcome form,.chat form:has(.hint){display:flex;flex-wrap:wrap;gap:8px}

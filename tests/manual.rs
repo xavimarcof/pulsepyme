@@ -7,6 +7,7 @@ use std::{
 
 /// Ejemplos de lo que se puede escribir o decir, y no nombres de la pantalla.
 const EJEMPLOS: &[&str] = &[
+    "Hazme un Excel con los clientes de Marta",
     "Prepara una tarea para llamar a Lucía mañana",
     "Suspende a Laura y reasigna sus clientes a Carlos",
     "Transferencia, primer 50 %",

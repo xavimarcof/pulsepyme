@@ -11,7 +11,7 @@ Qué hay dentro:
     datos.jsonl   contactos, presupuestos, facturas, proyectos, correo, personas y registro de actividad.
                   La primera línea es un JSON con las fichas; detrás van, uno por línea, los PDF, las fotos
                   (en base64), el registro y los mensajes.
-    crm/          quién puede entrar, claves de los proveedores de IA y archivos de los proyectos.
+    crm/          quién puede entrar, claves de los proveedores de IA y de WhatsApp y archivos de los proyectos.
     buzones/      cuentas de correo conectadas.
     google/       cuentas de Google conectadas.
     claves/       las claves que abren lo anterior. Quien tenga este archivo abierto lo tiene todo:

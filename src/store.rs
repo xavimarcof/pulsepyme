@@ -27,10 +27,16 @@ pub fn open() -> Result<Db, Box<dyn std::error::Error>> {
     tx.open_table(dashboard::facturas::archive::FILES)?;
     tx.open_table(iphone::DEVICES)?;
     tx.open_table(avisar::STATE)?;
+    tx.open_table(calendario::google::STATE)?;
     tx.open_table(import::records::PAST)?;
     tx.open_table(import::records::BATCHES)?;
     tx.open_table(import::records::JOURNALS)?;
     tx.open_table(import::records::PRESETS)?;
+    tx.open_table(whatsapp::THREADS)?;
+    tx.open_table(whatsapp::MESSAGES)?;
+    tx.open_table(whatsapp::FILES)?;
+    tx.open_table(whatsapp::INDEX)?;
+    tx.open_table(whatsapp::STATE)?;
     tx.commit()?;
     control::init(&db)?;
     Ok(db)

@@ -41,17 +41,19 @@ flowchart LR
     crm --> buzones
     crm --> google
     crm --> lector
-    crm -->|provider.sock, push.sock, hooks.sock| arranque
+    crm -->|provider.sock, push.sock, hooks.sock, whatsapp.sock| arranque
     arranque --> ia
     arranque --> aviso
-    arranque --> otros
+    arranque --> otros[Un aviso a otro programa]
+    arranque --> wa[Un mensaje de WhatsApp]
   end
 
   buzones --> correo([Servidores de correo])
-  google --> gmail([Gmail])
+  google --> gmail([Gmail y Google Calendar])
   ia --> modelo([El proveedor de IA])
   aviso --> movil([Servicio de avisos])
   otros --> flujo([n8n, Make, Zapier…])
+  wa --> meta([Meta])
 ```
 
 | Proceso | Orden | Qué hace | Qué puede tocar | A internet |
@@ -60,10 +62,11 @@ flowchart LR
 | **Puerta** | `puerta` | Pone el https, frena a quien insiste y pasa las peticiones | Su carpeta `https/` y los sockets `web` y `mcp` | sí |
 | **CRM** | `serve` | Las pantallas, los datos y los permisos | La carpeta `crm/`, los sockets y sus tres claves | **no** |
 | **Buzones** | `operario-buzones` | IMAP, POP3, SMTP y el acceso de Microsoft (`buzones/conector.py`) | Su carpeta y su clave | sí |
-| **Google** | `operario-google` | Gmail con el botón de Google (`google/connector.py`) | Su carpeta y su clave | sí |
+| **Google** | `operario-google` | Gmail con el botón de Google, y el calendario de cada persona (`google/connector.py`) | Su carpeta y su clave | sí |
 | **Consulta a la IA** | `provider-worker` | Una petición a un proveedor, y se acaba. Hasta 6 a la vez | Nada | sí |
 | **Aviso al móvil** | `push-worker` | Un aviso, y se acaba. Hasta 4 a la vez | La clave de los avisos | sí |
 | **Aviso a otro programa** | `hook-worker` | Entrega un webhook, y se acaba. Hasta 2 a la vez | Nada | sí |
+| **Mensaje de WhatsApp** | `whatsapp-worker` | Una petición a Meta, y se acaba. Hasta 4 a la vez | Nada | sí |
 | **Novedades** | `novedades` | Una vez al día, pregunta a GitHub cuál es la última versión | La carpeta de los sockets, para dejarlo escrito | sí |
 | **Lector de hojas** | `import-worker` | Lee un Excel o un CSV y se acaba. Lo lanza el CRM, y hereda su encierro | Lo del CRM, con tope de memoria, de CPU y de tamaño | **no** |
 
@@ -77,15 +80,16 @@ Están en la carpeta de marcha (`PULSEPYME_EN_MARCHA`), que solo puede abrir el 
 
 | Socket | Quién llama | Quién contesta | Para qué |
 |---|---|---|---|
-| `web.sock` | Puerta | CRM | Las personas y los avisos de otros programas a un agente (`/crm/hooks/…`) |
+| `web.sock` | Puerta | CRM | Las personas, los avisos de otros programas a un agente y los de Meta (`/crm/hooks/…`) |
 | `mcp.sock` | Puerta | CRM | Los conectores (`/mcp`) y la firma a distancia (`/firma`) |
 | `admin.sock` | Las órdenes del servidor y las copias | CRM | Estado, enlace para entrar y el contenido de la copia. Pide la clave de servicio |
 | `copias.sock` | CRM | Arranque | Ver, hacer y descargar copias desde Ajustes. Pide la clave de servicio |
 | `provider.sock` | CRM | Arranque | Una consulta a la IA: lanza un `provider-worker` |
 | `push.sock` | CRM | Arranque | Un aviso: lanza un `push-worker` |
 | `hooks.sock` | CRM | Arranque | Un aviso a otro programa: lanza un `hook-worker` |
+| `whatsapp.sock` | CRM | Arranque | Una petición a Meta: lanza un `whatsapp-worker` |
 | `buzones/buzones.sock` | CRM | Operario de buzones | [Correo](interno/correo.md#el-protocolo-de-los-operarios) |
-| `google/google.sock` | CRM | Operario de Google | Correo, con el mismo protocolo |
+| `google/google.sock` | CRM | Operario de Google | Correo, con el mismo protocolo, y [el calendario](interno/correo.md#el-calendario) |
 
 Con `mcp.sock` no se llega a ninguna pantalla: es otro reparto de rutas (`server::remote`), con otras cabeceras.
 
@@ -139,6 +143,8 @@ Donde se cita un módulo, incluye su carpeta. Cada archivo empieza diciendo qué
 | **Proyectos** | `dashboard/kanban` |
 | **Correo** | `mail`, y los operarios en `buzones/` y `google/` |
 | **Traer y llevarse datos** | `import` |
+| **WhatsApp** | `whatsapp`: `inbox` (lo que manda Meta), `wire` (lo que se le pide), `templates`, `setup` (la conexión) |
+| **La agenda fuera** | `calendario` (la dirección de solo lectura), `calendario/google.rs` (en los dos sentidos) |
 | **La IA** | `ia` (claves, orden y relevo), `chat` (el asistente), `bots` (los agentes), `bots/provider` (cómo se habla con cada proveedor), `approvals` (lo que queda por revisar) |
 | **Los conectores** | `mcp` (claves y permisos), `agent.rs` (las herramientas) |
 | **La primera vez, los niveles y la ayuda** | `estreno`, `nivel`, `ejemplo` (la empresa inventada), `manual.rs` y los textos de `manual/` |
@@ -156,7 +162,7 @@ Todo está en la carpeta de datos (`PULSEPYME_DATOS`):
 | `crm/crm.redb` | Todo lo del CRM menos el correo | Sí, menos los móviles que reciben avisos |
 | `crm/mail.redb` | Cuentas, mensajes, envíos y reglas de correo | Sí, menos los cambios que faltan por aplicar en el proveedor |
 | `crm/access.redb` | Contraseñas (su huella), códigos y claves de los conectores | Sí |
-| `crm/agents.enc`, `crm/ia.enc` | Los agentes, y las claves de IA con su orden. Cifrados | Sí |
+| `crm/agents.enc`, `crm/ia.enc`, `crm/whatsapp.enc` | Los agentes, las claves de IA con su orden y las de Meta. Cifrados | Sí |
 | `crm/project-files/` | Los archivos de los proyectos | Sí |
 | `crm/mail-adjuntos/` | Adjuntos del correo. Los recibidos se vuelven a pedir al proveedor; **los de un borrador solo están aquí** | No |
 | `crm/import-tmp/` | Archivos a medio importar. Se vacía al arrancar | No |
@@ -177,6 +183,8 @@ Cada valor de la base es un JSON, salvo los PDF, las fotos y el índice de cambi
 | `org_v1`, `org_audit_v1`, `org_avatar_v1` | Personas, roles y equipos; el registro de actividad; las fotos | `org.rs` |
 | `importaciones`, `importaciones_diario`, `importaciones_mapas`, `facturas_historicas` | Qué se importó, cómo deshacerlo, las columnas recordadas y las facturas de otros programas | `import/records.rs` |
 | `iphone_push` | Los móviles que reciben avisos | `iphone/store.rs` |
+| `whatsapp`, `whatsapp_mensajes`, `whatsapp_archivos`, `whatsapp_indice`, `whatsapp_estado` | Las conversaciones, sus mensajes y archivos, cómo se encuentran y cómo va la conexión | `whatsapp/store.rs` |
+| `calendario_google`, `avisar` | Qué se sabe ya en Google Calendar, y de qué se ha avisado a otros programas | `calendario/google/store.rs`, `avisar/store.rs` |
 
 En `mail.redb` (`mail/store.rs`): `cuentas`, `mensajes`, `cuerpos`, `salida` y `estado`, que van en la copia; `texto` y `claves`, que se rehacen al restaurar; y `pendientes`. En `access.redb`: `auth_v1` y `remote_mcp`.
 
@@ -194,6 +202,9 @@ En `mail.redb` (`mail/store.rs`): `cuentas`, `mensajes`, `cuerpos`, `salida` y `
 | Correos devueltos y revisión con IA de lo que llega | Seguido, mientras haya cola | `mail/bounce.rs`, `mail/review.rs` |
 | Agentes programados | Se mira cada 10 s | `bots.rs` |
 | Avisos al móvil | 90 s | `iphone.rs` |
+| Avisos a otros programas | 20 s | `avisar.rs` |
+| Google Calendar | 60 s | `calendario/google.rs` |
+| Archivos y plantillas de WhatsApp | 15 s; las plantillas, cada hora | `whatsapp.rs` |
 | Importaciones abandonadas | 10 minutos; caducan a las 2 horas | `import/wizard.rs` |
 | Copia de seguridad | Cada día, a las 03:15 si no se elige otra hora | `launch/jobs.rs` |
 | ¿Hay una versión nueva? | Una vez al día | `launch/news.rs` |

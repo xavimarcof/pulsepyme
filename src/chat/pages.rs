@@ -158,7 +158,7 @@ fn render(
     );
     if turns.is_empty() {
         s += &format!(
-            "<article class=welcome><span class=spark>{}</span><h2>¿En qué te ayudo?</h2><p>Solo gestiono asuntos de este CRM. Puedo consultar tus fichas, explicarte cómo se hace algo y preparar notas, tareas o correos. Tú confirmas cada cambio.</p><form class=ask method=post action='/crm/chat'><input type=hidden name=id value={id}><button class=hint name=q value='{suggestion}'>{suggestion} ↗</button><button class=hint name=q value='{second}'>{second} ↗</button><button class=hint name=q value='{HOW}'>{HOW} ↗</button></form></article>",
+            "<article class=welcome><span class=spark>{}</span><h2>¿En qué te ayudo?</h2><p>Solo gestiono asuntos de este CRM. Puedo consultar tus fichas, explicarte cómo se hace algo, prepararte un Excel con tus datos y dejar listas notas, tareas o correos. Tú confirmas cada cambio.</p><form class=ask method=post action='/crm/chat'><input type=hidden name=id value={id}><button class=hint name=q value='{suggestion}'>{suggestion} ↗</button><button class=hint name=q value='{second}'>{second} ↗</button><button class=hint name=q value='{HOW}'>{HOW} ↗</button></form></article>",
             ui::icon("sparkles")
         )
     }
@@ -182,8 +182,10 @@ fn render(
             } else {
                 people::assistant::card(t.asistente.id, "/crm/chat")
             }
-        } else {
+        } else if t.asistente.query.is_empty() {
             proposal(cs, &t.asistente)
+        } else {
+            import::export::card(db, &t.asistente.query)
         }
     }
     s += &format!(

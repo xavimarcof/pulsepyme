@@ -73,6 +73,7 @@ pub async fn detail(State(db): State<Db>, Path(id): Path<u64>) -> Result<Html<St
     s += &card.data();
     s += &crate::import::ficha(&c);
     s += &card.mail();
+    s += &whatsapp::card(&db, &c);
     s += &card.activity();
     Ok(Html(page(&(s + "</section></div>"))))
 }

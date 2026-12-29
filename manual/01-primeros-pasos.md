@@ -143,7 +143,7 @@ Para tenerlo como una aplicación, con la conexión a tu CRM activa:
 Cualquier persona con cuenta puede recibir avisos en su móvil o en su ordenador. Cada una activa los suyos y solo gestiona sus dispositivos:
 
 1. Pulsa tu nombre y entra en «App y avisos». En el móvil está dentro de «Más». En un iPhone hay que instalar antes la aplicación y abrirla desde su icono; en Android y en el ordenador no hace falta.
-2. Marca de qué quieres enterarte: contactos nuevos, correo o seguimientos. Solo salen las casillas de lo que incluye tu perfil.
+2. Marca de qué quieres enterarte: contactos nuevos, correo, seguimientos o mensajes de WhatsApp. Solo salen las casillas de lo que incluye tu perfil.
 3. Pulsa «Activar avisos» y acepta el permiso que te pide el dispositivo.
 4. Pulsa «Probar aviso» para comprobar que llega.
 

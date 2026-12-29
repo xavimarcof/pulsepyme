@@ -10,7 +10,7 @@ fn blocked(title: &str, text: &str) -> Response {
     )
         .into_response()
 }
-fn disposition(kind: &str, name: &str) -> String {
+pub fn disposition(kind: &str, name: &str) -> String {
     let safe = safe_name(name);
     let ascii: String = safe
         .chars()

@@ -100,6 +100,7 @@ pub async fn agenda(
         "<p class=links><a class=link href='{}'>Verla en tu calendario</a></p>",
         calendario::HERE
     );
+    s += &calendario::google::loose(&db, &cs);
     if !none {
         s += &ui::finder(
             "/crm/agenda",

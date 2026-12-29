@@ -42,7 +42,9 @@ Mientras estén, todas las páginas avisan arriba. Los correos son falsos, así 
 Para quitarlos, pulsa «Borrar los datos de ejemplo». Se van de una vez y **lo que hayas creado tú se queda**. Si has cambiado alguno de los inventados o le has añadido algo, te pregunta si también quieres borrarlo.
 
 ## Exportar
-<!-- ruta: /crm/datos | permiso: datos.exportar | palabras: exportar, descargar datos, sacar listado, excel, copia, backup, llevarme los datos, hoja de calculo, bajar mis datos, bajarme -->
-En **Importar y exportar**, elige qué quieres sacar, los filtros y el formato, Excel o CSV. También hay un botón «Exportar» en Contactos, Presupuestos, Proyectos, la agenda y Facturación.
+<!-- ruta: /crm/datos | permiso: datos.exportar | palabras: exportar, descargar datos, sacar listado, excel, copia, backup, llevarme los datos, hoja de calculo, bajar mis datos, bajarme, clientes de un comercial, filtrar por responsable, excel con los clientes -->
+En **Importar y exportar**, elige qué quieres sacar, los filtros y el formato, Excel o CSV. Por ejemplo, para los clientes de un comercial, elige su nombre en «Responsable»; en «Estado» se quedan solo los que estén en esa situación. También hay un botón «Exportar» en Contactos, Presupuestos, Proyectos, la agenda y Facturación.
+
+Si usas la IA, pídeselo al asistente: «Hazme un Excel con los clientes de Marta». Te prepara el archivo con esos filtros, y a la IA no se le mandan los datos.
 
 El archivo solo lleva lo que tú puedes ver. Trátalo con cuidado: contiene datos personales de clientes.

@@ -60,11 +60,12 @@ class Moviles:
         return self.c.req("POST", RUTA, body=json.dumps(cuerpo), ctype="application/json", who=login(who) if "@" not in who else who, **kw)
 
     def activo(self, who, nombre=None):
-        """Los temas que tiene activados y si son solo de lo suyo. Nada, si no está activado."""
+        """Los temas que tiene activados y si son solo de lo suyo. Nada, si no está activado.
+        El cuarto, WhatsApp, se prueba en su bloque."""
         r = self.pide(who, "status", nombre)
         assert r.status == 200, (who, r.status)
         d = json.loads(r.text)
-        return (d["topics"], d["mine"]) if d["active"] else None
+        return (d["topics"][:3], d["mine"]) if d["active"] else None
 
     def pasa(self, despertar=lambda c: c.como("ana").get("/")):
         """Pasan los 90 segundos. Devuelve qué aviso le ha llegado a cada dispositivo."""

@@ -659,7 +659,7 @@ def centro(b):
             b.c(f"categoría {s}", f"<h2>{s}</h2>" in t)
         tarjetas = re.findall(r"<article class='card icard( soon)?'>(.*?)</article>", t, re.S)
         pronto = [x for s, x in tarjetas if s]
-        b.c("lo no implementado aparece como «Próximamente» y sin botones", [n for n in ("Google Calendar", "WhatsApp", "facturación") if any(n in x for x in pronto)] == ["Google Calendar", "WhatsApp", "facturación"] and all("Próximamente" in x and "<a" not in x and "<button" not in x for x in pronto), len(pronto))
+        b.c("lo no implementado aparece como «Próximamente» y sin botones", [n for n in ("Google Calendar", "WhatsApp", "icrosoft", "facturación") if any(n in x for x in pronto)] == ["icrosoft", "facturación"] and all("Próximamente" in x and "<a" not in x and "<button" not in x for x in pronto), len(pronto))
         logos = set(re.findall(r"/crm(/app/logo-[\w-]+)", t))
         mal = [l for l in logos if c.get(l).status != 200]
         b.c(f"los {len(logos)} logotipos se sirven desde el propio CRM", logos and not mal, mal)

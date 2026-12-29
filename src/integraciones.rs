@@ -10,8 +10,8 @@ use serde_json::json;
 
 pub(crate) mod apps;
 mod pages;
-pub(crate) use pages::returned;
 pub use pages::{CSS, act, app, callback, finish, leave, page, save_app};
+pub(crate) use pages::{Trip, leave_with, returned};
 
 pub const SCRIPT: &str = include_str!("integraciones/integraciones.js");
 pub const PAGE: &str = "/crm/ajustes/integraciones";

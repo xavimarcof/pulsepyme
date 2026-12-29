@@ -26,9 +26,9 @@ fn google_steps(back: &str) -> String {
     format!(
         "<ol>\
          <li>{} y ponle un nombre, por ejemplo «CRM». Si ya tienes uno para esto, elígelo arriba.</li>\
-         <li>{} pulsando «Habilitar».</li>\
+         <li>{} pulsando «Habilitar». Si alguien va a conectar su calendario, {} también.</li>\
          <li>{}: nombre de la aplicación, tu correo y a quién va dirigida. Elige <b>Interno</b> si tu empresa usa Google Workspace y solo vas a conectar sus cuentas; si no, <b>Externo</b>.</li>\
-         <li>{} y añade estos dos permisos: {}{}</li>\
+         <li>{} y añade estos permisos. Para el correo, dos: {}{} Para el calendario, uno: {}Con él, el CRM solo ve el calendario que crea él mismo.</li>\
          <li>Si has elegido Externo, {} y pulsa «Publicar aplicación». Mientras esté en pruebas, Google corta el acceso a los siete días.</li>\
          <li>{}. Tipo: <b>Aplicación web</b>. En «URI de redireccionamiento autorizados» pega esta dirección, tal cual: {}</li>\
          <li>Al crearlo, descarga el JSON y súbelo en esta página. Google solo enseña el secreto en ese momento.</li>\
@@ -40,6 +40,10 @@ fn google_steps(back: &str) -> String {
         out(
             &format!("{console}/apis/library/gmail.googleapis.com"),
             "Activa la API de Gmail"
+        ),
+        out(
+            &format!("{console}/apis/library/calendar-json.googleapis.com"),
+            "activa la de Google Calendar"
         ),
         out(
             &format!("{console}/auth/branding"),
@@ -56,6 +60,10 @@ fn google_steps(back: &str) -> String {
         copy(
             "Permiso de envío",
             "https://www.googleapis.com/auth/gmail.send"
+        ),
+        copy(
+            "Permiso del calendario",
+            "https://www.googleapis.com/auth/calendar.app.created"
         ),
         out(&format!("{console}/auth/audience"), "abre «Público»"),
         out(&format!("{console}/auth/clients"), "Crea un cliente"),
@@ -137,9 +145,14 @@ fn drop_form(v: Vendor, app: &App) -> String {
         n => format!("Hay {n} cuentas que entran con ella: dejarán de recibir y de enviar hasta que las conectes de otra forma. Su correo se conserva."),
     };
     format!(
-        "<details class='card wadv'><summary>Quitar la aplicación</summary><form method=post action='{}' enctype='multipart/form-data' class=wform><input type=hidden name=op value=quitar><p class=mhint>{accounts}</p><label class=wide><input type=checkbox name=confirmar value=si required> Quiero quitar la aplicación de {}</label><div class=wacts><button class=danger>Quitar</button></div></form></details>",
+        "<details class='card wadv'><summary>Quitar la aplicación</summary><form method=post action='{}' enctype='multipart/form-data' class=wform><input type=hidden name=op value=quitar><p class=mhint>{accounts}{days}</p><label class=wide><input type=checkbox name=confirmar value=si required> Quiero quitar la aplicación de {}</label><div class=wacts><button class=danger>Quitar</button></div></form></details>",
         v.url(),
         v.name(),
+        days = match v {
+            Vendor::Google =>
+                " Los calendarios conectados con ella dejan de actualizarse; en el CRM no se pierde nada.",
+            Vendor::Microsoft => "",
+        },
     )
 }
 fn screen(v: Vendor, app: &App, notice: &str, bad: bool) -> String {
@@ -172,11 +185,19 @@ fn screen(v: Vendor, app: &App, notice: &str, bad: bool) -> String {
     };
     let next = if app.ready {
         format!(
-            "<p class=mhint>Aplicación guardada: <b>{}</b></p><div class=wacts><a class='btn primary' href='/crm/ajustes/correo/conectar?paso=2&p={}'>Conectar una cuenta</a></div>",
+            "<p class=mhint>Aplicación guardada: <b>{}</b></p><div class=wacts><a class='btn primary' href='/crm/ajustes/correo/conectar?paso=2&p={}'>Conectar una cuenta</a>{}</div>",
             esc(&app.id),
             match v {
                 Vendor::Google => "gmail",
                 Vendor::Microsoft => "outlook",
+            },
+            if v == Vendor::Google && ui::allowed(calendario::HERE) {
+                format!(
+                    "<a class=btn href='{}#google'>Conectar tu calendario</a>",
+                    calendario::HERE
+                )
+            } else {
+                String::new()
             }
         )
     } else {

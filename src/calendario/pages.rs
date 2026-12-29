@@ -52,7 +52,15 @@ fn told(own: usize, all: usize) -> String {
         )
     }
 }
-pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
+#[derive(Default, Deserialize)]
+#[serde(default)]
+pub struct News {
+    aviso: String,
+}
+pub async fn page(
+    State(db): State<Db>,
+    Query(news): Query<News>,
+) -> Result<Html<String>, StatusCode> {
     let (id, feed) = mine().ok_or(StatusCode::FORBIDDEN)?;
     let (own, all) = counts(&db).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     let mut body = format!(
@@ -65,6 +73,14 @@ pub async fn page(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
             ""
         )
     );
+    if !news.aviso.is_empty() {
+        body += &format!(
+            "<div class='note ok' role=status>{}<div><p>{}</p></div></div>",
+            ui::icon("check"),
+            esc(&news.aviso)
+        )
+    }
+    body += &google::card(&db).await;
     let warn = reach();
     if !warn.is_empty() {
         body += &format!(

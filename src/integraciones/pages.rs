@@ -9,7 +9,7 @@ mod cards;
 mod oauth;
 pub use app::{app, save_app};
 use cards::{ai_cards, mail_cards};
-pub(crate) use oauth::returned;
+pub(crate) use oauth::{Trip, leave_with, returned};
 pub use oauth::{callback, finish, leave};
 
 pub static CSS: LazyLock<String> = LazyLock::new(|| ui::minify(include_str!("integraciones.css")));
@@ -132,19 +132,32 @@ pub async fn page(
                 ui::icon("calendar-days")
             ),
             name: "Tu agenda en tu calendario".into(),
-            text: "Lo que tienes en la agenda del CRM, en Google Calendar, en Outlook o en el calendario del iPhone y del Mac. Cada persona añade la suya."
+            text: "Lo que tienes en la agenda del CRM, solo para mirarlo, en el calendario del iPhone y del Mac, en Outlook o en el que uses. Cada persona añade la suya."
                 .into(),
             state: if on { State::Ok } else { State::Off },
             body: String::new(),
             acts: link(calendario::HERE, if on { "Ver" } else { "Configurar" }),
             id: String::new(),
+        });
+        let going = calendario::google::going(&db).await;
+        days.push(Card {
+            logo: brand::logo("google-calendar", 36),
+            name: "Google Calendar, en los dos sentidos".into(),
+            text: "Lo que apuntas en el CRM sale en tu Google Calendar, y lo que cambias allí se cambia aquí. Cada persona conecta el suyo."
+                .into(),
+            state: match going {
+                Some(true) => State::Ok,
+                Some(false) => State::Attention,
+                None => State::Off,
+            },
+            body: String::new(),
+            acts: link(
+                &format!("{}#google", calendario::HERE),
+                if going.is_some() { "Ver" } else { "Configurar" },
+            ),
+            id: String::new(),
         })
     }
-    days.push(soon(
-        "google-calendar",
-        "Citas de Google Calendar",
-        "Ver y crear citas de tu calendario de Google desde el CRM.",
-    ));
     days.push(soon(
         "microsoft-calendar",
         "Citas del calendario de Microsoft",
@@ -153,7 +166,7 @@ pub async fn page(
     add(
         "calendarios",
         "Calendarios",
-        "La agenda del CRM se ve en tu calendario. Traer al CRM las citas de fuera está en preparación.",
+        "La agenda del CRM en el calendario que ya usas. Con Google Calendar va en los dos sentidos.",
         days,
     );
     let mut talk = vec![];
@@ -192,11 +205,29 @@ pub async fn page(
             id: String::new(),
         });
     }
-    talk.push(soon(
-        "whatsapp",
-        "WhatsApp Business",
-        "Conversaciones de WhatsApp en la ficha del cliente. Requiere una cuenta de WhatsApp Business Platform.",
-    ));
+    if ui::allowed(whatsapp::SETUP) {
+        let going = whatsapp::going(&db);
+        talk.push(Card {
+            logo: brand::logo("whatsapp", 36),
+            name: "WhatsApp de la empresa".into(),
+            text: "Los clientes escriben a vuestro número y se les contesta desde el CRM, cada conversación en su ficha. Con la conexión oficial de Meta."
+                .into(),
+            state: match going {
+                Some(true) => State::Ok,
+                Some(false) => State::Attention,
+                None => State::Off,
+            },
+            body: match going {
+                Some(_) => format!("<p class=mhint>{}</p>", esc(&whatsapp::state_line())),
+                None => String::new(),
+            },
+            acts: link(
+                whatsapp::SETUP,
+                if going.is_some() { "Ver" } else { "Configurar" },
+            ),
+            id: "whatsapp".into(),
+        })
+    }
     add(
         "comunicacion",
         "Comunicación",

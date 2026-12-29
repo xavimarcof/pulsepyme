@@ -28,11 +28,12 @@ PulsePyme es un solo programa que se reparte en varios procesos. Cada uno de est
 | Uno por cada consulta a una IA | sí | solo lo que se le pregunta | no | no |
 | Uno por cada aviso al móvil | sí | solo el aviso, cifrado | no | no |
 | Uno por cada aviso a otro programa (n8n, Make, Zapier…) | sí | solo ese aviso | no | no |
+| Uno por cada mensaje de WhatsApp | sí | solo ese mensaje, y la clave de Meta | no | no |
 
 Que el proceso con tus datos no pueda abrir una conexión no depende de que esté bien programado: se lo impide el núcleo del sistema. Eso reduce lo que se puede hacer con un fallo; no lo deja en nada:
 
 - Quien encontrara uno en la entrada no podría abrir los archivos, pero sí ver lo que pasa por ella mientras tanto: también las contraseñas y las pantallas de quien entrara en ese rato.
-- Quien encontrara uno en las pantallas no podría conectar con donde quisiera, pero sí pedir lo mismo que pide el CRM: que se mande un correo que se consulte a una IA que tengas conectada o que se avise a otro programa.
+- Quien encontrara uno en las pantallas no podría conectar con donde quisiera, pero sí pedir lo mismo que pide el CRM: que se mande un correo o un WhatsApp, que se consulte a una IA que tengas conectada o que se avise a otro programa.
 
 landlock necesita Linux 5.13 o posterior. En uno más antiguo se sigue sin él, y `pulsepyme estado` y Ajustes lo dicen; seccomp no es opcional.
 
@@ -41,7 +42,7 @@ Con Docker va además sin permisos especiales, con el sistema de archivos de sol
 ## Qué va cifrado
 
 - La conexión, con TLS 1.2 o 1.3, y con intercambio de claves resistente a ordenadores cuánticos cuando el navegador lo admite.
-- Las semillas de los códigos, las contraseñas del correo, los permisos de Google y Microsoft y las claves de las IA, con claves que se crean en tu equipo.
+- Las semillas de los códigos, las contraseñas del correo, los permisos de Google y Microsoft y las claves de las IA y de WhatsApp, con claves que se crean en tu equipo.
 - Las copias de seguridad, enteras, en formato [age](https://age-encryption.org).
 
 **Los datos en el disco no van cifrados.** Quien tenga acceso de administración a tu servidor, o se lleve el disco, puede leerlos. Si eso te preocupa, cifra el disco: lo ofrece casi cualquier proveedor.
@@ -49,6 +50,10 @@ Con Docker va además sin permisos especiales, con el sistema de archivos de sol
 ## El correo que llega
 
 Es lo más peligroso que entra. El HTML se limpia y se enseña en un marco aislado, sin programas ni formularios. Las imágenes de fuera no se cargan hasta que lo pides, porque avisan a quien las manda. Los adjuntos se descargan, no se abren, y si pones ClamAV se analizan. Lo que dice un correo nunca es una orden para la IA.
+
+## Lo que llega por WhatsApp
+
+Meta llama a una dirección del CRM que está abierta, así que lo que no viene firmado con la clave secreta de vuestra aplicación no se lee. Los archivos pasan por los mismos filtros que los del correo: uno que no es lo que dice ser no se entrega. Lo que os escribís pasa por los servidores de Meta, como en cualquier WhatsApp de empresa.
 
 ## Contra qué no puede protegerte
 

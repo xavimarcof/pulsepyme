@@ -80,12 +80,29 @@ Cuando pasa algo en el CRM se le cuenta a otro programa, y ese hace el resto: ap
 3. Marca de qué quieres que se le avise y pulsa «Empezar a avisar».
 4. Pulsa «Mandar una prueba». Si dice «Recibido», ya está.
 
-El aviso tarda hasta 20 segundos. Si el otro programa no contesta, se vuelve a intentar durante tres días. De lo que ya había en el CRM, y de una importación grande, no se avisa.
+El aviso tarda hasta un minuto. Si el otro programa no contesta, se vuelve a intentar durante tres días. De lo que ya había en el CRM, y de una importación grande, no se avisa.
 
 Cada aviso lleva los datos del contacto fuera del CRM. Ponlo solo en programas que uses con permiso para tratar esos datos.
 
-## Conectar otras aplicaciones
-<!-- ruta: /crm/ajustes/integraciones | palabras: integraciones, conectar aplicacion, mcp, claude, api, whatsapp, google calendar, conector, otros programas, otra herramienta, enlazar, unir -->
-**Ajustes → Integraciones** dice qué está conectado, qué se puede conectar y qué está todavía en preparación. Hoy funcionan el correo, la IA, la agenda en tu calendario, el formulario de tu web, los avisos a n8n, Make y Zapier, la aplicación del móvil y las conexiones **MCP**, con las que Claude u otra aplicación consulta el CRM y, si lo marcas, también crea o cambia cosas.
+## Conectar el WhatsApp de la empresa
+<!-- ruta: /crm/ajustes/whatsapp | permiso: integraciones.configurar | palabras: conectar whatsapp, whatsapp business, api de whatsapp, cloud api, meta, facebook, numero de whatsapp, phone number id, plantillas de whatsapp, precio de whatsapp, cuanto cuesta whatsapp, callback url, verify token | pantallas: /crm/ajustes/whatsapp | preguntas: ¿Se puede conectar WhatsApp?; ¿Vale el número que ya uso en el móvil?; ¿Cuánto cuesta? -->
+El CRM usa la conexión oficial de Meta, la de WhatsApp Business. Hace falta un número que **no esté en la aplicación de WhatsApp** del móvil: el que ya se usa allí no vale mientras siga en ella.
 
-Cada conexión MCP tiene su propia clave, que caduca a los 90 días, y solo puede hacer lo que marques, nunca más que la persona que la crea. Traer al CRM las citas de Google Calendar o de Outlook, WhatsApp y los programas de facturación aparecen como «Próximamente».
+1. En **Ajustes → Integraciones**, en «WhatsApp de la empresa», pulsa «Configurar». La pantalla cuenta, paso a paso, lo que hay que hacer antes en Meta: crear la aplicación, añadir el número, sacar la clave de acceso y poner una forma de pago.
+2. Copia los dos identificadores, la «Clave de acceso» y la «Clave secreta de la aplicación», y pulsa «Conectar».
+3. Si dice «Falta activar el número», elige un PIN de 6 cifras, guárdalo y pulsa «Activar el número».
+4. En «Recibir mensajes» están la dirección y la clave que hay que copiar en Meta. Hasta que lo hagas se puede escribir, pero no llega nada.
+
+- **El CRM tiene que estar abierto a internet** para recibir. Por una red privada, como Tailscale, Meta no puede llamar.
+- **Meta cobra** las plantillas y, a partir de cierto número al mes, también las respuestas. Los precios están en su web. PulsePyme no cobra nada.
+- **Las plantillas** se escriben en el administrador de WhatsApp de Meta. Cuando las aprueba, salen aquí en menos de una hora; con «Comprobar ahora», en el momento.
+- **Si algo falla**, como una clave caducada, lo dice arriba en esta pantalla y en la de las conversaciones.
+- **«Desconectar»** borra las claves. Lo hablado se queda.
+
+Escribe solo a quien te ha dado permiso, y di en tu política de privacidad que usáis WhatsApp: los mensajes pasan por Meta.
+
+## Conectar otras aplicaciones
+<!-- ruta: /crm/ajustes/integraciones | palabras: integraciones, conectar aplicacion, mcp, claude, api, conector, otros programas, otra herramienta, enlazar, unir -->
+**Ajustes → Integraciones** dice qué está conectado, qué se puede conectar y qué está todavía en preparación. Hoy funcionan el correo, la IA, la agenda en tu calendario (con Google Calendar, en los dos sentidos), el WhatsApp de la empresa, el formulario de tu web, los avisos a n8n, Make y Zapier, la aplicación del móvil y las conexiones **MCP**, con las que Claude u otra aplicación consulta el CRM y, si lo marcas, también crea o cambia cosas.
+
+Cada conexión MCP tiene su propia clave, que caduca a los 90 días, y solo puede hacer lo que marques, nunca más que la persona que la crea. Traer al CRM las citas de Outlook y los programas de facturación aparecen como «Próximamente».

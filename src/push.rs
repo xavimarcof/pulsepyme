@@ -29,7 +29,7 @@ fn make(data: Value, key: &ES256KeyPair, contact: &str) -> Fallible<ureq::http::
     if !service(sub["endpoint"].as_str().ok_or("endpoint")?)
         || !matches!(
             topic.as_str(),
-            "test" | "contact" | "task" | "mail" | "mixed"
+            "test" | "contact" | "task" | "mail" | "chat" | "mixed"
         )
     {
         return Err("invalid".into());

@@ -1,4 +1,4 @@
-# Correo
+# Correo y WhatsApp
 
 ## La bandeja, por partes
 <!-- ruta: /crm/buzon | palabras: correo, bandeja, email, buzon, leer correo, carpetas, no leidos, filtros, buscar correo, vistas, atajos, archivar correo, papelera, spam, destacar | pantallas: /crm/buzon | preguntas: ¿Cómo conecto mi correo?; ¿Por qué no me llega un correo?; ¿Cómo programo un correo para mañana? -->
@@ -100,3 +100,18 @@ No lee lo que llegó antes de encenderlo, ni los avisos automáticos, ni los bol
 En **Ajustes → Correo → Reglas de clasificación** se dice, por ejemplo, que todo lo que lleve «factura» en el asunto es una factura recibida. Se aplican en orden y gana la primera.
 
 Las reglas solo ponen una categoría o una etiqueta. De entrada la sugieren, con borde de puntos; con «Regla autorizada» la ponen directamente. No mueven, no responden y no crean clientes.
+
+## Escribirse con un cliente por WhatsApp
+<!-- ruta: /crm/whatsapp | permiso: whatsapp.ver | palabras: whatsapp, wasap, wassap, guasap, mensaje de whatsapp, contestar whatsapp, mandar un whatsapp, conversacion, chat con el cliente, foto por whatsapp, 24 horas, plantilla de whatsapp | pantallas: /crm/whatsapp | preguntas: ¿Cómo mando un WhatsApp a un cliente?; ¿Por qué no me deja escribirle?; ¿Quién ve las conversaciones? -->
+Lo que los clientes escriben al WhatsApp de la empresa llega a **WhatsApp**, en el menú, y sale también en su ficha. Se contesta desde aquí, y cada conversación la ve quien lleva a ese contacto.
+
+![Una conversación de WhatsApp](imagenes/whatsapp.webp)
+
+- **Contestar:** abre la conversación, escribe y pulsa el botón de enviar. Debajo de «Mandar un archivo» puedes mandar una foto, un PDF, un documento de Office, un audio o un vídeo, de hasta 16 MB.
+- **Escribir tú primero:** en la ficha, pulsa «Escribirle por WhatsApp». Hace falta que tenga puesto el teléfono.
+- **Las 24 horas:** WhatsApp deja escribir lo que quieras durante las 24 horas que siguen al último mensaje del cliente. Pasadas, o si todavía no te ha escrito, hay que empezar con una **plantilla**: un texto que Meta ha aprobado antes. Elige una, rellena los huecos y pulsa «Enviar». En cuanto conteste, vuelves a escribir con libertad.
+- **¿Le ha llegado?** Cada mensaje dice «Enviado», «Entregado» o «Leído». Si pone «No ha llegado», dice por qué y se puede repetir con «Volver a intentarlo». Si pone «No se sabe si ha llegado», pregúntale antes de repetirlo.
+
+Si escribe alguien que no está en el CRM, la conversación la ve solo quien lleva las de toda la empresa. Pulsa «Crear su ficha» o busca la que ya tiene y elige «Es esta persona».
+
+A quien ha pedido no recibir publicidad no se le ofrecen las plantillas de publicidad.

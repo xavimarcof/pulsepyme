@@ -9,7 +9,7 @@ mod inspect;
 mod pages;
 mod store;
 pub use inspect::{ext, inspect, name_risk, safe_name, scan};
-pub use pages::{attachment, inline, original};
+pub use pages::{attachment, disposition, inline, original};
 pub use store::{discard, init, keep, load, sweep, usage};
 
 /// Descarga por adelantado los adjuntos de los mensajes recibidos hace poco, en las cuentas

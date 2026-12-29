@@ -107,6 +107,9 @@ pub struct User {
     /// La dirección con la que su calendario lee su agenda.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calendar: Option<calendario::Feed>,
+    /// Lo que ha elegido para tener su agenda en su Google Calendar.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub google: Option<calendario::google::Choice>,
     pub last_seen: i64,
     pub created: i64,
     pub created_by: String,
@@ -1326,7 +1329,8 @@ pub fn prefer(db: &Database, login: &str, change: impl FnOnce(&mut User)) -> Res
     let u = u.ok_or("Usuario no encontrado")?;
     let mut mine = u.clone();
     change(&mut mine);
-    (u.level, u.closed, u.calendar) = (mine.level, mine.closed, mine.calendar);
+    (u.level, u.closed) = (mine.level, mine.closed);
+    (u.calendar, u.google) = (mine.calendar, mine.google);
     commit(db, &org, login, Origin::Interface, &[])
 }
 pub fn set_avatar(db: &Database, g: &Grant, user: u64, bytes: Option<&[u8]>) -> Out<()> {
@@ -1435,6 +1439,8 @@ states! {
         Hook = "avisar",
         /// El formulario de contacto de la web de la empresa.
         WebForm = "formulario",
+        /// La conexión con WhatsApp, y lo que se manda, se reparte y se borra.
+        Whatsapp = "whatsapp",
         /// La dirección con la que el calendario de una persona lee su agenda.
         Calendar = "calendario",
         Denied = "acceso_denegado",
@@ -1519,6 +1525,7 @@ impl Action {
             Action::Connector => "Conector MCP",
             Action::Hook => "Avisos a otro programa",
             Action::WebForm => "Formulario de la web",
+            Action::Whatsapp => "WhatsApp",
             Action::Calendar => "Agenda en otro calendario",
             Action::Denied => "Acceso denegado",
             Action::LogExport => "Descarga del registro",

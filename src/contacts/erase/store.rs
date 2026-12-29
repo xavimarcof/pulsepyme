@@ -62,9 +62,13 @@ pub(super) fn take(db: &Database, c: &Contact, mails: usize) -> Res<Vec<String>>
         }
         scrub(&tx, c, &gone)?;
     }
+    let chats = whatsapp::erase(&tx, c.id)?;
     dashboard::keep(&tx, &s)?;
     let kept = left.map_or(0, |l| l.quotes.len());
-    let said = format!("Borrado con su correo ({mails}). Se conservan sus facturas ({kept})");
+    let said = format!(
+        "Borrado con su correo ({mails}){}. Se conservan sus facturas ({kept})",
+        if chats > 0 { " y su WhatsApp" } else { "" }
+    );
     let draft = org::Draft::new(org::Action::ContactErase, format!("Ficha {}", c.id));
     org::note(
         &tx,
@@ -73,6 +77,7 @@ pub(super) fn take(db: &Database, c: &Contact, mails: usize) -> Res<Vec<String>>
         draft.change("", said),
     )?;
     tx.commit().map_err(err)?;
+    whatsapp::stale();
     nivel::learn(&s);
     Ok(files)
 }

@@ -124,9 +124,10 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
             return Ok(c.id);
         }
         c.history.push(format!(
-            "{} UTC · {} · {event}",
+            "{} UTC · {} · {event}{}",
             now.format("%d/%m/%Y %H:%M"),
-            team::actor()
+            team::actor(),
+            a.via
         ));
         let data = serde_json::to_string(&c).map_err(err)?;
         directory::mark(&tx, c.id)?;
@@ -597,14 +598,20 @@ fn reschedule(c: &mut Contact, a: &Action) -> Res<String> {
         return Ok(format!("Cancelada · {} · {}", t.text, t.when()));
     }
     let date = a.date.parse::<NaiveDate>().map_err(|_| "Fecha inválida")?;
-    let before = t.when();
+    let (before, said) = (t.when(), t.text.clone());
     t.schedule = activities::Schedule::parse(a, date)?;
     t.date = date.to_string();
-    Ok(format!(
-        "Reprogramada · {} · {before} → {}",
-        t.text,
-        t.when()
-    ))
+    // Un conector no lo manda: entonces dice lo que decía.
+    let text = a.text.trim();
+    if !text.is_empty() {
+        t.text = text.into()
+    }
+    let now = t.when();
+    Ok(match (t.text == said, now == before) {
+        (true, _) => format!("Reprogramada · {said} · {before} → {now}"),
+        (false, true) => format!("Seguimiento cambiado · {said} → {}", t.text),
+        (false, false) => format!("Reprogramada · {said} → {} · {before} → {now}", t.text),
+    })
 }
 fn done(c: &mut Contact, a: &Action) -> Res<String> {
     let t = c.tasks.get_mut(a.index).ok_or("Tarea inexistente")?;

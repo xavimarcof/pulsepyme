@@ -109,6 +109,7 @@ fn choices(offer: &Offer) -> String {
         "Contactos nuevos y los que pasan a cliente",
         mail,
         "Seguimientos: a su hora y si se te pasan",
+        "Mensajes de WhatsApp",
     ]
     .iter()
     .enumerate()

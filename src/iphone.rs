@@ -13,16 +13,28 @@ pub use store::DEVICES;
 use store::{devices, save};
 
 use push::service;
-/// Clases de aviso, en el orden en que se guardan: contactos, correo y seguimientos.
-const TOPICS: usize = 3;
+/// Clases de aviso, en el orden en que se guardan: contactos, correo, seguimientos y WhatsApp.
+const TOPICS: usize = 4;
 /// Lo que hay que avisar de cada clase, con una clave por novedad.
 type News = [BTreeSet<String>; TOPICS];
 
+/// Una casilla por clase. Lo guardado antes de que hubiera la última, o lo que manda una página abierta desde
+/// entonces, trae menos: las que faltan están sin marcar.
+fn each<'de, D, T>(d: D) -> Result<[T; TOPICS], D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de> + Default,
+{
+    let mut list = Vec::<T>::deserialize(d)?.into_iter();
+    Ok(std::array::from_fn(|_| list.next().unwrap_or_default()))
+}
 #[derive(Serialize, Deserialize, Clone)]
 struct Device {
     owner: String,
     sub: Value,
+    #[serde(deserialize_with = "each")]
     topics: [bool; TOPICS],
+    #[serde(deserialize_with = "each")]
     seen: News,
     failed: bool,
     /// Solo lo que lleva la persona, aunque vea más.
@@ -70,6 +82,11 @@ pub(crate) fn events(db: &Database, who: &Arc<perms::Grant>, mine: bool) -> Res<
                 out[1].insert(digest(&key));
             }
         }
+        if whatsapp::on() {
+            for key in whatsapp::news(db)? {
+                out[3].insert(digest(&key));
+            }
+        }
         Ok(out)
     })
 }
@@ -93,9 +110,20 @@ impl Offer {
         let inbox = inbox(who);
         let sends = [M::Correo, M::CorreoRespuestas, M::CorreoReenvios];
         let sends = crate::mail::ready() && sends.iter().any(|m| who.can(*m, A::Enviar));
-        let wide = [M::Leads, M::Contactos, M::Seguimientos, M::Buzon];
+        let wide = [
+            M::Leads,
+            M::Contactos,
+            M::Seguimientos,
+            M::Buzon,
+            M::Whatsapp,
+        ];
         Offer {
-            topics: [cards, inbox || sends, cards && sees(M::Seguimientos)],
+            topics: [
+                cards,
+                inbox || sends,
+                cards && sees(M::Seguimientos),
+                whatsapp::on() && sees(M::Whatsapp),
+            ],
             inbox,
             wide: wide.iter().any(|m| who.scope(*m, A::Ver) > perms::SHARED),
         }
@@ -129,7 +157,7 @@ fn next(d: &Device, now: &News) -> Option<&'static str> {
     Some(if added.next().is_some() {
         "mixed"
     } else {
-        ["contact", "mail", "task"][first]
+        ["contact", "mail", "task", "chat"][first]
     })
 }
 async fn tick(db: &Database) -> Res<()> {
@@ -238,6 +266,7 @@ choices! {
 pub struct Action {
     op: PushOp,
     sub: Value,
+    #[serde(deserialize_with = "each")]
     topics: [bool; TOPICS],
     /// Solo lo suyo, para quien ve más.
     #[serde(default)]
@@ -349,7 +378,7 @@ mod tests {
         Device {
             owner: "demo".into(),
             sub: Value::Null,
-            topics: [true, false, true],
+            topics: [true, false, true, false],
             seen: Default::default(),
             failed: false,
             mine: false,
@@ -381,11 +410,25 @@ mod tests {
             let o = Offer::of(&role(name));
             (o.topics, o.inbox, o.wide)
         };
-        assert_eq!(offer("propietario"), ([true; 3], true, true));
+        assert_eq!(
+            offer("propietario"),
+            ([true, true, true, false], true, true)
+        );
         // Sin bandeja no hay casilla de correo (en las pruebas tampoco hay correo que enviar).
-        assert_eq!(offer("comercial"), ([true, false, true], false, false));
-        assert_eq!(offer("trabajador"), ([false; 3], false, false));
+        assert_eq!(
+            offer("comercial"),
+            ([true, false, true, false], false, false)
+        );
+        assert_eq!(offer("trabajador"), ([false; 4], false, false));
         assert!(!offer("contabilidad").0[2]);
+    }
+    #[test]
+    fn lo_guardado_con_menos_casillas_se_lee() {
+        let old = json!({"owner":"ana","sub":null,"topics":[true,false,true],
+            "seen":[["1-false"],[],["x"]],"failed":false,"mine":true});
+        let d: Device = serde_json::from_value(old).expect("dispositivo");
+        assert_eq!(d.topics, [true, false, true, false]);
+        assert!(d.seen[0].contains("1-false") && d.seen[3].is_empty());
     }
     #[test]
     fn solo_lo_mio_recorta_el_alcance_y_no_lo_amplia() {

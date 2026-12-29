@@ -18,6 +18,8 @@ pub struct Tally {
     pub tasks: usize,
     pub projects: usize,
     pub mails: usize,
+    /// Mensajes de WhatsApp.
+    pub chats: usize,
     /// Las que se quedan: las registradas y las importadas de otro programa.
     pub invoices: usize,
 }
@@ -55,6 +57,7 @@ pub fn tally(db: &Database, c: &Contact) -> Res<Tally> {
         tasks: c.tasks.len(),
         projects: projects(&s, c).len(),
         mails: mail::erase::count_of(db, c)?,
+        chats: whatsapp::spoken(db, c.id)?,
         invoices: billed.count() + store::past(db, c.id)?,
     })
 }
