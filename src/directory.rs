@@ -335,6 +335,11 @@ pub(super) fn ringing(db: &Database, wa: &str) -> Res<Option<u64>> {
         _ => None,
     })
 }
+/// ¿Sigue esa ficha en el CRM? Sin mirar los permisos de nadie: es para lo que llega de fuera.
+pub(super) fn exists(db: &Database, id: u64) -> Res<bool> {
+    let read = db.begin_read().map_err(err)?;
+    Ok(!raw(db, &read, |r| r.id == id && !r.erased)?.is_empty())
+}
 /// Las que tienen propuestas de la IA por revisar.
 pub(super) fn proposed(db: &Database) -> Res<Vec<Contact>> {
     subset(db, |r| r.review > 0 && r.visible(), team::sees)

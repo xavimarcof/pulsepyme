@@ -106,6 +106,26 @@ pub async fn keep(path: &str, req: Request) -> (Request, Option<Sent>) {
     (Request::from_parts(head, Body::from(bytes)), sent)
 }
 impl Sent {
+    #[cfg(test)]
+    pub fn of(path: &str, pairs: &[(&str, &str)]) -> Sent {
+        Sent {
+            path: path.into(),
+            pairs: (pairs.iter())
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        }
+    }
+    /// Su huella: adónde iba y todo lo escrito.
+    pub fn print(&self) -> [u8; 32] {
+        use sha2::{Digest, Sha256};
+        let mut h = Sha256::new();
+        let words = self.pairs.iter().flat_map(|(k, v)| [k, v]);
+        for w in std::iter::once(&self.path).chain(words) {
+            h.update(w.len().to_le_bytes());
+            h.update(w)
+        }
+        h.finalize().into()
+    }
     fn get(&self, key: &str) -> &str {
         let pair = self.pairs.iter().find(|p| p.0 == key);
         pair.map_or("", |p| p.1.as_str())

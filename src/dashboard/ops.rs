@@ -218,6 +218,12 @@ fn undo(settings: &mut Settings, a: &Edit, c: &Contact) -> Res<()> {
     {
         return Err("Actualiza el registro de facturas".into());
     }
+    if settings.invoices.get(&a.key).is_some_and(Invoice::settled) {
+        return Err(
+            "Esta factura consta como cobrada. Si es un error, cambia antes su estado de cobro"
+                .into(),
+        );
+    }
     settings.invoices.remove(&a.key);
     Ok(())
 }

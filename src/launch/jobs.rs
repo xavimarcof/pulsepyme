@@ -95,6 +95,14 @@ pub(super) async fn run(shared: Arc<Shared>, mut orders: mpsc::Receiver<Done>) {
             }
         }
         certificate(&shared);
+        let low = crate::disk::warning(&shared.settings.data);
+        let disk = Row {
+            name: "Disco".into(),
+            fine: low.is_none(),
+            note: low.unwrap_or_default(),
+            ..Default::default()
+        };
+        shared.board.set("disco", disk);
         if now - beat >= 60 {
             beat = now;
             shared.board.write()

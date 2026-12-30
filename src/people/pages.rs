@@ -25,7 +25,7 @@ pub use audit::audit;
 pub use entry::{entry, entry_save};
 pub use groups::{group, groups};
 pub use photo::{avatar, my_photo, photo};
-pub use preview::{preview, preview_bar, preview_switch};
+pub use preview::{leave_preview, preview, preview_bar, preview_switch};
 pub use proposal::card;
 use roles::{NOTE, note};
 pub use roles::{role, role_save, roles};

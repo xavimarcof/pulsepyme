@@ -460,7 +460,15 @@ async fn serve(v: &Visit, caller: &Caller, req: Request, next: Next) -> Response
     let from = look.from.clone();
     let again = next.clone();
     let work = web::CURRENT_PATH.scope(v.path().to_owned(), next.run(req));
-    let r = ui::PREFS.scope(look.clone(), work).await;
+    let work = ui::PREFS.scope(look.clone(), work);
+    let who = &caller.own.login;
+    if v.get && v.page {
+        web::once::looked(who, &headers)
+    }
+    let r = match &sent {
+        Some(sent) if v.page && !caller.guest() => web::once::once(who, &headers, sent, work).await,
+        _ => work.await,
+    };
     let (r, why) = reason(v, r).await;
     // Lo que no se ha podido guardar vuelve a su pantalla, con lo escrito.
     if let (Some(why), Some(sent), true) = (&why, &sent, v.page)

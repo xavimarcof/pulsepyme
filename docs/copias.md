@@ -27,7 +27,21 @@ O la carpeta entera con [rclone](https://rclone.org), [restic](https://restic.ne
 pulsepyme restaurar pulsepyme-20260115-031500.tar.gz.age
 ```
 
-En el mismo servidor no pide nada más. En otro, pide la clave. Lo que hubiera antes se aparta en una carpeta, no se borra.
+En el mismo servidor no pide nada más. En otro, pide la clave. Lo que hubiera antes se aparta en una carpeta, no se borra. `pulsepyme copias` enseña las que hay.
+
+Si lo pusiste en marcha tú con Docker Compose, sin el instalador, hay que parar antes el CRM:
+
+```bash
+docker compose stop pulsepyme
+docker compose run --rm pulsepyme restaurar pulsepyme-20260115-031500.tar.gz.age
+docker compose up -d
+```
+
+## Si algo se estropea
+
+**El disco se llena.** El CRM deja de guardar, lo dice en la pantalla y sigue enseñando lo que ya había. En cuanto haces sitio vuelve solo, en unos segundos, sin reiniciar nada. `pulsepyme estado` avisa cuando queda menos de medio giga.
+
+**El archivo de los datos se daña**, por un corte de luz o un disco que falla. El CRM no arranca y te dice qué copia restaurar. Nunca empieza de cero por su cuenta si ve que ya había datos.
 
 ## Si has borrado a un contacto
 

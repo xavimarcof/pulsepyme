@@ -401,6 +401,9 @@ async fn deliver(db: &Database) -> Res<()> {
 pub async fn monitor(db: Db) {
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(EVERY)).await;
+        if disk::tight() {
+            continue;
+        }
         let work = async {
             let targets = dashboard::read(&db)?.targets;
             if targets.is_empty() {

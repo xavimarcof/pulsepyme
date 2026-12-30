@@ -324,6 +324,7 @@ pub fn plan(org: &Org, cx: &Ctx, f: &Fields) -> Out<(Org, Change)> {
     let mut next = org.clone();
     let mut out = Change::default();
     step(&mut next, cx, f, &mut out)?;
+    rules::same_reach(org, &next, cx)?;
     Ok((next, out))
 }
 #[cfg(test)]

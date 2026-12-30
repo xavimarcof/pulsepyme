@@ -114,6 +114,7 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
         }
         let now = Utc::now();
         let before = serde_json::to_string(&c).map_err(err)?;
+        let stale = (!a.seen.is_empty() && a.seen != seen(&c, a.op)).then(|| c.clone());
         let event = run(db, &t, &mut c, &a, now)?;
         // Guardar lo que ya había no es un cambio: ni se escribe ni se anota.
         if matches!(
@@ -122,6 +123,9 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
         ) && serde_json::to_string(&c).map_err(err)? == before
         {
             return Ok(c.id);
+        }
+        if let Some(why) = stale.and_then(|old| clash(&old, &c, a.op)) {
+            return Err(why);
         }
         c.history.push(format!(
             "{} UTC · {} · {event}{}",
@@ -187,6 +191,61 @@ fn catalog(db: &Database, a: Action) -> Res<u64> {
         return Err("No tienes permiso para cambiar el catálogo".into());
     }
     sales::product(db, a)
+}
+/// Lo que enseña el formulario de una ficha, campo a campo. Lo que la persona no ve no cuenta.
+fn sheet(c: &Contact, op: Op) -> Vec<(&'static str, String)> {
+    if op != Op::Profile {
+        return vec![
+            ("Nombre", c.name.clone()),
+            ("Empresa", c.company.clone()),
+            ("Correo", c.email.clone()),
+            ("Teléfono", c.phone.clone()),
+        ];
+    }
+    let p = &c.profile;
+    let mut list = vec![
+        ("Persona de contacto", p.person.clone()),
+        ("Página web", p.site.clone()),
+        ("Teléfono 2", p.phone2.clone()),
+        ("Origen", p.source.clone()),
+        ("Etiquetas", p.tags.join(", ")),
+    ];
+    if team::shows(perms::Field::Fiscal) {
+        list.extend([
+            ("NIF/CIF", p.tax.clone()),
+            ("Dirección", p.address.clone()),
+            ("Código postal", p.zip.clone()),
+            ("Ciudad", p.city.clone()),
+            ("Provincia", p.region.clone()),
+            ("País", p.country.clone()),
+        ])
+    }
+    if team::shows(perms::Field::Notas) {
+        list.push(("Observaciones", p.notes.clone()))
+    }
+    list
+}
+/// Su huella. Va en el formulario, y vuelve con él.
+pub(crate) fn seen(c: &Contact, op: Op) -> String {
+    import::records::hash(&import::records::json(&sheet(c, op)).unwrap_or_default())
+}
+/// Alguien ha cambiado la ficha mientras se rellenaba el formulario: qué dice ahora lo que se iba a pisar.
+fn clash(old: &Contact, new: &Contact, op: Op) -> Option<String> {
+    let said: Vec<String> = (sheet(old, op).into_iter().zip(sheet(new, op)))
+        .filter(|(now, sent)| now != sent)
+        .map(|((name, now), _)| {
+            let now: String = now.chars().take(120).collect();
+            let now = if now.is_empty() { "en blanco" } else { &now };
+            format!("{name}: {now}")
+        })
+        .collect();
+    if said.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "La ficha ha cambiado mientras la tenías abierta. Ahora pone esto donde tú has escrito otra cosa: {}. Si guardas otra vez, queda lo tuyo",
+        said.join(" · ")
+    ))
 }
 /// La ficha que se cambia o, en un alta, una nueva.
 fn target(t: &Table, a: &Action) -> Res<Contact> {
@@ -459,8 +518,12 @@ fn opportunity_state(c: &mut Contact, a: &Action) -> Res<String> {
 
 // ── Seguimientos ──
 
-fn day(text: &str) -> Res<NaiveDate> {
-    NaiveDate::parse_from_str(text, "%Y-%m-%d").map_err(|_| "Fecha inválida".into())
+pub(crate) fn day(text: &str) -> Res<NaiveDate> {
+    use chrono::Datelike;
+    NaiveDate::parse_from_str(text, "%Y-%m-%d")
+        .ok()
+        .filter(|d| (1900..=2100).contains(&d.year()))
+        .ok_or_else(|| "Fecha inválida: revisa el año".into())
 }
 /// Alguien que escribe desde la web de la empresa.
 #[derive(Default)]
@@ -597,7 +660,7 @@ fn reschedule(c: &mut Contact, a: &Action) -> Res<String> {
         t.cancelled = true;
         return Ok(format!("Cancelada · {} · {}", t.text, t.when()));
     }
-    let date = a.date.parse::<NaiveDate>().map_err(|_| "Fecha inválida")?;
+    let date = day(&a.date)?;
     let (before, said) = (t.when(), t.text.clone());
     t.schedule = activities::Schedule::parse(a, date)?;
     t.date = date.to_string();

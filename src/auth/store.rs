@@ -19,9 +19,7 @@ impl Access {
             .join("pulsepyme-totp"),
         )?;
         let cipher = ChaCha20Poly1305::new_from_slice(&key).map_err(|_| "Clave TOTP inválida")?;
-        let db = Database::builder()
-            .set_cache_size(1024 * 1024)
-            .create("access.redb")?;
+        let db = disk::open("access.redb", 1 << 20)?;
         let tx = db.begin_write()?;
         tx.open_table(TABLE_AUTH)?;
         tx.open_table(crate::mcp::KEYS)?;

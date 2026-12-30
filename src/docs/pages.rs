@@ -93,7 +93,10 @@ pub async fn mail(
 ) -> Result<Response, StatusCode> {
     let c = web::find_on(&db, id, perms::M::Presupuestos, perms::A::Descargar)?;
     let q = c.quotes.get(i).ok_or(StatusCode::NOT_FOUND)?;
-    let (_, to) = q.recipient(&c);
+    // La dirección de hoy; la que tenía al hacer el presupuesto, solo si la ficha se ha quedado sin ella.
+    let to = Some(c.email.as_str())
+        .filter(|e| !e.is_empty())
+        .unwrap_or(q.recipient(&c).1);
     if to
         .chars()
         .any(|ch| !ch.is_ascii_alphanumeric() && !"@._+-".contains(ch))
@@ -103,8 +106,10 @@ pub async fn mail(
     let pdf =
         STANDARD.encode(document(&c, q, false).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?);
     let n = &q.number;
+    let sign = control::current().name.clone();
+    let vat = if q.tax > 0 { " con IVA" } else { "" };
     let mut msg = format!(
-        "X-Unsent: 1\r\nTo: {to}\r\nSubject: CRM | Presupuesto {n}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=pul_part\r\n\r\n--pul_part\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\nHola,\r\n\r\nTe adjunto el presupuesto {n} por un total de {} con IVA. Si tienes alguna duda, puedes responder a este correo.\r\n\r\nUn saludo,\r\nPulsePyme\r\n\r\n--pul_part\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename={n}.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n",
+        "X-Unsent: 1\r\nTo: {to}\r\nSubject: Presupuesto {n}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=pul_part\r\n\r\n--pul_part\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\nHola,\r\n\r\nTe adjunto el presupuesto {n} por un total de {}{vat}. Si tienes alguna duda, puedes responder a este correo.\r\n\r\nUn saludo,\r\n{sign}\r\n\r\n--pul_part\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename={n}.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n",
         web::amount(q.total)
     );
     for b in pdf.as_bytes().chunks(76) {

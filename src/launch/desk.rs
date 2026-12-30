@@ -18,7 +18,11 @@ pub(super) fn open(shared: &Arc<Shared>) -> Res<()> {
     Ok(())
 }
 async fn serve(listener: UnixListener, shared: Arc<Shared>, key: String) {
-    while let Ok((mut stream, _)) = listener.accept().await {
+    loop {
+        let Ok((mut stream, _)) = listener.accept().await else {
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            continue;
+        };
         let (shared, key) = (shared.clone(), key.clone());
         tokio::spawn(async move {
             let Some(op) = admin::asked(&mut stream, &key).await else {

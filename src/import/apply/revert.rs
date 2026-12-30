@@ -4,6 +4,7 @@ use super::*;
 
 const LATER: &str = "Se ha modificado después de importar y se conserva.";
 pub const LINKED: &str = "Tiene proyectos o facturas asociados y se conserva.";
+const TALKED: &str = "Tiene conversaciones de WhatsApp y se conserva.";
 const UNSEEN: &str = "Tu perfil no ve estos datos y se conservan tal como están";
 const CLOSED: &str = "No está al alcance de quien deshace la importación y se conserva.";
 /// El correo que se iba a devolver es ahora de otra ficha: una que ve quien deshace, o una que no.
@@ -106,6 +107,7 @@ enum Removed {
 }
 /// La reversión en curso: las tablas abiertas, lo ya hecho y lo que queda sin deshacer.
 struct Reversal<'a> {
+    tx: &'a redb::WriteTransaction,
     id: u64,
     kind: Kind,
     who: &'a str,
@@ -136,6 +138,7 @@ impl<'a> Reversal<'a> {
         // El índice de contactos se rehace entero después de deshacer.
         directory::mark(tx, 0)?;
         Ok(Reversal {
+            tx,
             id: record.id,
             kind: record.kind().unwrap_or(Kind::Clients),
             who,
@@ -391,7 +394,22 @@ impl<'a> Reversal<'a> {
         if !import::card_may(Kind::Clients, &c) {
             return Ok(Removed::Kept(CLOSED));
         }
-        self.contacts.remove(id).map_err(err)?;
+        if whatsapp::talks(self.tx, id)? {
+            return Ok(Removed::Kept(TALKED));
+        }
+        // Los números de ficha se dan por el último que hay: el de la última se queda en blanco, como al
+        // borrar un contacto. Si se repitiera, un enlace viejo llevaría a otra persona.
+        if self.contacts.last().map_err(err)?.map(|row| row.0.value()) == Some(id) {
+            let blank = Contact {
+                id,
+                erased: true,
+                stage: Stage::Archived,
+                ..Default::default()
+            };
+            save(&mut self.contacts, id, &blank)?;
+        } else {
+            self.contacts.remove(id).map_err(err)?;
+        }
         Ok(Removed::Done)
     }
     /// Dependencias vivas: proyectos y facturas históricas que apuntan a una ficha.

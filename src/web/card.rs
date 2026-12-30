@@ -22,7 +22,11 @@ fn review_email(c: &Contact) -> String {
 pub(super) fn contact(c: &Contact) -> String {
     format!(
         r#"{}<label>Nombre<input name=name required maxlength=160 value="{}"></label><label>Empresa<input name=company maxlength=160 value="{}"></label><label>Correo<input name=email type=email value="{}"></label>{}<label>Teléfono<input name=phone type=tel value="{}"></label>{}<button class=primary>Guardar</button></form>"#,
-        start(c.id, if c.id == 0 { Op::Create } else { Op::Edit }),
+        if c.id == 0 {
+            start(0, Op::Create)
+        } else {
+            edits(c, Op::Edit)
+        },
         esc(&c.name),
         esc(&c.company),
         esc(&c.email),

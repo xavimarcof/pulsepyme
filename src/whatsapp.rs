@@ -31,7 +31,7 @@ pub use pages::{
 };
 pub use setup::{going, state_line};
 pub use store::{
-    FILES, INDEX, MESSAGES, STATE, THREADS, erase, lines as backup, restore, size, stale,
+    FILES, INDEX, MESSAGES, STATE, THREADS, erase, lines as backup, restore, size, stale, talks,
 };
 pub use wire::worker;
 use wire::{Answer, Order, UNKNOWN, UNREACHED, Way};
@@ -706,7 +706,7 @@ async fn send(db: &Db, id: u64, key: &str, say: Say) -> Result<(), Halt> {
         Ok(Some(t.seq))
     })?;
     match seq {
-        Some(seq) => Ok(post(db, id, seq, bytes).await?),
+        Some(seq) => Ok(apart(db, id, seq, bytes).await?),
         None => Ok(()),
     }
 }
@@ -742,7 +742,14 @@ async fn again(db: &Db, id: u64, seq: u64) -> Result<(), Halt> {
         Some(true) => store::file(db, id, seq)?.unwrap_or_default(),
         Some(false) => vec![],
     };
-    Ok(post(db, id, seq, bytes).await?)
+    Ok(apart(db, id, seq, bytes).await?)
+}
+/// Lo manda por su cuenta: si el navegador se va a mitad, el mensaje ya ha salido y hay que apuntarlo igual.
+async fn apart(db: &Db, id: u64, seq: u64, bytes: Vec<u8>) -> Res<()> {
+    let db = db.clone();
+    tokio::spawn(async move { post(&db, id, seq, bytes).await })
+        .await
+        .map_err(err)?
 }
 /// Se lo da a Meta y apunta cómo ha ido.
 async fn post(db: &Db, id: u64, seq: u64, bytes: Vec<u8>) -> Res<()> {
@@ -950,7 +957,7 @@ const EVERY: u64 = 15;
 pub async fn monitor(db: Db) {
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(EVERY)).await;
-        if !on() {
+        if !on() || disk::tight() {
             continue;
         }
         if let Err(e) = collect(&db).await {

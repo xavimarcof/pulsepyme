@@ -235,6 +235,10 @@ fn undo_form(settings: &Settings, c: &Contact, q: &Quote, inv: &Invoice) -> Stri
     if !removable(settings, q, inv) || !ops::may(PanelOp::Undo, c) {
         return String::new();
     }
+    if inv.settled() {
+        return "<p class=muted>Para retirar el registro, cambia antes el estado de cobro.</p>"
+            .into();
+    }
     format!(
         "{FORM}<input type=hidden name=key value='{}'><input type=hidden name=value value='{}'><label class=wide><input type=checkbox name=confirm value=yes required> Confirmo que esta factura se registró por error y la quito del CRM</label><button class=danger name=op value={}>Retirar registro</button></form>",
         esc(&q.number),

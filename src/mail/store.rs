@@ -327,10 +327,7 @@ fn redirect_outs(tx: &redb::WriteTransaction, keep: u64, gone: u64) -> Res<()> {
 
 impl Store {
     pub fn open(path: &std::path::Path) -> Res<Store> {
-        let db = redb::Builder::new()
-            .set_cache_size(16 * 1024 * 1024)
-            .create(path)
-            .map_err(err)?;
+        let db = disk::open(path, 16 << 20)?;
         let tx = db.begin_write().map_err(err)?;
         tx.open_table(ACCOUNTS).map_err(err)?;
         tx.open_table(MSGS).map_err(err)?;

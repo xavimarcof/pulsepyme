@@ -144,6 +144,10 @@ fn whose(db: &Database, d: &mut Desk, people: &[Value], m: &Value) -> Res<Option
     if !name.is_empty() {
         t.name = name
     }
+    // Una ficha que ya no está no deja la conversación sin dueño.
+    if t.card != 0 && !directory::exists(db, t.card)? {
+        t.card = 0
+    }
     if t.card == 0 {
         t.card = directory::ringing(db, &t.wa)?.unwrap_or_default()
     }

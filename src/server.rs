@@ -24,7 +24,10 @@ pub(crate) async fn serve() -> Fallible<()> {
     let hub = bots::Hub::open()?;
     let remote = remote(&db, &access, &hub);
     background(&db, &hub);
-    let app = private(cfg, &db, access, hub);
+    tokio::spawn(disk::watch());
+    let gate = || axum::middleware::from_fn(disk::gate);
+    let app = private(cfg, &db, access, hub).layer(gate());
+    let remote = remote.layer(gate());
     listen(db, app, remote).await
 }
 /// Un enlace creado al arrancar, para estrenar la instalación o recuperar el acceso: llega la huella, nunca

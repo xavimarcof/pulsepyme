@@ -72,7 +72,9 @@ flowchart LR
 
 El encierro está en `launch/jail.rs`: [landlock](https://landlock.io) para los archivos y seccomp para la red. Un proceso sin red solo puede abrir sockets Unix, y se lo impide el núcleo. Con un núcleo que no conozca landlock se sigue sin él; seccomp es obligatorio. Cada proceso arranca con el entorno vacío y recibe solo lo suyo.
 
-Si uno se cae, el arranque lo levanta con una pausa cada vez más larga. La puerta y el CRM son imprescindibles: si uno de los dos cae tres veces seguidas sin aguantar ni veinte segundos, se para todo y se dice por qué.
+Si uno se cae, el arranque lo levanta con una pausa cada vez más larga. La puerta y el CRM son imprescindibles: si uno de los dos cae tres veces seguidas sin aguantar ni veinte segundos, se para todo y se dice por qué. También se vigila que conteste: si el CRM lleva cinco minutos sin responder, el arranque lo para y lo levanta (`services.rs`).
+
+**Si falla el disco**, `redb` no vuelve a leer ni a escribir hasta que se abre de nuevo. `disk.rs` lo detecta, contesta con una página que lo explica y, en cuanto se puede escribir otra vez, sale para que el arranque lo levante. Con menos de 50 MB libres no deja guardar nada, para no llegar a eso.
 
 ## Los sockets
 
@@ -148,6 +150,7 @@ Donde se cita un módulo, incluye su carpeta. Cada archivo empieza diciendo qué
 | **La IA** | `ia` (claves, orden y relevo), `chat` (el asistente), `bots` (los agentes), `bots/provider` (cómo se habla con cada proveedor), `approvals` (lo que queda por revisar) |
 | **Los conectores** | `mcp` (claves y permisos), `agent.rs` (las herramientas) |
 | **La primera vez, los niveles y la ayuda** | `estreno`, `nivel`, `ejemplo` (la empresa inventada), `manual.rs` y los textos de `manual/` |
+| **El disco lleno o dañado** | `disk.rs`: abre las bases, mira el sitio que queda y para las escrituras a tiempo |
 | **Las copias** | `backup.rs` (qué lleva), `launch/copies.rs` (cómo se guarda y se comprueba), `copias` (su pantalla) |
 | **Los avisos del móvil** | `iphone` (a quién y de qué), `push.rs` (cómo se mandan) |
 | **La pinta** | `style.css`, `ui.rs` (marco, iconos y piezas), `brand.rs` ([logotipos](logotipos.md)) |
@@ -222,12 +225,14 @@ Romper una de estas no siempre da un error a la vista.
 4. **`tokio::spawn` pierde a la persona.** Dentro, `team::can` contesta que no a todo, pero `web::money` enseña los importes, porque no sabe a quién ocultárselos. Lo que haga falta de ella se recoge antes.
 5. **Los presupuestos y los seguimientos de una ficha ni se reordenan ni se borran**, solo se añaden al final. Su posición está en los enlaces y en el número del presupuesto, que es la clave de su factura y de su proyecto.
 6. **La huella de un contrato cubre el presupuesto entero, tal como se guarda** (`docs.rs`). Un campo nuevo en `Quote` o en `Line` que se escriba vacío, otro orden de los campos u otro texto de estado invalidan todos los contratos, también los firmados. Ahí, `skip_serializing_if` no es opcional.
-7. **Una factura registrada no cambia de número, de fecha ni de importe.** Se le anotan el vencimiento, los cobros y su PDF, y se rectifica con un abono por el total. Lo registrado por error se puede retirar mientras no tenga nada de eso.
+7. **Una factura registrada no cambia de número, de fecha ni de importe.** Su total puede ser algún céntimo distinto del del presupuesto: vale el del documento emitido. Se le anotan el vencimiento, los cobros y su PDF, y se rectifica con un abono por el total. Lo registrado por error se puede retirar mientras no tenga nada de eso ni conste como cobrado.
 8. **Quien no puede ver algo no debe poder deducirlo**: ni por un total, ni por un contador, ni por un mensaje de error, ni porque salga al buscarlo. Un importe se pinta con `web::money`; una suma, si `team::sums` lo permite.
 9. **Nada de fuera se pinta sin `web::esc`.** La única excepción es el cuerpo de un correo, que limpia `mail/clean.rs` y se enseña en un marco aislado.
 10. **El correo de un presupuesto entra en la salida antes de marcarlo como enviado** (`compose::queue`), sin esperas en medio. Están en bases distintas y no se pueden guardar a la vez. Si todo se para justo ahí, la salida retiene ese correo; al revés, quedaría «Enviado» un presupuesto que nadie ha mandado.
 11. **Quien escriba en `contactos` llama a `directory::mark` en la misma escritura.** Si no, las listas enseñan datos viejos.
-12. **Lo que cambia en una ficha pasa por `cards::change`**, que mira el permiso con la ficha delante y deja el apunte en el historial. Lo que cambia en el equipo, por `org::apply`.
+12. **Un formulario enviado dos veces se atiende una.** Lo hace `web/once.rs` con los que contestan con una redirección. El que cambia algo que otra persona puede haber cambiado lleva además la huella de lo que enseñaba (`web::edits`, o `rev` en facturas, cobros y proyectos).
+13. **Una petición se abandona si el navegador se va**, en cualquier `.await`. Lo que ya se ha mandado fuera y hay que apuntar va en un `tokio::spawn` al que se espera, como los mensajes de WhatsApp.
+14. **Lo que cambia en una ficha pasa por `cards::change`**, que mira el permiso con la ficha delante y deja el apunte en el historial. Lo que cambia en el equipo, por `org::apply`.
 
 ## Cómo se hace…
 

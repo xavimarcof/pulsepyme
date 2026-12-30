@@ -17,6 +17,9 @@ pub struct Box {
 fn state_label(o: &Out) -> (&'static str, String) {
     match o.state {
         OutState::Draft => ("mute", "Borrador".into()),
+        OutState::Scheduled if o.stalled != 0 => {
+            ("warn", "Sin conexión: se vuelve a intentar solo".into())
+        }
         OutState::Scheduled if o.planned => {
             ("info", format!("Programado para {}", when_full(o.due)))
         }

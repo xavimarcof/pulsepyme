@@ -13,7 +13,8 @@ lista de lo que llega ({de, texto, asunto, …lo que dice la IA}).
 import http.client, json, os, pathlib, re, socket, subprocess, sys, threading, time, types, urllib.parse
 
 AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
+sys.path[:0] = [str(AQUI), str(AQUI.parent)]
+import acceso  # noqa: E402
 from proveedor import rpc  # noqa: E402
 
 # Cómo empieza lo que se le pide a la IA cuando revisa un correo.
@@ -50,6 +51,7 @@ class Sesion:
         cab = {"Tailscale-User-Login": self.quien, "Origin": self.origen, "Cookie": self.cookie}
         if datos is not None:
             cab["Content-Type"] = "application/x-www-form-urlencoded"
+            cab["Cookie"] = acceso.aparte(self.cookie)
         con.request(metodo, "/crm" + ruta, None if datos is None else urllib.parse.urlencode(datos), cab)
         r = con.getresponse()
         return types.SimpleNamespace(status=r.status, headers=dict(r.getheaders()), text=r.read().decode())

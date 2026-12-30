@@ -1,6 +1,6 @@
 [package]
 name="pulsepyme"
-version="0.1.0-beta.9"
+version="0.1.0-beta.10"
 edition="2024"
 [dependencies]
 axum={version="0.8",features=["multipart"]}
@@ -16,7 +16,7 @@ subtle="2.6"
 base64="0.22"
 mailparse="0.16"
 ureq={version="3",default-features=false,features=["rustls-no-provider","rustls-webpki-roots","json"]}
-rustix={version="1",features=["net","process"]}
+rustix={version="1",features=["fs","net","process"]}
 getrandom="0.2"
 argon2={version="0.5",default-features=false,features=["alloc","password-hash"]}
 totp-rs={version="5",features=["otpauth"]}

@@ -9,6 +9,7 @@ mod card;
 mod catalog;
 mod contacts;
 pub mod markup;
+pub mod once;
 mod pdf;
 mod quotes;
 mod save;
@@ -77,6 +78,14 @@ fn shell(body: &str, settings: bool) -> String {
 pub fn start(id: u64, op: Op) -> String {
     format!(
         "<form method=post action=/crm/guardar><input type=hidden name=id value={id}><input type=hidden name=op value={op}>"
+    )
+}
+/// Lo mismo, para cambiar lo que la ficha ya tiene: lleva la huella de lo que se enseña.
+pub fn edits(c: &Contact, op: Op) -> String {
+    format!(
+        "{}<input type=hidden name=seen value={}>",
+        start(c.id, op),
+        cards::seen(c, op)
     )
 }
 pub fn initial(name: &str) -> String {

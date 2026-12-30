@@ -118,7 +118,7 @@ fn editor(c: &Contact, see: &See) -> String {
     }
     format!(
         r#"<details><summary>Editar datos de la ficha</summary>{}{tax}<label>Persona de contacto<input name=person maxlength=120 value="{}"></label>{place}<label>Página web<input name=site maxlength=200 value="{}"></label><label>Teléfono 2<input name=phone2 type=tel value="{}"></label><label>Origen<input name=source maxlength=80 value="{}"></label><label>Etiquetas<input name=tags value="{}"><small>Separadas por comas.</small></label>{notes}<button class=primary>Guardar datos</button></form></details>"#,
-        start(c.id, Op::Profile),
+        web::edits(c, Op::Profile),
         esc(&p.person),
         esc(&p.site),
         esc(&p.phone2),

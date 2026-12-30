@@ -21,14 +21,14 @@ El buscador, debajo de los totales, encuentra por el cliente, el número del pre
 1. En **Facturación y cobros**, busca el presupuesto en «Por facturar y en preparación» y abre «Ficha fiscal y facturación».
 2. Escribe los datos fiscales del cliente: nombre o razón social, NIF y domicilio completo. Añade la fecha de la operación y la retención de IRPF **en euros** (0,00 si no hay). Pulsa «Guardar preparación».
 3. **Emite la factura fuera del CRM** con esos datos.
-4. Vuelve a la ficha fiscal y, en «Registrar factura emitida», escribe el vencimiento, el importe a cobrar (el total menos la retención), la serie y el número, y la fecha de emisión. Marca la casilla y pulsa «Confirmar registro».
+4. Vuelve a la ficha fiscal y, en «Registrar factura emitida», escribe el vencimiento, el importe a cobrar (el total menos la retención), la serie y el número, y la fecha de emisión. Marca la casilla y pulsa «Confirmar registro». Si tu programa redondea el IVA de otra manera y baila algún céntimo, pon el importe de la factura: es el que vale.
 5. Si quieres, guarda el PDF definitivo, de hasta 5 MB, con «Archivar PDF». Se guarda tal cual y no se puede sustituir.
 
 ![Preparar los datos de una factura](imagenes/factura.webp)
 
 Si el formulario no aparece, faltan los datos fiscales de vuestra empresa en **Ajustes → Empresa**.
 
-¿La registraste por error? Si lo hiciste sin preparar la ficha fiscal y aún no tiene cobros ni PDF, ábrela en «Facturación», al final de la página, marca la casilla y pulsa «Retirar registro».
+¿La registraste por error? Si lo hiciste sin preparar la ficha fiscal y aún no tiene cobros ni PDF, ábrela en «Facturación», al final de la página, marca la casilla y pulsa «Retirar registro». Si la habías marcado como cobrada, cambia antes su estado de cobro.
 
 > Revisa el NIF antes de emitir. El CRM solo comprueba que tenga nueve letras o números: no detecta una letra equivocada ni sabe de quién es.
 

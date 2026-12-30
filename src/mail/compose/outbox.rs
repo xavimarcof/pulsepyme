@@ -102,15 +102,17 @@ pub(super) async fn carry_out(
             let Some(a) = me.sender(o.account).cloned() else {
                 return Err(Refusal::Forbidden);
             };
-            check(&a, o).await
+            check(db, &a, o).await
         }
         OutOp::Sent if own && o.state == OutState::Unsure => {
-            let _ = store().move_out(id, &[OutState::Unsure], |o| {
+            let moved = store().move_out(id, &[OutState::Unsure], |o| {
                 o.state = OutState::Sent;
                 o.error = "Marcado como enviado a mano".into();
                 o.updated = now();
             });
-            gone(o);
+            if let Ok(Some(o)) = &moved {
+                gone(db, o)
+            }
             Told::good("Marcado como enviado")
         }
         // Reintentar es una decisión humana y vuelve a pasar por el redactor.
@@ -135,6 +137,8 @@ fn undo(db: &Database, id: u64, own: bool) -> bool {
             };
             o.due = 0;
             o.planned = false;
+            o.stalled = 0;
+            o.error.clear();
             o.updated = now();
         })
         .ok()
@@ -152,7 +156,8 @@ fn undo(db: &Database, id: u64, own: bool) -> bool {
     ok
 }
 /// Se ha sabido después que este correo salió: si reenviaba otro, aquel ya está arreglado.
-fn gone(o: &Out) {
+fn gone(db: &Database, o: &Out) {
+    deliver::noted(db, o);
     if o.again != 0 {
         let copy = store().sent_as(o.account, &o.mid).unwrap_or_default();
         let copy = copy.first().map_or(NO_COPY, |m| m.id);
@@ -160,16 +165,19 @@ fn gone(o: &Out) {
     }
 }
 /// Pregunta al proveedor si un envío de resultado dudoso llegó a salir.
-async fn check(a: &Account, o: &Out) -> Told {
+async fn check(db: &Database, a: &Account, o: &Out) -> Told {
     match provider::check(a, &o.mid).await {
         Ok(Some(pid)) => {
-            let _ = store().move_out(o.id, &[OutState::Unsure], |o| {
+            let moved = store().move_out(o.id, &[OutState::Unsure], |o| {
                 o.state = OutState::Sent;
                 o.receipt = pid;
                 o.error.clear();
                 o.updated = now();
             });
-            gone(o);
+            // Mientras se preguntaba lo ha podido apuntar otra pestaña: una vez basta.
+            if let Ok(Some(o)) = &moved {
+                gone(db, o)
+            }
             Told::good("Comprobado: el correo sí salió")
         }
         Ok(None) => Told::bad(

@@ -14,11 +14,7 @@ pub fn err<E: std::fmt::Display>(e: E) -> String {
 }
 /// Abre la base de datos y crea las tablas que falten.
 pub fn open() -> Result<Db, Box<dyn std::error::Error>> {
-    let db = Arc::new(
-        redb::Builder::new()
-            .set_cache_size(4 * 1024 * 1024)
-            .create("crm.redb")?,
-    );
+    let db = Arc::new(disk::open("crm.redb", 4 << 20)?);
     let tx = db.begin_write()?;
     tx.open_table(TABLE)?;
     tx.open_table(directory::CHANGES)?;

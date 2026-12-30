@@ -112,6 +112,13 @@ fn sheet(s: &Settings, (c, idx, q): (&Contact, usize, &Quote), rev: &str) -> Str
         );
     }
     let gross = inv.map_or(q.total, |i| i.total);
+    let sum = d.lines.iter().map(|l| l.total()).sum::<i64>();
+    if gross != sum {
+        h += &format!(
+            "<div class=row><span>Redondeo del IVA en la factura emitida</span><b class=num>{}</b></div>",
+            money(gross - sum)
+        )
+    }
     h += &format!(
         "<div class=stats><div>Total con IVA<strong>{}</strong></div><div>Retención<strong>{}</strong></div><div>Neto del documento<strong>{}</strong></div></div></article>",
         money(gross),

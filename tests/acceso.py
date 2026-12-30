@@ -5,6 +5,7 @@ devuelve algo con `.status`, `.text` y `.headers`.
 """
 import hashlib
 import html
+import itertools
 import re
 import secrets
 import time
@@ -21,6 +22,18 @@ def cabeceras(pares):
         k = k.lower()
         todas[k] = f"{todas[k]}\n{v}" if k in todas else v
     return todas
+
+
+_ENVIOS = itertools.count(1)
+
+
+def aparte(cookie, quien=None):
+    """La cookie de un envío que no es la repetición de ninguno. Las pruebas mandan a menudo lo mismo dos veces sin
+    mirar qué ha pasado; un navegador solo lo hace con un doble toque, y el CRM no lo atiende. Con `quien.doble`, tal
+    cual, que es cuando se prueba eso."""
+    if getattr(quien, "doble", False):
+        return cookie
+    return f"{cookie}; envio={next(_ENVIOS)}" if cookie else f"envio={next(_ENVIOS)}"
 
 
 def sesion(r, nombre=COOKIE):

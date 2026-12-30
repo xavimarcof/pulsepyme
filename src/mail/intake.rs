@@ -38,14 +38,20 @@ impl Linker {
 pub fn take(account: &Account, m: Incoming, linker: &Linker, set: &rules::Set) -> Res<Ingested> {
     take_as(account, m, linker, set, false)
 }
+/// El primer día que puede llevar un correo: el 1 de enero de 1980.
+const EARLIEST: i64 = 315_532_800;
 /// Igual; con `soft`, dentro de un lote que termina en una escritura forzada a disco.
 pub fn take_as(
     account: &Account,
-    m: Incoming,
+    mut m: Incoming,
     linker: &Linker,
     set: &rules::Set,
     soft: bool,
 ) -> Res<Ingested> {
+    // Un correo sin fecha, o con una imposible, se quedaría para siempre al fondo o arriba del todo.
+    if !(EARLIEST..=now() + 86_400).contains(&m.date) {
+        m.date = now()
+    }
     let snippet = if m.text.is_empty() && m.html.is_empty() {
         clean::snippet(&m.subject, &m.snippet, "")
     } else {

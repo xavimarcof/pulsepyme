@@ -181,9 +181,7 @@ pub fn change(c: &mut Contact, a: &Action) -> Res<String> {
             "Datos de contacto confirmados de la propuesta de la IA".into()
         }
         Op::AiTask if !p.task.is_empty() && !a.text.trim().is_empty() => {
-            let date = NaiveDate::parse_from_str(&a.date, "%Y-%m-%d")
-                .map_err(|_| "Fecha inválida")?
-                .to_string();
+            let date = cards::day(&a.date)?.to_string();
             let text = a.text.trim().to_owned();
             if c.tasks
                 .iter()

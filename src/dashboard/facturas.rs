@@ -52,18 +52,10 @@ impl Settings {
         self.invoices
             .iter()
             .map(|(k, i)| {
-                let (name, tax, base, vat) = match &i.fiscal {
-                    Some(d) => {
-                        let vat = d.lines.iter().map(|l| l.tax()).sum::<i64>();
-                        (
-                            d.name.clone(),
-                            d.tax.clone(),
-                            Some(i.total - vat),
-                            Some(vat),
-                        )
-                    }
-                    None => Default::default(),
-                };
+                let (name, tax) = (i.fiscal.as_ref())
+                    .map(|d| (d.name.clone(), d.tax.clone()))
+                    .unwrap_or_default();
+                let (base, vat) = i.split().unzip();
                 let credit = i.credit.as_ref();
                 Billed {
                     quote: k.clone(),
@@ -87,6 +79,39 @@ impl Settings {
             .collect()
     }
 }
+/// Lo que no llevan dentro las facturas que se anotaron sin preparar sus datos: a nombre de quién van y cómo
+/// se reparte el importe. Está en la ficha y en su presupuesto.
+pub(crate) struct Loose {
+    pub name: String,
+    pub tax: String,
+    pub base: i64,
+    pub vat: i64,
+}
+pub(crate) fn loose(db: &Database, s: &Settings) -> Res<BTreeMap<String, Loose>> {
+    if s.invoices.values().all(|i| i.fiscal.is_some()) {
+        return Ok(BTreeMap::new());
+    }
+    let shown = team::shows(perms::Field::Fiscal);
+    let mut out = BTreeMap::new();
+    for c in stored_contacts(db)? {
+        for q in &c.quotes {
+            let bare = s.invoices.get(&q.number).filter(|i| i.fiscal.is_none());
+            // Si el presupuesto no suma lo que la factura, no se adivina el reparto.
+            if bare.is_some_and(|i| i.total == q.total) {
+                let tax = if shown { &*c.profile.tax } else { "" };
+                let name = q.recipient(&c).0;
+                let entry = Loose {
+                    name: name.into(),
+                    tax: tax.into(),
+                    base: q.total - q.tax,
+                    vat: q.tax,
+                };
+                out.insert(q.number.clone(), entry);
+            }
+        }
+    }
+    Ok(out)
+}
 impl Invoice {
     pub(super) fn uses(&self, r: &str) -> bool {
         self.reference.eq_ignore_ascii_case(r)
@@ -94,6 +119,13 @@ impl Invoice {
                 .credit
                 .as_ref()
                 .is_some_and(|c| c.reference.eq_ignore_ascii_case(r))
+    }
+    /// Base e IVA, si se prepararon sus datos. La base es la de los conceptos y el IVA, lo que falta hasta el
+    /// total de la factura, que puede haberse redondeado de otra manera.
+    fn split(&self) -> Option<(i64, i64)> {
+        let d = self.fiscal.as_ref()?;
+        let base = d.lines.iter().map(|l| l.unit * l.qty).sum::<i64>();
+        Some((base, self.total - base))
     }
     fn withheld(&self) -> i64 {
         self.fiscal.as_ref().map_or(0, |f| f.withheld)
@@ -225,13 +257,15 @@ pub(super) fn apply(db: &Database, key: &str, a: Edit) -> Res<()> {
             if a.op == FiscalOp::Register {
                 let d = s.drafts.remove(key).ok_or("Prepara la ficha primero")?;
                 let due = date(&a.due)?;
+                let held = d.withheld;
                 if s.invoices.contains_key(key)
                     || due < issued
                     || issued < d.operation
                     || d.issuer != s.company.issuer()
                     || serde_json::to_vec(&d.lines).map_err(err)?
                         != serde_json::to_vec(&q.lines()).map_err(err)?
-                    || amount != q.total - d.withheld
+                    || (amount - (q.total - d.withheld)).abs() > d.lines.len() as i64
+                    || amount <= 0
                 {
                     return Err("Revisa el vencimiento y el importe a cobrar. Si cambió el emisor o el presupuesto, vuelve a guardar la ficha.".into());
                 }
@@ -243,7 +277,9 @@ pub(super) fn apply(db: &Database, key: &str, a: Edit) -> Res<()> {
                         reference: r.into(),
                         date: issued,
                         due,
-                        total: q.total,
+                        // El programa que la emite puede redondear el IVA de otra manera, un céntimo por
+                        // concepto como mucho. Vale lo que dice la factura.
+                        total: amount + held,
                         payment: Payment::Pending,
                         receipts: vec![],
                     },
@@ -337,16 +373,18 @@ pub(super) fn spreadsheet(db: &Database) -> Res<String> {
                 .collect::<std::collections::HashSet<_>>(),
         )
     };
+    let loose = loose(db, &s)?;
     for (k, i) in &s.invoices {
         if allowed.as_ref().is_some_and(|keys| !keys.contains(k)) {
             continue;
         }
-        let (name, tax, base, vat) = if let Some(d) = &i.fiscal {
-            let vat = d.lines.iter().map(|l| l.tax()).sum::<i64>();
-            (csv(&d.name), csv(&d.tax), Some(i.total - vat), Some(vat))
-        } else {
-            Default::default()
+        let (name, tax) = match (&i.fiscal, loose.get(k)) {
+            (Some(d), _) => (csv(&d.name), csv(&d.tax)),
+            (None, Some(l)) => (csv(&l.name), csv(&l.tax)),
+            (None, None) => Default::default(),
         };
+        let split = i.split().or(loose.get(k).map(|l| (l.base, l.vat)));
+        let (base, vat) = split.unzip();
         let mut row = |r: &str,
                        date: &str,
                        original: &str,

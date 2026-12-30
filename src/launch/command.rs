@@ -126,7 +126,7 @@ fn state(s: &Settings) -> Res<()> {
         }
         println!("{line}");
     }
-    if let Ok(v) = status
+    if let Ok(v) = &status
         && v["claimed"] == false
     {
         println!("\nNadie lo ha estrenado todavía. Pide el enlace con: pulsepyme enlace")
@@ -134,7 +134,10 @@ fn state(s: &Settings) -> Res<()> {
     if let Some(r) = super::latest() {
         println!("\nHay una versión nueva, la {}: {}", r.version, r.url)
     }
-    if rows.values().all(fine) {
+    // El tablón lo escribe el arranque: que el proceso esté vivo no quiere decir que conteste.
+    if let Err(why) = &status {
+        Err(format!("el CRM no responde: {why}"))
+    } else if rows.values().all(fine) {
         Ok(())
     } else {
         Err("hay algo que no va bien".into())
@@ -227,6 +230,16 @@ fn restore(s: &Settings, copy: &str) -> Res<()> {
 }
 /// Para quien lo vigila desde fuera (Docker): ¿contesta el CRM?
 fn health(s: &Settings) -> Res<()> {
+    answers(s)?;
+    let door = s
+        .plain
+        .replace("[::]", "127.0.0.1")
+        .replace("0.0.0.0", "127.0.0.1");
+    std::net::TcpStream::connect(&door).map_err(|_| "la entrada no contesta")?;
+    Ok(())
+}
+/// ¿Atiende el CRM? Se le pide algo que no toca los datos.
+pub(super) fn answers(s: &Settings) -> Res<()> {
     use std::io::Read;
     let mut web = std::os::unix::net::UnixStream::connect(s.socket("web"))
         .map_err(|_| "no está en marcha")?;
@@ -237,14 +250,10 @@ fn health(s: &Settings) -> Res<()> {
     web.write_all(format!("GET /crm/app/icono.svg HTTP/1.0\r\nhost: {host}\r\n\r\n").as_bytes())
         .map_err(err)?;
     let mut head = [0; 12];
-    web.read_exact(&mut head).map_err(err)?;
+    web.read_exact(&mut head)
+        .map_err(|_| "el CRM no contesta")?;
     if &head[9..] != b"200" {
         return Err("el CRM no contesta bien".into());
     }
-    let door = s
-        .plain
-        .replace("[::]", "127.0.0.1")
-        .replace("0.0.0.0", "127.0.0.1");
-    std::net::TcpStream::connect(&door).map_err(|_| "la entrada no contesta")?;
     Ok(())
 }

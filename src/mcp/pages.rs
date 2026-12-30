@@ -216,6 +216,8 @@ pub async fn edit(
     }
     // El segundo factor depende de la sesión del navegador: se comprueba aquí, y solo si hace falta.
     let proven = needs_proof(&reg, &f) && access.elevated(&me, &headers, &f.codigo).await;
+    // Comprobar una contraseña tarda: entre medias ha podido cambiar otra clave.
+    let reg = Registry::load(&access)?;
     match apply(&db, &access, reg, &me, &f, proven) {
         Ok(done) => Ok(match done.secret {
             Some(secret) => shown_once(&done.label, &secret),

@@ -142,6 +142,7 @@ class Crm:
         c = _Conn(self.sock)
         h = {"tailscale-user-login": who, "cookie": self.sessions.get(who, "") if cookie is None else cookie, "accept": "text/html"}
         if method == "POST":
+            h["cookie"] = acceso.aparte(h["cookie"], self)
             if origin:
                 h["origin"] = origin
             h["content-type"] = ctype or "application/x-www-form-urlencoded"

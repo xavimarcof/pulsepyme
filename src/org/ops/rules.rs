@@ -111,3 +111,30 @@ pub(super) fn gains_nothing(g: &Grant) -> bool {
                     .all(|a| matches!(g.cells.get(*m, *a), NONE | perms::ALL))
         })
 }
+/// Nadie amplía lo que ve cambiando equipos, departamentos o jerarquía, tampoco dando un rodeo: metiendo a
+/// alguien en el suyo o colgando otro debajo. A quien se acaba de dar de alta sí puede ponerlo con él.
+pub(super) fn same_reach(before: &Org, after: &Org, cx: &Ctx) -> Out<()> {
+    let own = |org: &Org| org.user(cx.g.id).map(|u| org.grant(u));
+    let (Some(was), Some(now)) = (own(before), own(after)) else {
+        return Ok(());
+    };
+    let uses = |scope: u8| {
+        perms::MODULES.iter().any(|m| {
+            m.info().scoped
+                && perms::ACTIONS
+                    .iter()
+                    .any(|a| now.cells.get(*m, *a) == scope)
+        })
+    };
+    let more = |was: &BTreeSet<String>, now: &BTreeSet<String>| {
+        (now.difference(was)).any(|l| before.users.iter().any(|u| u.login == *l))
+    };
+    let team = uses(perms::TEAM) && more(&was.team, &now.team);
+    // Con el alcance del departamento se ve también a los equipos.
+    let both = |g: &Grant| g.team.union(&g.dept).cloned().collect();
+    let dept = uses(perms::DEPT) && more(&both(&was), &both(&now));
+    if !cx.g.owner && (team || dept) {
+        return deny("No puedes hacer este cambio: ampliaría lo que ves.");
+    }
+    Ok(())
+}

@@ -205,6 +205,10 @@ pub(super) fn change<T, E: From<String>>(
     VERSION.fetch_add(1, Ordering::AcqRel);
     Ok(done)
 }
+/// ¿Tiene conversaciones esa ficha? Dentro de la misma escritura.
+pub fn talks(tx: &redb::WriteTransaction, card: u64) -> Res<bool> {
+    Ok(!Desk::open(tx)?.of(card)?.is_empty())
+}
 /// Las conversaciones de un contacto que se borra, dentro de esa misma escritura.
 pub fn erase(tx: &redb::WriteTransaction, card: u64) -> Res<usize> {
     let mut desk = Desk::open(tx)?;

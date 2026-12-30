@@ -240,7 +240,7 @@ impl View<'_> {
                     email(typed)
                 );
                 format!(
-                    "<h1>Elige otra contraseña</h1><p>Para saber que eres tú hacen falta tu aplicación autenticadora y uno de los códigos de recuperación que guardaste al vincularla. Si no los tienes, pide un enlace a quien administra el CRM.</p>{}<p><a class=link href='{HERE}?otra=1'>Volver</a></p>",
+                    "<h1>Elige otra contraseña</h1><p>Para saber que eres tú hacen falta tu aplicación autenticadora y uno de los códigos de recuperación que guardaste al vincularla. Si no los tienes, pide un enlace a quien administra el CRM; si eres tú, créalo en el servidor o en el ordenador donde está instalado con «pulsepyme enlace».</p>{}<p><a class=link href='{HERE}?otra=1'>Volver</a></p>",
                     form(HERE, Ask::Forgot, &inner)
                 )
             }
@@ -332,8 +332,13 @@ impl View<'_> {
     fn reply(&self, outcome: Outcome) -> Result<Response, StatusCode> {
         let (token, trust, recovery) = match outcome {
             Outcome::Paused => {
+                // Quien llega con un enlace vuelve a él: en la entrada no tiene nada que hacer.
+                let back = match self.to {
+                    HERE => format!("{HERE}?otra=1"),
+                    link => link.to_owned(),
+                };
                 let mut r = self.page(&format!(
-                    "<h1>Acceso en pausa</h1><p>Ha habido demasiados intentos seguidos. Espera cinco minutos antes de volver a intentarlo.</p><a href='{HERE}?otra=1'>Volver</a>"
+                    "<h1>Acceso en pausa</h1><p>Ha habido demasiados intentos seguidos. Espera cinco minutos antes de volver a intentarlo.</p><a href='{back}'>Volver</a>"
                 ));
                 *r.status_mut() = StatusCode::TOO_MANY_REQUESTS;
                 return Ok(r);
@@ -434,10 +439,15 @@ pub async fn verify(
 }
 
 pub async fn logout(Extension(a): Extension<Arc<Access>>) -> Result<Response, StatusCode> {
-    let u = team::actor();
+    // En la vista previa sale quien mira, no la persona a la que mira.
+    let u = team::grant().map_or_else(team::actor, |g| match &g.observer {
+        Some(real) => real.login.clone(),
+        None => g.login.clone(),
+    });
     a.leave(&u)?;
     let mut r = Redirect::to("/crm/acceso").into_response();
     leave_cookie(&mut r, COOKIE, "", 0)?;
+    people::leave_preview(&mut r);
     Ok(r)
 }
 

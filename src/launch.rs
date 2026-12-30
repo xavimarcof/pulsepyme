@@ -46,6 +46,7 @@ pub(crate) async fn start() -> Res<()> {
     )?;
     prepare(&settings)?;
     jobs::check()?;
+    whole(&settings)?;
     keys::ensure(&settings)?;
     eprintln!(
         "PulsePyme {} · {}",
@@ -60,7 +61,7 @@ pub(crate) async fn start() -> Res<()> {
         stop: tokio::sync::watch::channel(false).0,
     });
     if !jail::available() {
-        let note = "Este servidor no permite cerrar carpetas a cada proceso (landlock): un fallo en uno llegaría a más archivos. Se arregla con Linux 5.13 o posterior.";
+        let note = "Este servidor no permite cerrar carpetas a cada proceso (landlock): un fallo en uno llegaría a más archivos. Hace falta Linux 5.13 o posterior con landlock activado; el núcleo de Raspberry Pi OS viene sin él.";
         shared.board.set(
             board::OPEN,
             Row {
@@ -85,6 +86,14 @@ pub(crate) async fn start() -> Res<()> {
     let _ = shared.stop.send(true);
     crew.close().await;
     ended
+}
+/// Con los accesos en su sitio y sin los datos no es una instalación nueva: arrancar crearía una vacía encima.
+fn whole(s: &Settings) -> Res<()> {
+    let size = |name: &str| std::fs::metadata(s.data.join("crm").join(name)).map_or(0, |m| m.len());
+    if size("access.redb") > 0 && size("crm.redb") == 0 {
+        return Err("Faltan los datos (crm/crm.redb) y no se crea nada encima. Recupera la última copia: «pulsepyme copias» dice cuáles hay y «pulsepyme restaurar NOMBRE» la pone".into());
+    }
+    Ok(())
 }
 fn prepare(s: &Settings) -> Res<()> {
     for name in ["crm", "buzones", "google", "https", "copias"] {

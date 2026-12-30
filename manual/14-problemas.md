@@ -34,6 +34,12 @@ Abre «App y avisos» en ese mismo dispositivo y pulsa «Probar aviso».
 <!-- palabras: ha cambiado, conflicto, version, otra persona, recargar, datos antiguos, se ha perdido lo que escribi, la ficha ha cambiado, no guarda, no se guarda -->
 Si dos personas cambian lo mismo a la vez, el CRM no pisa el trabajo de nadie: avisa de que los datos han cambiado y te pide que los revises. Recarga la página, mira cómo ha quedado y repite tu cambio si aún hace falta.
 
+En los datos de un contacto no hace falta recargar: te dice qué ha cambiado y lo que habías escrito sigue ahí. Si guardas otra vez, queda lo tuyo.
+
+## No se puede guardar nada
+<!-- palabras: no queda sitio, disco lleno, no puede guardar, no puede leer ni guardar, servidor lleno, no se ha guardado, espacio -->
+Si pone que no queda sitio en el disco, el CRM ha dejado de guardar para no estropear lo que ya tiene. Lo anterior está a salvo. Avisa a quien lleva el servidor: en cuanto haga sitio, vuelve solo en unos segundos.
+
 ## A quién pedir ayuda
 <!-- palabras: ayuda, soporte, contacto, a quien pregunto, problema, incidencia -->
 1. **Pregunta al asistente**, si lo tienes en el menú. Conoce este manual: «¿Cómo registro un cobro?».

@@ -60,6 +60,8 @@ Lo primero que tienes que hacer después de entrar: **apunta la clave de las cop
 | El navegador no llega | Los puertos 80 y 443 están cerrados en el panel de tu proveedor, o el dominio apunta a otro sitio |
 | «Preparando tu CRM» y no avanza | No consigue el certificado. La propia página dice por qué, y también `pulsepyme estado` |
 | «El puerto 80 ya lo usa otro programa» | Ya hay un servidor web. Sigue leyendo |
+| «El CRM no puede leer ni guardar» o «No queda sitio» | El disco está lleno. Haz sitio y vuelve solo. Mira también `pulsepyme estado` |
+| No arranca y dice que los datos están dañados | [Restaura una copia](copias.md#recuperar-una) |
 | Se te ha pasado el enlace | `pulsepyme enlace` te da otro |
 
 ## Detrás de un servidor web que ya tienes

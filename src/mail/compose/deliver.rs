@@ -24,6 +24,22 @@ pub(super) fn failure(f: &Fail) -> (OutState, String) {
         (OutState::Unsure, bounce::UNSURE.to_owned())
     }
 }
+/// Cuánto se insiste si no hay conexión con el servidor de correo.
+const INSIST: i64 = 3600;
+const OFFLINE: &str =
+    "Ahora mismo no hay conexión con el servidor de correo. Se vuelve a intentar solo.";
+/// Consta que no ha salido y es porque no se ha podido llegar al servidor: se espera un poco, cada vez más, y
+/// se repite. Una invitación no: quien la manda está delante y tiene el enlace para darlo de otra manera.
+fn waits(o: &mut Out, f: &Fail, now: i64) -> bool {
+    let offline = f.sent == Some(false) && matches!(f.code.as_str(), "network" | "missing");
+    let since = if o.stalled == 0 { now } else { o.stalled };
+    if !offline || o.invites != 0 || now - since >= INSIST {
+        return false;
+    }
+    o.stalled = since;
+    o.due = now + (now - since).clamp(20, 300);
+    true
+}
 /// Envía los correos cuya hora ha llegado. Cada uno pasa a «enviando» en una escritura
 /// propia antes de llamar al proveedor; si el proceso muere en medio, al arrancar queda
 /// «por comprobar» en lugar de repetirse.
@@ -67,6 +83,7 @@ pub async fn tick(db: &Db) {
                 Ok(r) => {
                     x.state = OutState::Sent;
                     x.receipt = r.id.clone();
+                    x.stalled = 0;
                     x.error.clear();
                 }
                 // Consta que no ha salido y solo hacía falta esperar turno: sale en la
@@ -74,6 +91,10 @@ pub async fn tick(db: &Db) {
                 Err(f) if f.code == "busy" && f.sent == Some(false) => {
                     x.state = OutState::Scheduled;
                     x.due = now() + 15;
+                }
+                Err(f) if waits(x, f, now()) => {
+                    x.state = OutState::Scheduled;
+                    x.error = OFFLINE.into();
                 }
                 Err(f) => {
                     let (state, text) = failure(f);
@@ -219,8 +240,17 @@ fn filed(db: &Database, o: &Out, r: &provider::Receipt) {
             bounce::resent(o.again, done.id, &o.instead)
         }
     }
-    if let Some(m) = origin {
-        let flag = if kind == Kind::Forward {
+    noted(db, o)
+}
+/// Lo que se apunta de un correo que ha salido, se sepa cuando se sepa: el original queda contestado y la ficha,
+/// con su línea.
+pub(super) fn noted(db: &Database, o: &Out) {
+    if o.invites != 0 {
+        return;
+    }
+    let origin = (o.origin != 0).then(|| store().msg(o.origin).ok().flatten());
+    if let Some(m) = origin.flatten() {
+        let flag = if Kind::of(o) == Kind::Forward {
             store::FORWARDED
         } else {
             store::ANSWERED
@@ -228,7 +258,7 @@ fn filed(db: &Database, o: &Out, r: &provider::Receipt) {
         let _ = store().edit(m.id, |m| m.flags |= flag);
     }
     // Apunte en la ficha. Solo asunto y cuenta: el texto está en el correo.
-    if let Some(id) = o.contact {
+    if let (Some(id), Some(a)) = (o.contact, store().account(o.account)) {
         let _ = annotate(db, id, &a, o);
     }
 }
@@ -316,5 +346,43 @@ pub fn reconcile(account: u64) {
         let [real] = twins.as_slice() else { continue };
         // La copia provisional se funde con la definitiva: no queda un duplicado.
         let _ = store().absorb(real.id, l.id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fail(code: &str, sent: Option<bool>) -> Fail {
+        Fail {
+            code: code.into(),
+            sent,
+            ..Default::default()
+        }
+    }
+    #[test]
+    fn sin_conexion_se_insiste_una_hora() {
+        let mut o = Out::default();
+        let off = fail("network", Some(false));
+        assert!(waits(&mut o, &off, 1000) && o.due == 1020 && o.stalled == 1000);
+        assert!(waits(&mut o, &off, 1100) && o.due == 1200);
+        assert!(waits(&mut o, &off, 4000) && o.due == 4300);
+        assert!(!waits(&mut o, &off, 4600), "ya ha pasado una hora");
+    }
+    #[test]
+    fn solo_si_consta_que_no_ha_salido() {
+        for f in [
+            fail("network", None),
+            fail("network", Some(true)),
+            fail("auth", Some(false)),
+            fail("limit", Some(false)),
+        ] {
+            assert!(!waits(&mut Out::default(), &f, 1000), "{}", f.code);
+        }
+        let mut invite = Out {
+            invites: 3,
+            ..Default::default()
+        };
+        assert!(!waits(&mut invite, &fail("missing", Some(false)), 1000));
     }
 }

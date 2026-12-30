@@ -163,6 +163,7 @@ fn heading(c: &Contact, q: &Quote) -> String {
 fn lines(q: &Quote, id: u64, idx: usize, draft: bool) -> String {
     let mut s = String::from("<div class=lines>");
     let lines = q.lines();
+    let print = sales::print(&lines);
     for (i, l) in lines.iter().enumerate() {
         s += &format!(
             "<div class=row><div><b>{}</b><small>{} · {}</small></div><b class=num>{}</b>",
@@ -173,7 +174,7 @@ fn lines(q: &Quote, id: u64, idx: usize, draft: bool) -> String {
         );
         if draft && lines.len() > 1 {
             s += &format!(
-                "{}<input type=hidden name=index value={idx}><button class='sm ghost' name=row value={i}>Quitar</button></form>",
+                "{}<input type=hidden name=index value={idx}><input type=hidden name=seen value={print}><button class='sm ghost' name=row value={i}>Quitar</button></form>",
                 start(id, Op::Unline)
             )
         }

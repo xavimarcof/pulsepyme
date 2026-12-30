@@ -61,7 +61,11 @@ fn answer(mut stream: Blocking, seconds: u64) -> Res<Value> {
     let mut text = String::new();
     let wait = Some(Duration::from_secs(seconds));
     stream.set_read_timeout(wait).map_err(err)?;
-    stream.read_to_string(&mut text).map_err(err)?;
+    use std::io::ErrorKind::{TimedOut, WouldBlock};
+    (stream.read_to_string(&mut text)).map_err(|e| match e.kind() {
+        TimedOut | WouldBlock => "PulsePyme no contesta".into(),
+        _ => err(e),
+    })?;
     let v: Value = serde_json::from_str(&text).map_err(|_| "PulsePyme no ha contestado")?;
     match v["error"].as_str() {
         Some(why) => Err(why.into()),
@@ -117,7 +121,11 @@ pub(crate) async fn serve(listener: UnixListener, db: Db) {
         Ok(key) => key,
         Err(e) => return eprintln!("Sin órdenes de administración: {e}"),
     };
-    while let Ok((stream, _)) = listener.accept().await {
+    loop {
+        let Ok((stream, _)) = listener.accept().await else {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            continue;
+        };
         tokio::spawn(attend(stream, db.clone(), key.clone()));
     }
 }

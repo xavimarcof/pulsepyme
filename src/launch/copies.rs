@@ -104,7 +104,24 @@ pub(crate) fn create(s: &Settings, days: u64) -> Res<PathBuf> {
     let dir = folder(s);
     keys::private_dir(&dir)?;
     let _lock = lock(&dir.join(".cerrojo"), "Ya se está haciendo una copia")?;
+    // También antes: si el disco se ha llenado de copias, la de hoy no cabría nunca.
+    prune(s, days);
     let work = Workshop::open(dir.join(".en-curso"))?;
+    let made = make(s, &work);
+    if made.is_err() && crate::disk::full(&dir) {
+        return Err("No queda sitio en el disco para hacer la copia".into());
+    }
+    let path = dir.join(format!(
+        "{NAME}{}{END}",
+        Local::now().format("%Y%m%d-%H%M%S")
+    ));
+    fs::rename(made?, &path).map_err(err)?;
+    let _ = File::open(&dir).and_then(|d| d.sync_all());
+    prune(s, days);
+    Ok(path)
+}
+/// La hace en la carpeta de trabajo y la comprueba.
+fn make(s: &Settings, work: &Workshop) -> Res<PathBuf> {
     let key = keys::text(s, keys::COPIES)?;
     let data = work.0.join("datos.jsonl");
     let mut out = File::create_new(&data).map_err(err)?;
@@ -136,12 +153,7 @@ pub(crate) fn create(s: &Settings, days: u64) -> Res<PathBuf> {
     if digest(&part, &key)? != sum.finalize().as_slice() {
         return Err("La copia no se ha podido volver a leer".into());
     }
-    let name = format!("{NAME}{}{END}", Local::now().format("%Y%m%d-%H%M%S"));
-    let path = dir.join(name);
-    fs::rename(&part, &path).map_err(err)?;
-    let _ = File::open(&dir).and_then(|d| d.sync_all());
-    prune(s, days);
-    Ok(path)
+    Ok(part)
 }
 /// Todo lo que lleva, en orden: primero cómo se abre y al final lo que más ocupa.
 fn fill<W: Write>(
@@ -308,20 +320,34 @@ pub(crate) fn restore(s: &Settings, copy: &Path, key: Option<&str>) -> Res<Optio
         "antes-de-recuperar-{}",
         Local::now().format("%Y%m%d-%H%M%S")
     ));
-    let mut moved = false;
-    for name in parts {
-        let (old, new) = (s.data.join(name), new.join(name));
+    let mut done = vec![];
+    let swapped = parts.into_iter().try_for_each(|name| {
+        let (old, new, kept) = (s.data.join(name), new.join(name), aside.join(name));
         if fs::read_dir(&old).is_ok_and(|mut d| d.next().is_some()) {
             keys::private_dir(&aside)?;
-            fs::rename(&old, aside.join(name)).map_err(err)?;
-            moved = true
+            shift(old.clone(), kept, &mut done)?
         }
         let _ = fs::remove_dir(&old);
         if new.exists() {
-            fs::rename(&new, &old).map_err(err)?
+            shift(new, old, &mut done)?
         }
+        Ok(())
+    });
+    if let Err(why) = swapped {
+        // O se cambia todo o nada: media copia con medio de lo de antes no sirve para ninguna de las dos.
+        for (from, to) in done.into_iter().rev() {
+            let _ = fs::rename(to, from);
+        }
+        let _ = fs::remove_dir(&aside);
+        return Err(why);
     }
-    Ok(moved.then_some(aside))
+    Ok(aside.exists().then_some(aside))
+}
+/// Mueve una carpeta y apunta de dónde a dónde.
+fn shift(from: PathBuf, to: PathBuf, done: &mut Vec<(PathBuf, PathBuf)>) -> Res<()> {
+    fs::rename(&from, &to).map_err(|e| format!("No se puede mover {}: {e}", from.display()))?;
+    done.push((from, to));
+    Ok(())
 }
 /// Los permisos de siempre, traiga los que traiga la copia.
 fn close(dir: &Path) -> Res<()> {

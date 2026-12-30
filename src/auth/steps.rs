@@ -111,6 +111,7 @@ impl Outcome {
 /// Sin aplicación y en internet: se demuestra quién es con algo que solo se consigue en el servidor.
 const BARE: &str = "Esta cuenta aún no tiene la aplicación del móvil, y aquí no se entra sin ella. Pide un enlace a quien administra el CRM; si eres tú, créalo en el servidor con «pulsepyme enlace».";
 const LATE: &str = "Ha pasado demasiado tiempo o has empezado en otra ventana. Vuelve a empezar.";
+const AGAIN: &str = "Ha pasado demasiado tiempo o has empezado en otra ventana. Tu enlace sigue valiendo: elige otra vez la contraseña.";
 const CODE: &str = "Ese código no vale. Espera a que la aplicación enseñe el siguiente.";
 const SPARE: &str = "Ese código de recuperación no vale o ya se ha usado.";
 
@@ -427,9 +428,14 @@ impl Access {
         founder: Option<(org::Founder, bool)>,
     ) -> Answer<Outcome> {
         if !f.ticket.is_empty() {
-            return match f.action {
+            let done = match f.action {
                 Ask::Later => self.later(door, f),
                 _ => self.code(door, f),
+            }?;
+            // Su contraseña todavía no se ha guardado: en la entrada no le valdría, y el enlace sigue sirviendo.
+            return match done {
+                Outcome::Show(Screen::Enter, _) => Outcome::wrong(Screen::Invite, AGAIN),
+                done => Ok(done),
             };
         }
         if let Some(why) = weak(f.chosen(), user) {

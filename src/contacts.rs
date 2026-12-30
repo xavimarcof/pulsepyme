@@ -176,6 +176,8 @@ pub struct Task {
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub struct Action {
+    /// Huella de lo que enseñaba la pantalla: si ya no es lo que hay, no se guarda encima. Un conector no la manda.
+    pub seen: String,
     #[serde(skip)]
     pub expected_revision: Option<u64>,
     /// Por dónde llega el cambio, si no es por una pantalla. Se añade a lo que queda en el historial.

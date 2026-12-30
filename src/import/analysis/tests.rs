@@ -206,7 +206,9 @@ impl Caso {
         })
     }
     fn fichas(&self) -> Vec<Contact> {
-        records::list(&self.db, TABLE).unwrap()
+        // El hueco de una que se quitó no es una ficha.
+        let all: Vec<Contact> = records::list(&self.db, TABLE).unwrap();
+        all.into_iter().filter(|c| !c.erased).collect()
     }
     fn diario(&self, lote: u64) -> records::Journal {
         let diario = records::one(&self.db, records::JOURNALS, lote);

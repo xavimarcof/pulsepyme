@@ -37,7 +37,9 @@ def ejecutar(b):
         b.ok("Las pantallas que esa persona no tiene, tampoco se abren en su vista previa (Equipo y permisos, facturación, centro de mando)", [ver(x).status for x in (EQ, "/cobros", "/mando", "/ajustes/empresa")] == [403] * 4)
         b.ok("Las fichas que esa persona no ve, tampoco se ven en su vista previa", ver("/f/2").status == 404 and ver("/f/1").status == 200)
         rutas = [concreta(ruta) for post, ruta, need in k.reglas if not post and need[0] != "open" and ruta not in ("/crm/chat",) and not ruta.endswith("/registro")
-                 and not any(a in ("descargar", "exportar") for _, a in need[1]) and "/datos/" not in ruta and "/ajustes/iphone" not in ruta]
+                 and not any(a in ("descargar", "exportar") for _, a in need[1]) and "/datos/" not in ruta and "/ajustes/iphone" not in ruta
+                 # Su dirección secreta no la ve nadie más.
+                 and ruta != "/crm/agenda/calendario"]
         difieren = [x for x in rutas if (ver(x).status == 200) != (carlos.get(x).status == 200)]
         b.ok(f"En las {len(rutas)} pantallas de consulta, la vista previa abre exactamente las que abre esa persona", not difieren, difieren)
         gid = c.ids["gema"]

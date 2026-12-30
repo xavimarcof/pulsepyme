@@ -61,6 +61,7 @@ BLOQUES = [
     ("avisar", "31. Los avisos a otros programas: de cada cosa una vez, firmados y sin perderse", "bloque_avisar"),
     ("google", "32. La agenda en Google Calendar: en los dos sentidos, sin repetir y sin perder nada", "bloque_google"),
     ("whatsapp", "33. WhatsApp de la empresa: cada mensaje una vez, en su ficha y solo para quien la lleva", "bloque_whatsapp"),
+    ("robusto", "34. Dos toques, dos pestañas, conexiones que se cortan: nada se pierde ni se repite", "bloque_robusto"),
 ]
 
 

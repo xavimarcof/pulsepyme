@@ -25,6 +25,13 @@ pub struct Line {
     pub rate: i64,
     pub qty: i64,
 }
+/// Huella de unos conceptos, para saber si siguen siendo los que se enseñaron.
+pub fn print(lines: &[Line]) -> String {
+    use sha2::{Digest, Sha256};
+    let text = serde_json::to_vec(lines).unwrap_or_default();
+    let d = Sha256::digest(text);
+    d[..8].iter().map(|b| format!("{b:02x}")).collect()
+}
 impl Line {
     pub fn tax(&self) -> i64 {
         (self.unit * self.qty * self.rate + 50) / 100
@@ -289,6 +296,10 @@ pub fn update(db: &Database, c: &mut Contact, a: &Action, date: String) -> Res<S
         }
         Op::Unline => {
             let mut lines = q.lines();
+            // Quien pulsa dos veces no quita también el siguiente, que ha pasado a ocupar su sitio.
+            if !a.seen.is_empty() && a.seen != print(&lines) {
+                return Err("Los conceptos han cambiado: comprueba cuál quieres quitar".into());
+            }
             if lines.len() < 2 || a.row >= lines.len() {
                 return Err("Debe quedar al menos un concepto".into());
             }

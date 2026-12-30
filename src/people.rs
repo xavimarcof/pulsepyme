@@ -16,7 +16,7 @@ mod pages;
 mod store;
 pub use crate::search::fold;
 pub use matrix::summary;
-pub use pages::{face, preview, preview_bar};
+pub use pages::{face, leave_preview, preview, preview_bar};
 
 pub const BASE: &str = "/crm/ajustes/equipo";
 pub const SCRIPT: &str = include_str!("people/app.js");
@@ -155,7 +155,13 @@ pub fn preview_allows(post: bool, path: &str, need: &perms::Need) -> bool {
     }
     if matches!(
         path,
-        "/crm/chat" | "/crm/cuenta" | "/crm/ajustes/iphone" | "/crm/acceso"
+        "/crm/chat"
+            | "/crm/cuenta"
+            | "/crm/ajustes/iphone"
+            | "/crm/acceso"
+            // La dirección secreta de su agenda y su cuenta de Google.
+            | "/crm/agenda/calendario"
+            | "/crm/agenda/google"
     ) || path.starts_with("/crm/unirse")
         || path.ends_with("/registro")
     {

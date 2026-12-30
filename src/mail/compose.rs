@@ -179,6 +179,7 @@ async fn queue(
         o.state = OutState::Scheduled;
         o.due = due;
         o.planned = plan;
+        o.stalled = 0;
         o.error.clear();
         o.returns.clear();
         o.updated = now();

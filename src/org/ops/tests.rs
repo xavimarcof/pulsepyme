@@ -418,6 +418,65 @@ fn editar_un_equipo_no_basta_para_cambiar_quien_lo_forma() {
     }
 }
 #[test]
+fn nadie_amplia_lo_que_ve_cambiando_equipos() {
+    let mut org = company();
+    let ids = ["carlos", "laura", "gema"].map(|n| id(&org, n).to_string());
+    let [carlos, laura, gema] = ids.each_ref().map(String::as_str);
+    for (kind, name, who) in [
+        ("departamento", "Ventas", laura),
+        ("departamento", "Oficina", gema),
+        ("equipo", "Norte", laura),
+    ] {
+        let f = [("op", "grupo_crear"), ("tipo", kind), ("nombre", name)];
+        let who = [("miembros", "1"), ("miembro", who)];
+        done(&mut org, "ana", &[&f[..], &who].concat());
+    }
+    let group = |org: &Org, n: &str| {
+        let found = org.groups.iter().find(|g| g.name == n);
+        found.unwrap().id.to_string()
+    };
+    let (ventas, oficina, norte) = (
+        group(&org, "Ventas"),
+        group(&org, "Oficina"),
+        group(&org, "Norte"),
+    );
+    // Laura edita equipos y ve los contactos de su departamento.
+    let n = org.users.iter().position(|u| u.name == "laura").unwrap();
+    let may = |scope: &'static str| {
+        fields(&[
+            ("p.usuarios.ver", "5"),
+            ("p.equipos.ver", "5"),
+            ("p.equipos.editar", "5"),
+            ("p.equipos.asignar", "5"),
+            ("p.contactos.ver", scope),
+        ])
+        .cells(true)
+    };
+    org.users[n].custom = may("4");
+    let save = |g: &'static str| move |id| [("op", "grupo_guardar"), ("id", id), ("nombre", g)];
+    let under = [
+        &save("Oficina")(oficina.as_str())[..],
+        &[("padre", ventas.as_str())],
+    ]
+    .concat();
+    denied(&org, "laura", &under, "ampliaría");
+    let join = [
+        &save("Norte")(norte.as_str())[..],
+        &[("miembros", "1"), ("miembro", laura), ("miembro", carlos)],
+    ]
+    .concat();
+    denied(&org, "laura", &join, "ampliaría");
+    // Lo mismo, si lo que ve no depende de ello.
+    org.users[n].custom = may("5");
+    for scoped in &mut org.users {
+        if scoped.name == "laura" {
+            scoped.role = ADMIN.into()
+        }
+    }
+    done(&mut org, "laura", &join);
+    done(&mut org, "laura", &under);
+}
+#[test]
 fn el_objetivo_de_un_equipo_solo_lo_cambia_quien_lo_ve() {
     let mut org = company();
     let base = [("op", "grupo_crear"), ("nombre", "Norte")];

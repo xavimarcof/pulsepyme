@@ -2,6 +2,42 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.10
+
+Esta versión no trae nada nuevo: arregla lo que hay, sobre todo para cuando algo va mal.
+
+**Tus datos**
+
+- Si el disco se llena, el CRM lo dice, deja de guardar a tiempo y vuelve solo en cuanto hay sitio. Antes se quedaba dando errores hasta reiniciarlo.
+- Si el archivo de los datos se daña, explica qué copia restaurar. Y nunca empieza de cero si ya había datos.
+- Si el CRM se queda colgado, se reinicia solo. `pulsepyme estado` ya no dice que todo va bien cuando no contesta, y enseña el sitio que queda en el disco.
+- Restaurar una copia que falla a mitad deja todo como estaba.
+- Dos toques en «Guardar» ya no crean dos presupuestos, dos seguimientos ni dos conceptos, y «Quitar» dos veces no quita el concepto siguiente.
+- Si otra persona cambia los datos de un contacto mientras tú los editas, el CRM avisa y te dice qué ha cambiado, en lugar de pisarlo.
+- Deshacer una importación conserva a quien ya os ha escrito por WhatsApp, y su número de ficha no pasa a otra persona. Antes, esa otra persona podía aparecer con mensajes ajenos.
+
+**Facturas**
+
+- Se puede registrar una factura aunque el IVA esté redondeado de otra manera y baile algún céntimo.
+- En el archivo de facturas salen el cliente, el NIF, la base y el IVA también de las que se anotaron sin preparar sus datos.
+- Una factura marcada como cobrada no se retira por error.
+- El correo que se descarga con un presupuesto lo firma tu empresa y va a la dirección actual del contacto.
+
+**Correo, WhatsApp y calendario**
+
+- Un correo programado que se encuentra sin conexión se vuelve a intentar durante una hora. Antes se quedaba sin salir.
+- Un correo sin fecha, o con una imposible, entra con la del día en que llega.
+- Si el móvil se desconecta mientras sale un WhatsApp, el mensaje queda bien apuntado.
+- Una visita con más de un mes de retraso que se mueve en Google Calendar se mueve también en el CRM. Antes desaparecía de Google y aquí se quedaba igual.
+- Mover en Google una cita con un texto muy largo ya no lo recorta.
+
+**Accesos**
+
+- Quien puede editar equipos ya no puede ampliar con ello lo que ve.
+- Con «Ver como» no se ven la dirección secreta del calendario de esa persona ni su cuenta de Google, y «Salir» te saca a ti, no a ella.
+- La dirección del calendario de quien se queda fuera al cambiar «Quién puede entrar» deja de valer.
+- Una invitación que se deja a medias se puede retomar con el mismo enlace.
+
 ## 0.1.0-beta.9
 
 - En Google Calendar, al abrir una cita se ven la empresa y el teléfono del contacto, además del enlace a su ficha. Lo que hayas apuntado tú en la cita se conserva.

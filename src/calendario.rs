@@ -69,7 +69,7 @@ fn owner(file: &str) -> Option<(Arc<perms::Grant>, Feed)> {
     let u = live.org.user(user.parse().ok()?)?;
     let feed = u.calendar.as_ref()?;
     seal(u.id, feed)?.verify_slice(&code).ok()?;
-    (u.status == org::Status::Active).then_some(())?;
+    (live.org.standing(u) == org::Status::Active).then_some(())?;
     Some((live.grant(&u.login)?, feed.clone()))
 }
 /// Quién pregunta y lo que tiene elegido.

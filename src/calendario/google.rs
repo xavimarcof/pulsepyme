@@ -151,7 +151,11 @@ impl Want {
             uid: t.uid.clone(),
             card: c.id,
             when: when(t),
-            title: format!("{}{}", if t.done { "✓ " } else { "" }, title(c, t, bare)),
+            // Se corta aquí, y no al escribirla, para comparar luego con lo mismo que tiene Google.
+            title: format!("{}{}", if t.done { "✓ " } else { "" }, title(c, t, bare))
+                .chars()
+                .take(TITLE)
+                .collect(),
             place: if bare {
                 String::new()
             } else {
@@ -252,6 +256,8 @@ fn text_of(title: &str, prefix: &str) -> String {
 
 // ── Lo que llega de Google ──
 
+/// Lo que cabe en el título de una cita, contando letras. Es lo mismo que recorta el conector.
+const TITLE: usize = 1000;
 /// Con los permisos de la persona.
 fn as_person<T>(who: &Arc<perms::Grant>, work: impl FnOnce() -> T) -> T {
     team::USER.sync_scope(team::Principal::User(who.clone()), work)
@@ -300,6 +306,8 @@ fn merge(db: &Database, k: &mut Known, told: &Told, uid: &str, bare: bool) {
             let said = text_of(&told.title, &prefix(&c, t));
             if mark(&told.title) != k.title
                 && mark(&own.title) == k.title
+                // Uno que no cabe entero en Google no se cambia desde allí: se perdería el final.
+                && own.title.chars().count() < TITLE
                 && !said.is_empty()
                 && said != t.text
             {
@@ -357,9 +365,20 @@ fn receive(db: &Database, link: &mut Link, told: Vec<Told>, whole: bool, bare: b
             continue;
         }
         if !e.uid.is_empty() {
-            // La escribió el CRM y no nos acordamos: tras restaurar una copia, por ejemplo.
+            // Una pendiente que se quedó muy atrás y que ahora se ha movido allí: se mueve también aquí.
             let homes = homes.get_or_insert_with(|| homes_of(db));
             let card = homes.get(&e.uid).copied().unwrap_or(0);
+            if let Some((c, i)) = locate(db, card, &e.uid)
+                && c.tasks[i].pending()
+                && c.tasks[i].date < old
+            {
+                let own = Want::of(&c, &c.tasks[i], bare);
+                let mut k = own.known(e.id.clone(), String::new());
+                merge(db, &mut k, &e, &e.uid, bare);
+                link.known.insert(e.uid, k);
+                continue;
+            }
+            // La escribió el CRM y no nos acordamos: tras restaurar una copia, por ejemplo.
             let copy = Known {
                 id: e.id,
                 etag: e.etag,
@@ -429,7 +448,7 @@ fn receive(db: &Database, link: &mut Link, told: Vec<Told>, whole: bool, bare: b
 }
 /// En qué ficha está cada actividad de las que ve la persona.
 fn homes_of(db: &Database) -> BTreeMap<String, u64> {
-    let all = super::each(db, &window(), |c, t| Some((t.uid.clone(), c.id)));
+    let all = super::each(db, "", |c, t| Some((t.uid.clone(), c.id)));
     all.unwrap_or_default().into_iter().collect()
 }
 fn window() -> String {
@@ -439,8 +458,20 @@ fn window() -> String {
 // ── Lo que sale hacia Google ──
 
 /// Lo que tiene que haber en su calendario.
-fn wants(db: &Database, choice: &Choice) -> Res<Vec<Want>> {
-    let mut all = super::each(db, &window(), |c, t| Some(Want::of(c, t, choice.bare)))?;
+fn wants(db: &Database, choice: &Choice, link: &Link) -> Res<Vec<Want>> {
+    let old = window();
+    let mut all = super::each(db, &old, |c, t| Some(Want::of(c, t, choice.bare)))?;
+    // Lo que sigue pendiente no se olvida por viejo: si se mueve en Google a otro día, hay que reconocerlo.
+    if team::can(M::Agenda, A::Ver) {
+        let late = link.known.iter().filter(|(_, k)| k.when.day < old);
+        all.extend(late.filter_map(|(uid, k)| {
+            let (c, i) = locate(db, k.card, uid)?;
+            let t = &c.tasks[i];
+            let mine = team::reach(M::Seguimientos, A::Ver, &c.assigned, &c.shared);
+            (mine && t.pending() && t.date < old && c.stage != Stage::Archived)
+                .then(|| Want::of(&c, t, choice.bare))
+        }))
+    }
     let today = Local::now().date_naive();
     let far = |w: &Want| {
         let day = w.when.day.parse::<NaiveDate>().unwrap_or_default();
@@ -578,7 +609,8 @@ async fn round(
     })
     .map_err(broken)?;
     for _ in 0..TURNS {
-        let wants = as_person(&who, || wants(db, choice)).map_err(broken)?;
+        let link = store::read(db, user).map_err(broken)?;
+        let wants = as_person(&who, || wants(db, choice, &link)).map_err(broken)?;
         let mut steps = store::edit(db, user, |link| steps(link, &wants)).map_err(broken)?;
         if steps.is_empty() {
             break;
@@ -626,7 +658,7 @@ async fn off(db: &Database, user: u64, force: bool) -> Result<bool, Fail> {
 pub async fn monitor(db: Db) {
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(EVERY)).await;
-        if !provider::available(Operator::Gmail) {
+        if !provider::available(Operator::Gmail) || disk::tight() {
             continue;
         }
         // Que Google no conteste se ve en la pantalla de cada cual, no aquí.

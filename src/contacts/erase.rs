@@ -39,6 +39,12 @@ impl From<String> for Halt {
 pub fn may() -> bool {
     team::owner() && !team::preview()
 }
+/// ¿Sigue siendo la persona propietaria, según el directorio de ahora mismo?
+fn still() -> bool {
+    team::grant().is_none_or(|g| {
+        org::lookup(&g.login).is_some_and(|(now, state)| now.owner && state == org::Status::Active)
+    })
+}
 /// Los proyectos de esta ficha: los de sus presupuestos y los que se le han asociado.
 fn projects(s: &dashboard::Settings, c: &Contact) -> BTreeSet<String> {
     let own = |k: &str| c.quotes.iter().any(|q| q.number == k);
@@ -119,7 +125,11 @@ pub async fn erase(db: &Database, hub: &bots::Hub, id: u64) -> Result<(), Halt> 
         }
         mail::erase::Halt::Broken => Halt::Broken,
     })?;
-    // Mientras se esperaba puede haber cambiado. Desde aquí hasta el final no se espera a nada.
+    // Mientras se esperaba puede haber cambiado, también quién es la persona propietaria. Desde aquí hasta el
+    // final no se espera a nada.
+    if !still() {
+        return Err(Halt::Missing);
+    }
     let c = card(db, id)?;
     // Primero el correo, que está en otra base: si algo falla, la ficha sigue ahí para repetirlo.
     let mails = mail::erase::erase(db, &c)?;

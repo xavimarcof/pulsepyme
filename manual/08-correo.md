@@ -49,6 +49,7 @@ El CRM te avisa en el inicio y en la carpeta **Con problemas**, y te dice a qui�
 
 - **Rebotado:** salió, pero el servidor del destinatario lo ha devuelto. Lo normal es que la dirección esté mal o que el buzón esté lleno.
 - **No enviado:** no llegó a salir.
+- **Sin conexión:** no se ha podido llegar al servidor de correo. Se vuelve a intentar solo durante una hora. No hay que hacer nada.
 - **Retrasado:** el servidor lo sigue intentando. No hay que hacer nada.
 - **Por comprobar:** no se sabe si salió. Pulsa «Comprobar ahora» o míralo en los enviados de tu correo antes de repetirlo, para no mandarlo dos veces.
 

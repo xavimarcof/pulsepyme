@@ -17,6 +17,12 @@ pub fn preview(headers: &HeaderMap, own: &Arc<Grant>) -> Option<Arc<Grant>> {
 pub struct Switch {
     ver: String,
 }
+/// Al salir se deja también de mirar como otra persona.
+pub fn leave_preview(r: &mut Response) {
+    if let Ok(text) = HeaderValue::from_str(&web::cookie(COOKIE, "", "Strict", 0)) {
+        r.headers_mut().append("set-cookie", text);
+    }
+}
 pub async fn preview_switch(State(db): State<Db>, Form(f): Form<Switch>) -> Response {
     let clear = web::cookie(COOKIE, "", "Strict", 0);
     let mut r = Redirect::to("/crm").into_response();

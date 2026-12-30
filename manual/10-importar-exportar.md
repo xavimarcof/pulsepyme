@@ -31,7 +31,7 @@ Un dato que venga vacío no borra el que ya había, salvo que marques esa opció
 
 ## Deshacer una importación
 <!-- ruta: /crm/datos/historial | permiso: datos.restaurar | palabras: deshacer importacion, revertir, me he equivocado al importar, historial de importaciones, quitar lo importado, archivo equivocado, volver atras, retroceder, subi un archivo por error -->
-En **Importar y exportar**, abre la importación en «Últimas importaciones» y pulsa «Deshacer esta importación». Si no te sale, pídeselo a quien administra. Las más antiguas están en «Ver todo el historial», donde se buscan por el archivo, el tipo o la persona. Antes de aplicarlo te enseña qué se va a quitar y qué va a volver a como estaba. Lo que hayáis cambiado a mano después se respeta y te lo dice.
+En **Importar y exportar**, abre la importación en «Últimas importaciones» y pulsa «Deshacer esta importación». Si no te sale, pídeselo a quien administra. Las más antiguas están en «Ver todo el historial», donde se buscan por el archivo, el tipo o la persona. Antes de aplicarlo te enseña qué se va a quitar y qué va a volver a como estaba. Lo que hayáis cambiado a mano después se respeta y te lo dice. Un contacto con el que ya habéis hablado por WhatsApp también se queda.
 
 ## Los datos de ejemplo
 <!-- ruta: /crm/datos/ejemplo | permiso: datos.importar | palabras: datos de ejemplo, ejemplo, prueba, probar, demo, demostracion, empresa inventada, datos inventados, datos falsos, borrar los datos de ejemplo, quitar los ejemplos, limpiar -->

@@ -23,9 +23,17 @@ pub(super) fn invoices(db: &Database) -> Res<Data> {
         ("motivo", "Motivo", 30.0),
     ]);
     let s = dashboard::read(db)?;
+    let mut loose = dashboard::facturas::loose(db, &s)?;
     let recs = s
         .billed()
         .into_iter()
+        .map(|mut b| {
+            if let Some(l) = loose.remove(&b.quote) {
+                (b.name, b.tax) = (l.name, l.tax);
+                (b.base, b.vat) = (Some(l.base), Some(l.vat))
+            }
+            b
+        })
         .map(|b| Rec {
             id: b.quote.clone(),
             label: format!("{} · {}", b.reference, b.name),

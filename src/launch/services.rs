@@ -203,7 +203,11 @@ async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
             Ok(mut child) => {
                 // Después de una caída no se da por buena hasta que aguanta un rato.
                 let pause = if falls == 0 { Duration::ZERO } else { STEADY };
-                match watch_over(&mut child, &mut stop, pause, || state(true, false, "")).await {
+                let alive = deaf(&shared, one.command == "serve");
+                let watch = watch_over(&mut child, &mut stop, pause, alive, || {
+                    state(true, false, "")
+                });
+                match watch.await {
                     None => return,
                     Some(note) => note,
                 }
@@ -235,18 +239,43 @@ async fn keep(one: Service, shared: Arc<Shared>, tell: mpsc::Sender<String>) {
         tokio::select! { _ = tokio::time::sleep(pause) => {}, _ = stop.changed() => {} }
     }
 }
+/// Cada cuánto se le pregunta al CRM si sigue ahí, y cuántas veces seguidas puede no contestar.
+const ASK: Duration = Duration::from_secs(30);
+const DEAF: u32 = 10;
+/// Acaba cuando el CRM lleva cinco minutos sin contestar: está en marcha, pero no atiende a nadie. Se cuentan
+/// las veces y no el tiempo, para que un portátil que despierta no parezca colgado.
+async fn deaf(shared: &Shared, asked: bool) {
+    if !asked {
+        return std::future::pending().await;
+    }
+    let mut missed = 0;
+    while missed < DEAF {
+        tokio::time::sleep(ASK).await;
+        let settings = shared.settings.clone();
+        let ask = tokio::task::spawn_blocking(move || super::command::answers(&settings));
+        match tokio::time::timeout(ASK, ask).await {
+            Ok(Ok(Ok(()))) => missed = 0,
+            _ => missed += 1,
+        }
+    }
+}
 /// Espera a que acabe, y pasado `pause` avisa de que aguanta. Nada, si se ha parado porque se apaga todo.
 async fn watch_over(
     child: &mut Child,
     stop: &mut watch::Receiver<bool>,
     pause: Duration,
+    deaf: impl Future<Output = ()>,
     steady: impl Fn(),
 ) -> Option<String> {
     let mut waiting = true;
     let clock = tokio::time::sleep(pause);
-    tokio::pin!(clock);
+    tokio::pin!(clock, deaf);
     loop {
         tokio::select! {
+            _ = &mut deaf => {
+                let _ = child.kill().await;
+                return Some("no contestaba y se ha parado".into());
+            }
             end = child.wait() => return Some(end.map_or_else(err, |s| s.to_string())),
             _ = &mut clock, if waiting => {
                 waiting = false;

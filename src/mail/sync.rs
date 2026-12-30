@@ -237,6 +237,9 @@ static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 async fn rounds(db: Db) {
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+        if disk::tight() {
+            continue;
+        }
         let at = now();
         let mut list: Vec<(i64, u64)> = store()
             .accounts()
@@ -273,6 +276,10 @@ pub async fn run(db: Db) {
     let mut tick: u64 = 0;
     loop {
         tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        // Sin sitio no se envía: no se podría apuntar que ya ha salido, y saldría dos veces.
+        if disk::tight() {
+            continue;
+        }
         tick += 1;
         // Qué cuentas ofrecen los operarios: al arrancar y cada cinco minutos. Solo pide
         // la lista de cuentas; no descarga correo.

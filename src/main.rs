@@ -30,6 +30,7 @@ mod copias;
 mod dashboard;
 mod dates;
 mod directory;
+mod disk;
 use dashboard::{control, kanban, work};
 mod docs;
 mod door;

@@ -69,6 +69,12 @@ pub(super) async fn run(
     };
     let code = f.get("codigo").to_owned();
     let elevated = access.elevated(&g.login, headers, &code).await;
+    // Comprobar una contraseña tarda: entre medias han podido cambiarle los permisos o cerrarle el acceso.
+    let g = match org::lookup(&g.login) {
+        Some((now, org::Status::Active)) if g.preview.is_none() => now,
+        Some((_, org::Status::Active)) => g,
+        _ => return StatusCode::FORBIDDEN.into_response(),
+    };
     match org::apply(db, &g, Origin::Interface, &f, elevated, effects::run) {
         Ok(out) => {
             let mut message = out.message.clone();

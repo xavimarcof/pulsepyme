@@ -93,6 +93,10 @@ impl Settings {
     }
 }
 impl Invoice {
+    /// ¿Dice alguien que está cobrada, aunque no haya apuntado los movimientos?
+    pub(super) fn settled(&self) -> bool {
+        self.payment == Payment::Paid
+    }
     pub(super) fn paid(&self) -> i64 {
         if self.receipts.is_empty() && self.payment == Payment::Paid {
             self.total

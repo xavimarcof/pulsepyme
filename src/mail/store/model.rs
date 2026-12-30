@@ -153,6 +153,9 @@ pub struct Msg {
 fn is_zero(v: &u8) -> bool {
     *v == 0
 }
+fn is_never(at: &i64) -> bool {
+    *at == 0
+}
 fn is_none(id: &u64) -> bool {
     *id == 0
 }
@@ -712,6 +715,9 @@ pub struct Out {
     pub mid: String,
     /// La persona eligió día y hora (frente al margen para deshacer).
     pub planned: bool,
+    /// Desde cuándo se vuelve a intentar porque no hay conexión con el servidor. 0, si no hace falta.
+    #[serde(skip_serializing_if = "is_never")]
+    pub stalled: i64,
     /// Mensaje del almacén que recoge el envío ya hecho.
     pub sent: u64,
     /// Ficha de un solo uso del formulario que lo creó: una recarga o un doble clic del
