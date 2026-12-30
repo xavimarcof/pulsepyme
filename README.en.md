@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/imagenes/marca.svg" alt="" width="72"></p>
 <h1 align="center">PulsePyme</h1>
-<p align="center"><b>The CRM for small businesses and freelancers that installs in a minute and is truly yours.</b></p>
+<p align="center"><b>The CRM with AI that helps a small business compete with a big one.</b></p>
 <p align="center">
   <a href="https://github.com/xavimarcof/pulsepyme/releases/latest"><img src="https://img.shields.io/github/v/release/xavimarcof/pulsepyme?label=version&color=0b6e4f" alt="Latest version"></a>
   <a href="https://github.com/xavimarcof/pulsepyme/actions/workflows/pruebas.yml"><img src="https://img.shields.io/github/actions/workflow/status/xavimarcof/pulsepyme/pruebas.yml?branch=main&label=tests" alt="Tests"></a>
@@ -13,7 +13,9 @@
 
 ![The home screen, with what has been invoiced, what is outstanding and what needs attention today](docs/imagenes/inicio.webp)
 
-Customers, quotes, contracts, projects, payments and email, all in one place and on your own machine. With the AI of your choice, or with none at all.
+**Businesses with fewer resources should be able to compete using AI too.** That is what PulsePyme is for: it's free, it installs in a minute and it's truly yours.
+
+It brings customers, quotes, contracts, projects, payments and email together in one place, on your own machine. You choose the AI, and it works without any too.
 
 ## Try it now
 
@@ -26,6 +28,14 @@ curl -fsSL https://raw.githubusercontent.com/xavimarcof/pulsepyme/main/instalar.
 It asks what you want it for, gets it running and gives you a link. Open it and start with a made-up company, to play around, or with your own. On Windows it takes [two lines in PowerShell](docs/instalar.md#windows).
 
 The same command sets it up on a server, with your domain and https. **You don't need to know about servers**, and if you don't have a domain, the IP address will do.
+
+## AI on your terms
+
+Connect one in a minute with your own key, or run a model on your own machine and send nothing out. If a provider runs out of credit, the next one answers. And there is always a spending cap: the CRM is free, and you pay the AI provider for what you use.
+
+<p align="center"><img src="docs/imagenes/ia.webp" alt="The AI providers you can connect"></p>
+
+It answers questions about your customers, drafts replies and quotes, reads incoming email and suggests what to do. **It never sends, signs or invoices on its own**: it proposes, and you confirm. You can also use PulsePyme from Claude, ChatGPT or another app, through [MCP](docs/conectores.md).
 
 ## It adapts to whoever is using it
 
@@ -53,14 +63,6 @@ The first time you log in, you choose how much you want to see. You can change i
   <img src="docs/imagenes/correo.webp" alt="The inbox, with several mailboxes and what needs an answer" width="74%">
   <img src="docs/imagenes/movil.webp" alt="The home screen on a phone" width="22%">
 </p>
-
-## AI on your terms
-
-Connect one in a minute with your own key, or run a model on your own machine and send nothing out. If a provider runs out of credit, the next one answers. And there is always a spending cap.
-
-<p align="center"><img src="docs/imagenes/ia.webp" alt="The AI providers you can connect"></p>
-
-It answers questions about your customers, drafts replies and quotes, reads incoming email and suggests what to do. **It never sends, signs or invoices on its own**: it proposes, and you confirm. You can also use PulsePyme from Claude, ChatGPT or another app, through [MCP](docs/conectores.md).
 
 ## Truly yours
 

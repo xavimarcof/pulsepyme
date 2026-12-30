@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/imagenes/marca.svg" alt="" width="72"></p>
 <h1 align="center">PulsePyme</h1>
-<p align="center"><b>El CRM para pequeñas empresas y autónomos que se instala en un minuto y es tuyo de verdad.</b></p>
+<p align="center"><b>El CRM con inteligencia artificial para que una empresa pequeña pueda competir con una grande.</b></p>
 <p align="center">
   <a href="https://github.com/xavimarcof/pulsepyme/releases/latest"><img src="https://img.shields.io/github/v/release/xavimarcof/pulsepyme?label=versi%C3%B3n&color=0b6e4f" alt="Última versión"></a>
   <a href="https://github.com/xavimarcof/pulsepyme/actions/workflows/pruebas.yml"><img src="https://img.shields.io/github/actions/workflow/status/xavimarcof/pulsepyme/pruebas.yml?branch=main&label=pruebas" alt="Pruebas"></a>
@@ -10,7 +10,9 @@
 
 ![La pantalla de inicio, con lo facturado, lo pendiente y lo que hay que atender hoy](docs/imagenes/inicio.webp)
 
-Clientes, presupuestos, contratos, proyectos, cobros y el correo, en un solo sitio y en tu equipo. Con la inteligencia artificial que elijas, o sin ninguna.
+**Las empresas con menos recursos también tienen que poder competir aprovechando la IA.** Para eso está hecho PulsePyme: es gratis, se instala en un minuto y es tuyo de verdad.
+
+Junta clientes, presupuestos, contratos, proyectos, cobros y el correo en un solo sitio y en tu equipo. La inteligencia artificial la eliges tú, y también funciona sin ninguna.
 
 ## Pruébalo ahora
 
@@ -23,6 +25,14 @@ curl -fsSL https://raw.githubusercontent.com/xavimarcof/pulsepyme/main/instalar.
 Te pregunta para qué lo quieres, lo pone en marcha y te da un enlace. Al abrirlo puedes empezar con una empresa inventada, para trastear, o con la tuya. En Windows son [dos líneas en PowerShell](docs/instalar.md#windows).
 
 La misma orden sirve para ponerlo en un servidor, con su dominio y su https. **No hace falta saber de servidores**: si no tienes dominio, funciona con la IP.
+
+## La inteligencia artificial, a tu manera
+
+Conéctala en un minuto con tu clave, o usa un modelo en tu propio equipo sin mandar nada fuera. Si un proveedor se queda sin saldo, contesta el siguiente. Y siempre con un tope de gasto: el CRM es gratis, y la IA se la pagas a su proveedor según lo que uses.
+
+<p align="center"><img src="docs/imagenes/ia.webp" alt="Los proveedores de IA que se pueden conectar"></p>
+
+Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude, ChatGPT u otra aplicación, por [MCP](docs/conectores.md): ahí eliges tú qué puede apuntar sin preguntarte, como una nota o un borrador.
 
 ## Se adapta a quien lo usa
 
@@ -52,14 +62,6 @@ La primera vez eliges cuánto quieres ver, y se cambia cuando quieras:
   <img src="docs/imagenes/correo.webp" alt="La bandeja de entrada, con varios buzones y lo que toca responder" width="74%">
   <img src="docs/imagenes/movil.webp" alt="La pantalla de inicio en el móvil" width="22%">
 </p>
-
-## La inteligencia artificial, a tu manera
-
-Conéctala en un minuto con tu clave, o usa un modelo en tu propio equipo sin mandar nada fuera. Si un proveedor se queda sin saldo, contesta el siguiente. Y siempre con un tope de gasto.
-
-<p align="center"><img src="docs/imagenes/ia.webp" alt="Los proveedores de IA que se pueden conectar"></p>
-
-Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude, ChatGPT u otra aplicación, por [MCP](docs/conectores.md): ahí eliges tú qué puede apuntar sin preguntarte, como una nota o un borrador.
 
 ## Tuyo de verdad
 
