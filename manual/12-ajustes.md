@@ -61,13 +61,13 @@ El certificado, el candado del navegador, se pide y se renueva solo. Al cambiar 
 
 ## El formulario de contacto de tu web
 <!-- ruta: /crm/ajustes/formulario | permiso: integraciones.configurar | palabras: formulario web, formulario de contacto, pagina web, wordpress, captar leads, leads de la web, incrustar, iframe, codigo para la web, politica de privacidad, correo basura, spam | pantallas: /crm/ajustes/formulario | preguntas: ¿Cómo pongo un formulario en mi web?; ¿Pueden entrar solos los contactos de mi web? -->
-Quien te escribe desde tu web entra solo en el CRM: como lead, con un seguimiento para hoy que lleva su mensaje. Si ya tiene ficha con ese correo, el mensaje se apunta en ella y sus datos no cambian.
+Quien te escribe desde tu web entra solo en el CRM: como lead, con un seguimiento para hoy que lleva su mensaje. Si ya tiene ficha con ese correo o, cuando no deja correo, con ese teléfono, el mensaje se apunta en ella y sus datos no cambian. Si escribe un teléfono o una empresa distintos, se dice en el seguimiento.
 
 1. En **Ajustes → Integraciones**, en «Formulario de tu web», pulsa «Configurar».
 2. Elige «Quién se encarga» de los que lleguen y pon la dirección de «Tu política de privacidad». Con ella, el formulario pide aceptarla y queda apuntado en la ficha.
 3. Pulsa «Crear el formulario» y ponlo en tu web de una de estas formas: el enlace en un botón, el código para que salga dentro de una página, o el otro código, para darle el aspecto de tu web. En WordPress, el código va en un bloque de HTML personalizado.
 
-Si te llega correo basura, pulsa «Cambiar la dirección» y pon la nueva en tu web. Nunca se recogen más de 30 mensajes por hora.
+Si te llega correo basura, pulsa «Cambiar la dirección» y pon la nueva en tu web. Nunca se recogen más de 30 mensajes por hora: a quien escribe después se le dice que pruebe más tarde, sin borrarle el mensaje.
 
 El CRM tiene que estar abierto a internet. Si solo se llega por una red privada, quien visite tu web no podrá enviarlo.
 

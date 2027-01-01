@@ -130,13 +130,16 @@ impl Ledger {
                 late += v.balance()
             }
         }
-        let won = accepted(cs).count();
+        // De un contacto borrado quedan sus facturas, pero sus presupuestos ya no se ven en ningún sitio.
+        let kept = || cs.iter().filter(|c| !c.erased);
+        let ours = || kept().flat_map(|c| accepted(std::slice::from_ref(c)));
+        let won = ours().count();
         let closed = won
-            + cs.iter()
+            + kept()
                 .flat_map(|c| &c.quotes)
                 .filter(|q| q.status == QuoteStatus::Rejected)
                 .count();
-        let signed = accepted(cs)
+        let signed = ours()
             .filter(|(_, _, q)| q.contract.as_ref().is_some_and(|d| d.signature.is_some()))
             .count();
         Ledger {

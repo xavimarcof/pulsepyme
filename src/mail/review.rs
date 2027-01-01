@@ -95,12 +95,23 @@ fn fits(a: &Account, m: &Msg) -> bool {
         && !robot(&m.from.a)
         && m.review.is_none()
 }
+/// ¿Es de la casa quien escribe? Un buzón de la empresa, también el que se escribe a sí mismo, como hacen
+/// muchos formularios de una web, o alguien del equipo que reenvía algo: no es un cliente.
+fn ours(address: &str) -> bool {
+    let same = |a: &String| a.eq_ignore_ascii_case(address);
+    let mailbox = |a: &Account| same(&a.address) || a.aliases.iter().any(same);
+    store().accounts().iter().any(mailbox)
+        || org::live()
+            .org
+            .by_login(address)
+            .is_some_and(|u| u.status != org::Status::Archived)
+}
 /// Ha entrado un mensaje nuevo.
 pub fn arrived(a: &Account, id: u64, seen: &bounce::Arrival) {
     if !chosen(a) || seen.notice() || seen.bulk {
         return;
     }
-    if matches!(store().msg(id), Ok(Some(m)) if fits(a, &m)) {
+    if matches!(store().msg(id), Ok(Some(m)) if fits(a, &m) && !ours(&m.from.a)) {
         keep(id, &Wait::default())
     }
 }
@@ -184,7 +195,7 @@ async fn next(db: &Db) -> Turn {
         // Sin la cuenta, con la revisión apagada o si ya no es un correo por leer, no hay nada que hacer.
         let Some(a) = store()
             .account(m.account)
-            .filter(|a| chosen(a) && fits(a, &m))
+            .filter(|a| chosen(a) && fits(a, &m) && !ours(&m.from.a))
         else {
             close(id);
             continue;

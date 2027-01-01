@@ -46,6 +46,7 @@ pub(crate) async fn start() -> Res<()> {
     )?;
     prepare(&settings)?;
     jobs::check()?;
+    copies::settle(&settings)?;
     whole(&settings)?;
     keys::ensure(&settings)?;
     eprintln!(

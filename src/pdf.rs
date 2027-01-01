@@ -251,64 +251,79 @@ fn title() -> Style {
 }
 fn draft_heading(doc: &mut Document, q: &Quote, fiscal: Option<&Draft>) {
     doc.push(Break::new(1));
-    doc.push(Paragraph::new("PRUEBA · NO EMITIDA").styled(title()));
-    doc.push(Paragraph::new(fiscal.map_or_else(
-        || control::current().issuer(),
-        |f| f.issuer.clone(),
-    )));
-    doc.push(Paragraph::new(format!(
-        "Presupuesto de origen {} · {}",
-        q.number, q.date
-    )));
+    doc.push(layout::text("PRUEBA · NO EMITIDA", title()));
+    doc.push(layout::text(
+        fiscal.map_or_else(|| control::current().issuer(), |f| f.issuer.clone()),
+        Style::new(),
+    ));
+    doc.push(layout::text(
+        format!("Presupuesto de origen {} · {}", q.number, q.date),
+        Style::new(),
+    ));
 }
 /// A quién va dirigido.
 fn recipient(doc: &mut Document, c: &Contact, q: &Quote, fiscal: Option<&Draft>) {
     let (n, e) = q.recipient(c);
     doc.push(Break::new(1));
-    doc.push(
-        Paragraph::new(fiscal.map_or(n, |f| &f.name))
-            .styled(Style::new().bold().with_font_size(15)),
-    );
-    doc.push(Paragraph::new(e));
+    doc.push(layout::text(
+        fiscal.map_or(n, |f| &f.name),
+        Style::new().bold().with_font_size(15),
+    ));
+    doc.push(layout::text(e.to_owned(), Style::new()));
     if let Some(f) = fiscal {
-        doc.push(Paragraph::new(format!("NIF {} · {}", f.tax, f.address)));
-        doc.push(Paragraph::new(format!(
-            "Fecha de operación · {}",
-            f.operation
-        )));
+        doc.push(layout::text(
+            format!("NIF {} · {}", f.tax, f.address),
+            Style::new(),
+        ));
+        doc.push(layout::text(
+            format!("Fecha de operación · {}", f.operation),
+            Style::new(),
+        ));
     }
 }
 fn lines(doc: &mut Document, q: &Quote) {
     for (i, l) in q.lines().iter().enumerate() {
         doc.push(Break::new(1));
-        doc.push(Paragraph::new(format!("{:02}    {}", i + 1, l.item)).styled(Style::new().bold()));
-        doc.push(Paragraph::new(format!(
-            "{} × {}     +     IVA {} % ({})     =     {}",
-            l.qty,
-            amount(l.unit),
-            l.rate,
-            amount(l.tax()),
-            amount(l.total())
-        )));
+        doc.push(layout::text(
+            format!("{:02}    {}", i + 1, l.item),
+            Style::new().bold(),
+        ));
+        doc.push(layout::text(
+            format!(
+                "{} × {}     +     IVA {} % ({})     =     {}",
+                l.qty,
+                amount(l.unit),
+                l.rate,
+                amount(l.tax()),
+                amount(l.total())
+            ),
+            Style::new(),
+        ));
     }
 }
 fn totals(doc: &mut Document, q: &Quote, fiscal: Option<&Draft>) {
     doc.push(Break::new(1));
-    doc.push(Paragraph::new(format!(
-        "Base imponible {}     /     IVA {}",
-        amount(q.total - q.tax),
-        amount(q.tax)
-    )));
-    doc.push(Paragraph::new(format!("Total   {}", amount(q.total))).styled(title()));
+    doc.push(layout::text(
+        format!(
+            "Base imponible {}     /     IVA {}",
+            amount(q.total - q.tax),
+            amount(q.tax)
+        ),
+        Style::new(),
+    ));
+    doc.push(layout::text(
+        format!("Total   {}", amount(q.total)),
+        title(),
+    ));
     if let Some(f) = fiscal {
-        doc.push(
-            Paragraph::new(format!(
+        doc.push(layout::text(
+            format!(
                 "Retención IRPF {} · Neto a cobrar {}",
                 amount(f.withheld),
                 amount(q.total - f.withheld)
-            ))
-            .styled(Style::new().bold()),
-        );
+            ),
+            Style::new().bold(),
+        ));
     }
 }
 fn terms(doc: &mut Document, q: &Quote) {
@@ -316,10 +331,8 @@ fn terms(doc: &mut Document, q: &Quote) {
         return;
     }
     doc.push(Break::new(1));
-    doc.push(Paragraph::new("Condiciones").styled(Style::new().bold()));
-    for line in q.terms.lines() {
-        doc.push(Paragraph::new(line))
-    }
+    doc.push(layout::text("Condiciones", Style::new().bold()));
+    doc.push(layout::text(q.terms.clone(), Style::new()));
 }
 #[cfg(test)]
 mod tests {
@@ -351,6 +364,19 @@ mod tests {
         let mut q = quote(50, &item);
         q.terms = "Una condición larga. ".repeat(400);
         assert!(pages(&document(&c, &q, false).unwrap()) > 10);
+    }
+    #[test]
+    fn un_concepto_mas_alto_que_la_pagina_sigue_en_la_siguiente() {
+        let c = Contact {
+            name: "Marta".into(),
+            ..Default::default()
+        };
+        let mut q = quote(2, "corto");
+        q.item = vec!["Pieza"; 199].join("\n");
+        let of = |q: &Quote| pages(&document(&c, q, false).unwrap());
+        assert_eq!(of(&q), 5);
+        q.item = vec!["Pieza"; 20].join("\n");
+        assert_eq!(of(&q), 1);
     }
     #[test]
     fn el_pdf_va_comprimido_y_solo_con_las_letras_que_usa() {

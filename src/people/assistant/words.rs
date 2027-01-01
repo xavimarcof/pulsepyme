@@ -12,6 +12,31 @@ pub(super) fn words(text: &str) -> Vec<String> {
         .filter(|w| !w.is_empty())
         .collect()
 }
+/// De cada palabra del texto, en el mismo orden que `words`: ella misma si va con mayúscula y pegada a la
+/// anterior, sin una coma ni un punto en medio. Detrás de un nombre de pila, es un apellido.
+fn surnames(text: &str) -> Vec<Option<String>> {
+    let mut out = vec![];
+    let mut joined = false;
+    for raw in text.split_whitespace() {
+        for (i, part) in raw
+            .split(|c: char| {
+                !(c.is_alphanumeric() || c == '@' || c == '.' || c == '_' || c == '-' || c == '+')
+            })
+            .enumerate()
+        {
+            joined &= i == 0;
+            let clean = part.trim_matches(|c| c == '.' || c == '-');
+            if clean.is_empty() {
+                continue;
+            }
+            let capital = clean.chars().next().is_some_and(char::is_uppercase);
+            out.push((joined && capital).then(|| fold(clean)));
+            joined = true;
+        }
+        joined &= raw.ends_with(|c: char| c.is_alphanumeric());
+    }
+    out
+}
 /// Posición de una secuencia de palabras dentro de otra.
 fn at(hay: &[String], needle: &str) -> Option<usize> {
     let n = words(needle);
@@ -25,7 +50,12 @@ pub(super) fn has(hay: &[String], needles: &[&str]) -> bool {
 }
 /// Personas nombradas en el texto, por orden de aparición. Se reconoce el nombre
 /// completo, el nombre de pila o la identidad.
-pub(super) fn mentions<'a>(org: &'a Org, w: &[String]) -> Result<Vec<(usize, &'a User)>, String> {
+pub(super) fn mentions<'a>(
+    org: &'a Org,
+    w: &[String],
+    original: &str,
+) -> Result<Vec<(usize, &'a User)>, String> {
+    let surnames = surnames(original);
     let mut hits: Vec<(usize, usize, &User)> = vec![];
     for u in org.users.iter().filter(|u| u.status != Status::Archived) {
         let mut keys = vec![u.full(), u.login.clone()];
@@ -36,6 +66,18 @@ pub(super) fn mentions<'a>(org: &'a Org, w: &[String]) -> Result<Vec<(usize, &'a
             .iter()
             .filter_map(|k| at(w, k).map(|p| (p, words(k).len())))
             .max_by_key(|(_, len)| *len)
+            // «Marta Ferrer» no es Marta Sanz, aunque se llamen igual.
+            .filter(|(p, len)| {
+                *len >= words(&u.full()).len()
+                    || match surnames.get(p + len) {
+                        Some(Some(next)) if surnames.len() == w.len() => {
+                            words(&u.surname).contains(next)
+                                || role_in(org, std::slice::from_ref(next)).is_some()
+                                || module_in(std::slice::from_ref(next)).is_some()
+                        }
+                        _ => true,
+                    }
+            })
         {
             hits.push((p.0, p.1, u))
         }
@@ -261,6 +303,45 @@ pub(super) fn about_team(w: &[String]) -> bool {
             "autenticador",
             "sin entrar",
             "inactivos",
+        ],
+    )
+}
+/// ¿Habla de clientes, y no de quién del equipo puede qué? «¿Qué clientes están inactivos?» es para el
+/// asistente general, aunque «inactivos» se diga también de las personas.
+pub(super) fn about_clients(w: &[String]) -> bool {
+    has(
+        w,
+        &[
+            "cliente",
+            "clientes",
+            "contacto",
+            "contactos",
+            "lead",
+            "leads",
+            "ficha",
+            "fichas",
+            "presupuesto",
+            "presupuestos",
+            "factura",
+            "pedido",
+        ],
+    ) && !has(
+        w,
+        &[
+            "permiso",
+            "permisos",
+            "rol",
+            "roles",
+            "quien",
+            "quienes",
+            "que usuarios",
+            "que personas",
+            "que trabajadores",
+            "que comerciales",
+            "puede",
+            "pueden",
+            "doble factor",
+            "2fa",
         ],
     )
 }

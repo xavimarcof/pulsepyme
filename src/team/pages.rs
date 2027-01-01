@@ -178,6 +178,8 @@ pub async fn report(
     m["tareas_hasta_hoy"] = serde_json::json!(
         people
             .iter()
+            // Lo de un archivado no está en la agenda ni en el inicio.
+            .filter(|c| c.stage != Stage::Archived)
             .filter(|c| reach(M::Seguimientos, A::Ver, &c.assigned, &c.shared))
             .map(|c| c.dates.partition_point(|d| d.0 <= today))
             .sum::<usize>()

@@ -1,6 +1,6 @@
 [package]
 name="pulsepyme"
-version="0.1.0-beta.10"
+version="0.1.0-beta.11"
 edition="2024"
 [dependencies]
 axum={version="0.8",features=["multipart"]}

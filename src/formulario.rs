@@ -159,7 +159,7 @@ impl Sent {
         let [name, email, phone, company] =
             [&self.nombre, &self.correo, &self.telefono, &self.empresa].map(|v| tidy(v));
         let text = self.mensaje.trim();
-        let long = |v: &str, most| v.chars().count() > most;
+        let long = |v: &str, most| contacts::letters(v) > most;
         if name.is_empty() {
             return Err("Escribe tu nombre.");
         }

@@ -204,7 +204,10 @@ with tempfile.TemporaryDirectory() as d:
   assert web('/mando',payment+'Pendiente&due=2001-01-01').endswith('400')
   assert web('/mando',payment+'Cobrada')=='303'
   assert 'F-01 · 244,32 € · '+dicha(today)+' · Cobrada' in re.sub('<[^>]+>','',web('/'))
+  marcada='Marcada como cobrada el '+dicha(today)
+  assert all(marcada in re.sub('<[^>]+>','',web(p)) for p in('/','/cobros'))
   assert web('/mando',payment+'Pendiente&due='+today)=='303'
+  assert not any('Marcada como cobrada' in web(p) for p in('/','/cobros'))
   assert 'P-0001-001' in web('/proyectos') and 'P-0001-001' in web('/contratos')
   move='key=P-0001-001&phase=1&rev=0&task=Preparar'
   assert web('/proyectos',move,origin='otro')=='403'
@@ -676,7 +679,8 @@ with tempfile.TemporaryDirectory() as d:
   confirm='op=sign&name=Prueba+Demo&code='+re.search("name=code value='([^']+)'",preview)[1]
   assert public(confirm).endswith('400')
   assert 'Aceptación registrada' in public(confirm+'&consent=yes')
-  assert public(confirm+'&consent=yes').endswith('410') and public('op=view&code='+code).endswith('410')
+  # Un segundo toque enseña el mismo justificante; el código ya no abre nada.
+  assert 'Aceptación registrada' in public(confirm+'&consent=yes') and public('op=view&code='+code).endswith('410')
   assert 'Aceptación remota' in web('/contratos')
   assert 'Revisar facturación · 132,00 €' in web('/') and 'Recoger firma' not in web('/')
   board='/proyectos'

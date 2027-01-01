@@ -264,7 +264,10 @@ fn sold(db: &Database) -> BTreeMap<String, i64> {
         let sum: i64 = c
             .quotes
             .iter()
-            .filter(|q| q.status == QuoteStatus::Accepted && q.date.starts_with(&month))
+            .filter(|q| {
+                q.status == QuoteStatus::Accepted
+                    && contacts::accepted_on(&c, q).starts_with(&month)
+            })
             .map(|q| q.total)
             .sum();
         if sum > 0 {

@@ -27,7 +27,7 @@ O la carpeta entera con [rclone](https://rclone.org), [restic](https://restic.ne
 pulsepyme restaurar pulsepyme-20260115-031500.tar.gz.age
 ```
 
-En el mismo servidor no pide nada más. En otro, pide la clave. Lo que hubiera antes se aparta en una carpeta, no se borra. `pulsepyme copias` enseña las que hay.
+En el mismo servidor no pide nada más. En otro, pide la clave. Lo que hubiera antes se aparta en una carpeta, no se borra. `pulsepyme copias` enseña las que hay. Si se corta a mitad, repítela: hasta que acabe una, el CRM no arranca.
 
 Si lo pusiste en marcha tú con Docker Compose, sin el instalador, hay que parar antes el CRM:
 

@@ -282,6 +282,7 @@ pub(super) fn apply(db: &Database, key: &str, a: Edit) -> Res<()> {
                         total: amount + held,
                         payment: Payment::Pending,
                         receipts: vec![],
+                        paid_on: String::new(),
                     },
                 );
                 format!("Factura externa · {r} · {key}")

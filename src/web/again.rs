@@ -213,7 +213,7 @@ impl Control<'_> {
             });
         }
         let limit = |key: &str| t.attr(key).and_then(|n| n.parse::<i64>().ok());
-        let letters = v.chars().count() as i64;
+        let letters = crate::contacts::letters(v) as i64;
         if limit("maxlength").is_some_and(|n| letters > n) {
             let n = limit("maxlength").unwrap_or_default();
             return Some(format!(

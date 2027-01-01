@@ -19,8 +19,31 @@ pub fn plain(size: u8) -> Style {
 pub fn soft(size: u8) -> Style {
     Style::new().with_font_size(size).with_color(SOFT)
 }
+/// El texto como se puede pintar: lo que la letra no tiene saldría como un cuadradito. Lo pegado de Word trae
+/// tabuladores y viñetas de otra letra; un emoji se queda sin dibujo. El texto guardado no se toca: el de un
+/// contrato lleva su huella.
+fn drawn(text: &str, has: impl Fn(char) -> bool) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '\n' => out.push(c),
+            '\t' => out.push_str("    "),
+            '\u{a0}' | '\u{202f}' | '\u{2007}' if !has(c) => out.push(' '),
+            '\u{f0b7}' | '\u{f0a7}' | '\u{2023}' | '\u{25aa}' if !has(c) => out.push('•'),
+            '\u{2010}' | '\u{2011}' if !has(c) => out.push('-'),
+            '\u{200b}'..='\u{200f}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}' | '\u{ad}' => {}
+            c if c.is_control() || !has(c) => {}
+            c => out.push(c),
+        }
+    }
+    out
+}
 /// Parte un texto en líneas que caben a lo ancho. Una palabra que no cabe entera se corta.
 fn wrap(text: &str, style: Style, width: Mm, context: &Context) -> Vec<String> {
+    let text = &drawn(text, |c| {
+        let font = style.font(&context.font_cache);
+        font.glyph_ids(&context.font_cache, [c]).first() != Some(&0)
+    });
     let fits = |s: &str| style.str_width(&context.font_cache, s) <= width;
     let mut out = vec![];
     for line in text.lines() {
@@ -116,7 +139,7 @@ pub fn right(text: impl Into<String>, style: Style) -> Cell {
     }
 }
 /// Filas con las mismas columnas. La que no cabe entera pasa a la página siguiente, donde se repite la
-/// cabecera.
+/// cabecera; la que no cabría en ninguna se parte.
 pub struct Rows {
     /// Milímetros de cada columna. La de cero se queda con lo que sobra.
     widths: Vec<f64>,
@@ -128,7 +151,7 @@ pub struct Rows {
     /// Todas juntas o ninguna.
     together: bool,
 }
-/// Más alto que esto no cabe ni en una página vacía: se pinta hasta donde llegue.
+/// Más alto que esto no cabe ni en una página vacía: se parte y sigue en la siguiente.
 const PAGE: f64 = 235.0;
 impl Rows {
     pub fn new(widths: &[f64], rows: Vec<Vec<Cell>>) -> Self {
@@ -200,6 +223,24 @@ fn lay<'a>(
     }
 }
 impl Laid<'_> {
+    /// Se queda con las líneas que caben en `room` y devuelve las demás. Nada, si caben muy pocas.
+    fn cut(&mut self, room: Mm, context: &Context) -> Option<Vec<Cell>> {
+        let mut rest = vec![];
+        for (cell, style, lines) in &mut self.cells {
+            let tall = style.line_height(&context.font_cache);
+            let fit = (0..lines.len()).take_while(|n| tall * (*n + 1) as f64 <= room);
+            let fit = fit.count();
+            if fit < 4 && fit < lines.len() {
+                return None;
+            }
+            rest.push(Cell {
+                text: lines.split_off(fit).join("\n"),
+                style: cell.style,
+                right: cell.right,
+            })
+        }
+        Some(rest)
+    }
     fn draw(
         &self,
         context: &Context,
@@ -242,16 +283,26 @@ impl Element for Rows {
         let all = self.rows.iter().map(|r| laid(r).height);
         let all = all.fold(head.height, |sum, h| sum + h);
         let mut done = 0;
+        let mut rest = None;
         for row in &self.rows {
-            let row = laid(row);
+            let mut row = laid(row);
             let first = done == 0;
-            let need = match (first, self.together) {
-                (true, true) => all,
-                (true, false) => head.height + row.height,
-                _ => row.height,
+            let above = if first { head.height } else { Mm::from(0) };
+            let own = above + row.height;
+            let need = if first && self.together && all < Mm::from(PAGE) {
+                all
+            } else {
+                own
             };
-            if y + need > room && need < Mm::from(PAGE) {
-                break;
+            if y + need > room {
+                if own < Mm::from(PAGE) {
+                    break;
+                }
+                rest = row.cut(room - y - above - gap * 2.0, context);
+                if rest.is_none() {
+                    break;
+                }
+                row.height = room - y - above
             }
             if first && !self.head.is_empty() {
                 head.draw(context, &area, &columns, y + gap)?;
@@ -263,9 +314,15 @@ impl Element for Rows {
             if self.ruled {
                 rule(&area, y)
             }
-            done += 1
+            done += 1;
+            if rest.is_some() {
+                break;
+            }
         }
         self.rows.drain(..done);
+        if let Some(rest) = rest {
+            self.rows.push_front(rest)
+        }
         Ok(RenderResult {
             size: Size::new(area.size().width, y),
             has_more: !self.rows.is_empty(),
@@ -308,5 +365,21 @@ impl PageDecorator for Sheet {
         area.print_str(&context.font_cache, Position::new(x, foot), style, page)?;
         area.set_height(foot - Mm::from(8));
         Ok(area)
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::drawn;
+    #[test]
+    fn lo_pegado_de_word_no_deja_cuadraditos() {
+        let has = |c: char| c.is_ascii() || "áéíóúñ•–«»€".contains(c);
+        let paint = |t: &str| drawn(t, has);
+        assert_eq!(paint("1.\tObjeto"), "1.    Objeto");
+        assert_eq!(paint("\u{f0b7} Suelo"), "• Suelo");
+        assert_eq!(
+            paint("non\u{2011}break 1.200\u{202f}€"),
+            "non-break 1.200 €"
+        );
+        assert_eq!(paint("Listo 👍\u{200b} «sí»\nOtra"), "Listo  «sí»\nOtra");
     }
 }

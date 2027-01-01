@@ -36,6 +36,15 @@ struct Grant {
     brand: String,
 }
 static GRANTS: Mutex<BTreeMap<Key, Grant>> = Mutex::new(BTreeMap::new());
+/// Un código con el que ya se ha firmado. Si vuelve el mismo envío, por un doble toque o porque se cortó la
+/// conexión, se repite el justificante: decirle que no ha firmado sería mentira.
+struct Spent {
+    code: [u8; 32],
+    expires: i64,
+    number: String,
+    sig: String,
+}
+static SPENT: Mutex<Vec<Spent>> = Mutex::new(vec![]);
 /// Por qué no se hace lo que se pide.
 #[derive(Clone, Copy, PartialEq)]
 enum Refusal {
@@ -190,6 +199,11 @@ fn process(db: &Database, f: Input) -> Result<Reply, Refusal> {
     let mut grants = GRANTS.lock().map_err(|_| Refusal::Broken)?;
     let now = Utc::now();
     grants.retain(|_, g| g.expires > now.timestamp());
+    let mut spent = SPENT.lock().map_err(|_| Refusal::Broken)?;
+    spent.retain(|s| s.expires > now.timestamp());
+    if signing && let Some(s) = spent.iter().find(|s| s.code == hash) {
+        return Ok(Reply::Signed(s.number.clone(), s.sig.clone()));
+    }
     let (&key, g) = grants
         .iter_mut()
         .find(|(_, g)| {
@@ -245,6 +259,12 @@ fn process(db: &Database, f: Input) -> Result<Reply, Refusal> {
     c.history.push(format!("{number} · {sig}"));
     // The current-thread runtime cannot interleave another edit before commit.
     store::save(db, id, &c)?;
-    grants.remove(&key);
+    let expires = grants.remove(&key).map_or(0, |g| g.expires);
+    spent.push(Spent {
+        code: hash,
+        expires,
+        number: number.clone(),
+        sig: sig.clone(),
+    });
     Ok(Reply::Signed(number, sig))
 }

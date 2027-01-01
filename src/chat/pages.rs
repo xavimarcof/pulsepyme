@@ -28,6 +28,20 @@ pub fn script_policy(base: &str, script: &str) -> HeaderValue {
     HeaderValue::from_str(&format!("{base}; script-src 'sha256-{hash}'"))
         .unwrap_or_else(|_| HeaderValue::from_static("default-src 'none'"))
 }
+/// ¿Está ya en la ficha lo que se propone, tal cual?
+fn noted(c: &Contact, a: &Answer) -> bool {
+    let text = a.texto.trim();
+    match a.accion {
+        Offer::Task => {
+            (c.tasks.iter()).any(|t| !t.cancelled && t.text == text && t.date == a.fecha)
+        }
+        Offer::Note => {
+            let line = format!(" · Nota · {text}");
+            c.history.iter().any(|h| h.contains(&line))
+        }
+        _ => false,
+    }
+}
 fn proposal(cs: &[Contact], a: &Answer) -> String {
     let Some(c) = cs.iter().find(|c| c.id == a.id) else {
         return String::new();
@@ -45,7 +59,16 @@ fn proposal(cs: &[Contact], a: &Answer) -> String {
         return String::new();
     }
     let inner = match a.accion {
-        Offer::Note | Offer::Task if a.texto.len() <= 1000 => {
+        // Ya está hecho: quien vuelve a la conversación, u otra persona, no lo apunta otra vez.
+        Offer::Note | Offer::Task if noted(c, a) => {
+            return format!(
+                "<p class=muted>{}Ya está apuntado en la ficha de <a href='/crm/f/{}'>{}</a>.</p>",
+                ui::icon("check"),
+                c.id,
+                esc(&c.name)
+            );
+        }
+        Offer::Note | Offer::Task => {
             let (op, label, date) = if a.accion == Offer::Task {
                 (
                     Op::Task,
@@ -58,8 +81,13 @@ fn proposal(cs: &[Contact], a: &Answer) -> String {
             } else {
                 (Op::Note, "Guardar nota", String::new())
             };
+            let long = if a.texto.trim().chars().count() > 1000 {
+                "<p role=alert>Es demasiado largo: caben 1000 letras. Recórtalo antes de guardarlo.</p>"
+            } else {
+                ""
+            };
             format!(
-                "{}<label class=wide>Texto<textarea rows=3 name=text maxlength=1000 required>{}</textarea></label>{date}<button>{label}</button></form>",
+                "{}{long}<label class=wide>Texto<textarea rows=3 name=text maxlength=1000 required>\n{}</textarea></label>{date}<button>{label}</button></form>",
                 web::start(c.id, op),
                 esc(&a.texto)
             )

@@ -15,10 +15,7 @@ pub fn rpc(db: &Database, name: &str, args: Value) -> Res<Value> {
         let cs = pool(db)?;
         let empty = Project::default();
         let all = items(&s, &cs, &empty);
-        let offset = args
-            .get("inicio")
-            .and_then(Value::as_u64)
-            .unwrap_or_default() as usize;
+        let offset = mcp::start(&args);
         let rows:Vec<_>=all.iter().filter(|r|!r.p.archived).skip(offset).take(30).map(|r|json!({
  "id":r.key,"titulo":r.title,"revision":r.p.log.len(),"columna":r.p.phase,"prioridad":PRIORITY[r.p.priority],"entrega":r.p.due,"tareas":r.p.tasks.iter().take(40).enumerate().map(|(i,(t,b))|json!({"id":i,"texto":t,"hecha":b,"padre":r.p.parent.get(&i)})).collect::<Vec<_>>(),"total_tareas":r.p.tasks.len()
  })).collect();

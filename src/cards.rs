@@ -109,7 +109,7 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
         let long = matches!(a.op, Op::Contract | Op::Mail);
         let most = if long { 16000 } else { 1000 };
         // Se cuentan letras, como en la pantalla: con octetos, una tilde valdría por dos.
-        if a.text.trim().chars().count() > most {
+        if contacts::letters(a.text.trim()) > most {
             return Err(format!("El texto es demasiado largo: caben {most} letras"));
         }
         let now = Utc::now();
@@ -395,6 +395,7 @@ fn identity(t: &Table, c: &mut Contact, a: &Action) -> Res<String> {
         Op::ReviewEmail if a.status == "aprobar" => "Correo aprobado",
         Op::ReviewEmail => "Solicitud de correo descartada",
         _ if pending => "Correo pendiente de revisión",
+        Op::Create if c.stage == Stage::Client => "Contacto creado como cliente",
         Op::Create => "Contacto creado",
         _ => "Contacto actualizado",
     }
@@ -538,6 +539,39 @@ pub(crate) struct Visitor {
     /// La política de privacidad que ha aceptado.
     pub policy: String,
 }
+impl Visitor {
+    /// ¿Es de esta ficha? Por su correo y, si no lo ha dejado, por su teléfono.
+    fn is(&self, c: &Contact) -> bool {
+        if self.email.is_empty() {
+            let mine = search::phones(&[&self.phone]);
+            !mine.is_empty() && self.rings(c, &mine)
+        } else {
+            c.email == self.email
+        }
+    }
+    fn rings(&self, c: &Contact, number: &str) -> bool {
+        search::phones(&[&c.phone, &c.profile.phone2])
+            .split(' ')
+            .any(|p| p == number)
+    }
+    /// Lo que ha escrito y no es lo que pone en su ficha.
+    fn news(&self, c: &Contact) -> Vec<String> {
+        let differs = |now: &str, had: &str| {
+            !now.trim().is_empty() && search::fold(now.trim()) != search::fold(had.trim())
+        };
+        let mut out = vec![];
+        if differs(&self.name, &c.name) {
+            out.push(format!("el nombre «{}»", self.name.trim()))
+        }
+        if !self.phone.trim().is_empty() && !self.rings(c, &search::phones(&[&self.phone])) {
+            out.push(format!("el teléfono {}", self.phone.trim()))
+        }
+        if differs(&self.company, &c.company) {
+            out.push(format!("la empresa «{}»", self.company.trim()))
+        }
+        out
+    }
+}
 /// Quién firma en el historial lo que llega solo de la web.
 const FROM_WEB: &str = "Formulario de la web";
 /// Guarda lo que ha escrito una visita: en su ficha, si ya la tenía, o en un lead nuevo, y con un
@@ -548,18 +582,23 @@ pub(crate) fn walk_in(db: &Database, v: Visitor) -> Res<()> {
     let tx = db.begin_write().map_err(err)?;
     {
         let mut t = tx.open_table(TABLE).map_err(err)?;
-        let (mut known, mut last) = (None, 0);
+        let (mut known, mut last) = (vec![], 0);
         for row in t.iter().map_err(err)? {
             let (k, raw) = row.map_err(err)?;
             last = k.value();
-            if known.is_none() && !v.email.is_empty() {
-                let c: Contact = serde_json::from_str(raw.value()).map_err(err)?;
-                if c.email == v.email && !c.erased && c.stage != Stage::Archived {
-                    known = Some(c)
-                }
+            let c: Contact = serde_json::from_str(raw.value()).map_err(err)?;
+            if !c.erased && c.stage != Stage::Archived && v.is(&c) {
+                known.push(c)
             }
         }
+        // Un teléfono lo pueden compartir dos personas: si no se sabe de quién es, no se adivina.
+        if v.email.is_empty() && known.len() > 1 {
+            known.clear()
+        }
+        let known = known.into_iter().next();
         let mut events = vec![];
+        // Su ficha no se cambia sin que lo vea alguien, pero lo que trae distinto queda dicho.
+        let news = known.as_ref().map(|c| v.news(c)).unwrap_or_default();
         let mut c = known.unwrap_or_else(|| {
             events.push("Lead creado".to_owned());
             Contact {
@@ -586,6 +625,11 @@ pub(crate) fn walk_in(db: &Database, v: Visitor) -> Res<()> {
             format!("Ha vuelto a escribir. Contestar también a este mensaje {said}")
         } else {
             format!("Contestar a su mensaje {said}")
+        };
+        let text = if news.is_empty() {
+            text
+        } else {
+            format!("{text}. En el formulario ha puesto {}", news.join(", "))
         };
         let task = Action {
             op: Op::Task,

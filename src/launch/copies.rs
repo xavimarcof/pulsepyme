@@ -26,6 +26,9 @@ const END: &str = ".tar.gz.age";
 const FOLDERS: [&str; 3] = ["claves", "buzones", "google"];
 const LOOSE: [&str; 3] = ["agents.enc", "ia.enc", "whatsapp.enc"];
 const FILES: &str = "project-files";
+/// Donde se prepara una copia, y donde se abre la que se recupera.
+const MAKING: &str = ".en-curso";
+const WORK: &str = ".recuperando";
 /// Las últimas que no se borran nunca, por antiguas que sean.
 const KEEP: usize = 3;
 
@@ -106,7 +109,7 @@ pub(crate) fn create(s: &Settings, days: u64) -> Res<PathBuf> {
     let _lock = lock(&dir.join(".cerrojo"), "Ya se está haciendo una copia")?;
     // También antes: si el disco se ha llenado de copias, la de hoy no cabría nunca.
     prune(s, days);
-    let work = Workshop::open(dir.join(".en-curso"))?;
+    let work = Workshop::open(dir.join(MAKING))?;
     let made = make(s, &work);
     if made.is_err() && crate::disk::full(&dir) {
         return Err("No queda sitio en el disco para hacer la copia".into());
@@ -266,6 +269,21 @@ fn rebuild(data: &Path, dir: &Path) -> Res<()> {
 
 // ── Recuperarla ──
 
+/// Está mientras se cambian unos datos por otros. Si sigue ahí al arrancar, se cortó a mitad.
+const HALF: &str = ".cambiando-datos";
+/// Lo que deja un corte: una recuperación a mitad no se puede poner en marcha, y lo que estuviera a medio
+/// hacer sobra, y no va cifrado.
+pub(crate) fn settle(s: &Settings) -> Res<()> {
+    if s.data.join(HALF).exists() {
+        return Err("Se cortó la recuperación de una copia y los datos están a medias. Repítela: «pulsepyme copias» dice cuáles hay y «pulsepyme restaurar NOMBRE» la pone. Lo de antes está en la carpeta «antes-de-recuperar-»".into());
+    }
+    let _ = fs::remove_dir_all(s.data.join(WORK));
+    let _ = fs::remove_dir_all(folder(s).join(MAKING));
+    Ok(())
+}
+fn settled(dir: &Path) {
+    let _ = File::open(dir).and_then(|d| d.sync_all());
+}
 /// Deja la instalación como estaba en la copia. Lo que hubiera se aparta, no se borra. Devuelve dónde.
 /// `copy` es un archivo o el nombre de una de las que hay en la lista.
 pub(crate) fn restore(s: &Settings, copy: &Path, key: Option<&str>) -> Res<Option<PathBuf>> {
@@ -286,7 +304,7 @@ pub(crate) fn restore(s: &Settings, copy: &Path, key: Option<&str>) -> Res<Optio
         (None, Some(own)) => open(copy, &own)?,
         (None, None) => return Err(WRONG.into()),
     };
-    let work = Workshop::open(s.data.join(".recuperando"))?;
+    let work = Workshop::open(s.data.join(WORK))?;
     let new = work.0.join("nuevo");
     keys::private_dir(&new)?;
     let mut tar = tar::Archive::new(input);
@@ -320,6 +338,11 @@ pub(crate) fn restore(s: &Settings, copy: &Path, key: Option<&str>) -> Res<Optio
         "antes-de-recuperar-{}",
         Local::now().format("%Y%m%d-%H%M%S")
     ));
+    let half = s.data.join(HALF);
+    // Si la anterior se cortó, sigue a medias hasta que una acabe.
+    let before = half.exists();
+    File::create(&half).map_err(err)?;
+    settled(&s.data);
     let mut done = vec![];
     let swapped = parts.into_iter().try_for_each(|name| {
         let (old, new, kept) = (s.data.join(name), new.join(name), aside.join(name));
@@ -339,8 +362,13 @@ pub(crate) fn restore(s: &Settings, copy: &Path, key: Option<&str>) -> Res<Optio
             let _ = fs::rename(to, from);
         }
         let _ = fs::remove_dir(&aside);
+        if !before {
+            let _ = fs::remove_file(&half);
+        }
         return Err(why);
     }
+    settled(&s.data);
+    fs::remove_file(&half).map_err(err)?;
     Ok(aside.exists().then_some(aside))
 }
 /// Mueve una carpeta y apunta de dónde a dónde.

@@ -46,16 +46,13 @@ pub(super) fn catalog(key: &Key, g: &Grant) -> Vec<Value> {
             "Lista agentes, identificadores de texto, horarios, actividad y estado sin resultados ni credenciales",
         ),
         (
-            "presupuestos",
-            "Lista de presupuestos por número e id de ficha, con importes en céntimos. Un importe null es que la persona no puede verlo.",
-        ),
-        (
             "facturacion",
             "Importes agregados del mes en céntimos. El objetivo y lo cobrado solo salen si la persona puede verlos: si faltan, no es que no los haya.",
         ),
     ] {
         tools.push(json!({"name":name,"description":description,"inputSchema":{"type":"object","properties":{},"additionalProperties":false}}))
     }
+    tools.push(json!({"name":"presupuestos","description":"Lista de presupuestos por número e id de ficha, con importes en céntimos. Un importe null es que la persona no puede verlo. Devuelve 100 como mucho; si hay más, la última fila lo dice en aviso y se piden con inicio.","inputSchema":{"type":"object","properties":{"inicio":{"type":"integer","minimum":0,"description":"Cuántos se saltan. 0 si no se indica."}},"additionalProperties":false}}));
     tools.extend(consultas::catalog());
     tools.extend(equipo::catalog());
     tools.retain(|t| {
@@ -95,6 +92,23 @@ pub(super) fn catalog(key: &Key, g: &Grant) -> Vec<Value> {
     }
     tools
 }
+/// Desde dónde se pide una lista. Hay programas que mandan los números como texto.
+pub(crate) fn start(args: &Value) -> usize {
+    let v = &args["inicio"];
+    let n = v.as_u64().or_else(|| v.as_str()?.trim().parse().ok());
+    n.unwrap_or_default() as usize
+}
+/// Cien filas desde `from`. Si quedan más, se dice: quien pregunta no tiene que creer que es todo.
+fn paged(rows: Vec<Value>, from: usize) -> Value {
+    const MOST: usize = 100;
+    let all = rows.len();
+    let mut rows: Vec<_> = rows.into_iter().skip(from).take(MOST).collect();
+    let next = from + rows.len();
+    if next < all && !rows.is_empty() {
+        rows.push(json!({"aviso":format!("Hay {} presupuestos más: pídelos con inicio {next}", all - next)}))
+    }
+    json!(rows)
+}
 fn invoke(db: &Database, name: &str, args: Value) -> Res<Value> {
     match name{
  "listar_proyectos"|"mover_proyecto"|"agregar_tarea_proyecto"=>kanban::rpc(db,name,args),
@@ -102,7 +116,7 @@ fn invoke(db: &Database, name: &str, args: Value) -> Res<Value> {
  let c=contacts::find(db,args["id"].as_u64().ok_or("Indica id")?).map_err(|_|"Ficha inexistente")?;
  Ok(json!({"id":c.id,"nombre":c.name,"empresa":c.company,"email":c.email,"telefono":c.phone,"fase":c.stage}))
  }
- "presupuestos"=>Ok(Value::Array(all(db)?.iter().filter(|c|team::on(M::Presupuestos,A::Ver,c)).flat_map(|c|c.quotes.iter().enumerate().map(move|(i,q)|json!({"id":c.id,"index":i,"numero":q.number,"fecha":q.date,"caducidad":(!q.expires.is_empty()).then_some(&q.expires),"caducado":q.expired(),"revision_dias":q.review_days,"estado":q.status,"centimos":team::priced(M::Presupuestos,c).then_some(q.total)}))).take(100).collect())),
+ "presupuestos"=>Ok(paged(all(db)?.iter().filter(|c|team::on(M::Presupuestos,A::Ver,c)).flat_map(|c|c.quotes.iter().enumerate().map(move|(i,q)|json!({"id":c.id,"index":i,"numero":q.number,"fecha":q.date,"caducidad":(!q.expires.is_empty()).then_some(&q.expires),"caducado":q.expired(),"revision_dias":q.review_days,"estado":q.status,"centimos":team::priced(M::Presupuestos,c).then_some(q.total)}))).collect(),start(&args))),
  "facturacion"=>totals(db),
  "listar_seguimientos"|"listar_vencimientos"|"listar_cobros"=>consultas::list(db,name,&args),
  "reprogramar_seguimiento"|"cancelar_seguimiento"|"informe"|"catalogo"|"agenda"|"buscar"|"alta"|"nota"|"tarea"|"presupuesto"|"desde_catalogo"|"linea"|"linea_catalogo"|"condiciones"=>agent::call(db,name,args),

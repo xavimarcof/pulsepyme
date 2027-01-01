@@ -60,6 +60,9 @@ struct Invoice {
     #[serde(default)]
     due: String,
     payment: Payment,
+    /// El día en que alguien la marcó como cobrada a mano. Con movimientos, las fechas son las suyas.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    paid_on: String,
     reference: String,
     date: String,
     total: i64,
@@ -118,6 +121,7 @@ impl Settings {
             credit: None,
             fiscal: None,
             receipts: receipts.collect(),
+            paid_on: String::new(),
             due: b.due,
             payment: if whole {
                 Payment::Paid
@@ -230,7 +234,7 @@ impl Settings {
         let mut rows: Vec<_> = self
             .invoices
             .values()
-            .filter(|i| i.state() != Payment::Paid)
+            .filter(|i| i.credit.is_none() && i.state() != Payment::Paid)
             .collect();
         rows.sort_by_key(|i| (i.state() != Payment::Pending, i.due.is_empty(), &i.due));
         serde_json::json!({"total_registros":rows.len(),"facturas":rows.into_iter().take(100).map(|i|serde_json::json!({"referencia":i.reference,"emitida":i.date,"importe_centimos":i.total,"saldo_centimos":i.balance(),"estado":i.state(),"vencimiento":i.due})).collect::<Vec<_>>()})

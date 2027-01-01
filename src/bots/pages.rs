@@ -110,6 +110,17 @@ fn render_runs(db: &Database, b: &Bot, limit: usize) -> String {
                         .iter()
                         .find(|p| p.active && p.id == pid && json!(p) == *product)
                 {
+                    let units = v["unidades"].as_i64().unwrap_or_default();
+                    // Ya se ha creado: con el mismo botón saldría otro igual.
+                    if c.quotes.iter().any(|q| {
+                        q.status == QuoteStatus::Draft && q.item == p.name && q.qty == units
+                    }) {
+                        out += &format!(
+                            "<p class=muted>{} ya tiene ese borrador.</p></details>",
+                            esc(&c.name)
+                        );
+                        continue;
+                    }
                     out += &format!(
                         "<h2>{}</h2><p>{} · {} + {} % IVA</p>{}<input type=hidden name=product value={pid}><label>Unidades<input required type=number min=1 max=10000 name=qty value='{}'></label><button>Crear borrador</button></form>",
                         esc(&c.name),

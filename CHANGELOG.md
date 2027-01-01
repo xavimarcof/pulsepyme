@@ -2,6 +2,48 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.11
+
+Otra versión sin nada nuevo: arregla lo que hay, probado con datos y despistes corrientes.
+
+**Contratos, facturas y PDF**
+
+- Si tu cliente pulsa «Firmar» dos veces, ve su justificante las dos. Antes, la segunda le decía que no se había firmado, cuando sí lo estaba.
+- En los PDF ya no salen cuadraditos en lugar de tabuladores, viñetas de Word o emojis, y una dirección web muy larga no se sale del papel. El texto guardado no cambia.
+- Un concepto con muchísimos renglones sigue en la página siguiente del PDF. Antes se cortaba.
+- Un texto que cabe justo, con varios renglones, se puede guardar. Antes daba error en contratos, condiciones, notas y descripciones.
+- Al marcar una factura como cobrada a mano se guarda el día, y se ve junto a la factura. Las que ya estaban marcadas siguen sin él.
+- Para anular una factura marcada como cobrada, el CRM dice qué hay que cambiar antes.
+
+**Las cuentas**
+
+- El objetivo de cada equipo suma los presupuestos por el día en que se aceptan, no por el día en que se hicieron.
+- El informe no cuenta los seguimientos de fichas archivadas ni los presupuestos de contactos borrados.
+
+**La inteligencia artificial**
+
+- El asistente entiende preguntas como «¿Qué clientes están inactivos?» o «Archiva a Marta Ferrer» aunque alguien del equipo se llame igual. Antes contestaba sobre los permisos del equipo.
+- Si preguntas por alguien, esa ficha es la primera que mira, aunque tengas cientos.
+- Una propuesta ya confirmada deja de ofrecerse, en el asistente y en los informes.
+- Si la nota que prepara no cabe, te la enseña para que la recortes, en lugar de perderla.
+- Los agentes miran primero lo atrasado y lo de hoy, y dicen cuántas fichas han mirado si no han sido todas. Uno que no pueda guardar su resultado ya no se queda «En curso».
+- La revisión del correo no propone como cliente a quien es de tu equipo.
+
+**La web y otros programas**
+
+- Si alguien que ya tiene ficha escribe desde tu web solo con su teléfono, el mensaje va a su ficha. Y si pone un teléfono o una empresa distintos, se ve en el seguimiento.
+- Si llegan demasiados mensajes en una hora, a quien escribe no se le borra lo escrito.
+- Para que las tildes lleguen bien desde cualquier página, vuelve a copiar el código del formulario en tu web.
+- Con más de 100 presupuestos, Claude u otra aplicación conectada sabe que hay más y puede pedirlos.
+
+**Tus datos**
+
+- Si se va la luz mientras restauras una copia, el CRM no arranca con los datos a medias: te dice que la repitas. Antes, en el peor momento, podía arrancar vacío.
+
+**Contactos**
+
+- El historial dice con qué estado se creó cada ficha, también al importar.
+
 ## 0.1.0-beta.10
 
 Esta versión no trae nada nuevo: arregla lo que hay, sobre todo para cuando algo va mal.

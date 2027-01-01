@@ -71,14 +71,15 @@ pub fn handle(db: &Database, g: &Grant, original: &str) -> Option<Reply> {
     let live = org::live();
     let org = &live.org;
     let w = words(original);
-    let named = mentions(org, &w);
+    let named = mentions(org, &w, original);
     let role = role_in(org, &w);
     let someone = !matches!(&named, Ok(n) if n.is_empty());
     let hiring = hires(&w, role.map(|(at, _)| at));
     let turn = changes::turn(&w);
     let (deny, grant) = (has(&w, &DENY), has(&w, &GRANT));
     let climbing = climbs(&w, role.is_some());
-    let topic = about_team(&w)
+    let someone_or_change = someone || deny || grant || turn.is_some();
+    let topic = (about_team(&w) && (someone_or_change || !about_clients(&w)))
         || climbing
         || hiring
         || (turn.is_some() && someone)

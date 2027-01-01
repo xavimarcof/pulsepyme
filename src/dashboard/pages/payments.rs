@@ -282,6 +282,7 @@ fn movements(v: &Invoice, shown: bool) -> String {
             ui::date(&v.due)
         }
     );
+    s += &marked(v);
     for r in &v.receipts {
         s += &format!(
             "<div class=row><div><span>{}</span><small>{} · {}</small></div><b class=num>{}</b></div>",

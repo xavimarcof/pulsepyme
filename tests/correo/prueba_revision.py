@@ -189,11 +189,15 @@ def ajenos(b):
         e.llega("ZXI boletín", "boletin@tienda.example", "Rebajas", categoria="promocion", cabeceras={"List-Unsubscribe": "<https://tienda.example/baja>", "Precedence": "bulk"}, sincroniza=False)
         e.llega("ZXI no deseado", folder="spam", sincroniza=False)
         e.llega("ZXI enviado", HOLA, folder="sent", sincroniza=False)
+        e.llega("ZXI a sí mismo", HOLA.upper(), "Nuevo mensaje de tu web", respuesta("lead", "Pide una web"), sincroniza=False)
+        e.llega("ZXI de otro buzón", VENTAS, "Mirad esto", respuesta("lead", "Pide una web"), sincroniza=False)
+        e.llega("ZXI reenviado", login("carlos"), "Os reenvío esto", respuesta("lead", "Pide una web"), sincroniza=False)
         c.sincronizar(e.H)
         b.igual("el de una persona se lee", e.dicho("ZXI aviso"), "Revisión manual")
         time.sleep(6)
-        b.igual("ni avisos de servidores, ni robots, ni boletines, ni spam, ni lo que envía la empresa", (e.leidos(), e.esperan()), (["ZXI aviso"], []))
-        b.c("y todos están en su sitio", all(e.mensaje(x) for x in ("ZXI automático", "ZXI boletín", "ZXI no deseado", "ZXI enviado")))
+        b.igual("ni avisos de servidores, ni robots, ni boletines, ni spam, ni lo que envía la empresa, tampoco a sí misma", (e.leidos(), e.esperan()), (["ZXI aviso"], []))
+        b.c("y todos están en su sitio", all(e.mensaje(x) for x in ("ZXI automático", "ZXI boletín", "ZXI no deseado", "ZXI enviado", "ZXI a sí mismo", "ZXI de otro buzón", "ZXI reenviado")))
+        b.c("y nadie de la casa acaba con ficha", not any(e.persona(x) for x in (HOLA, VENTAS, login("carlos"))))
     finally:
         e.cierra()
 

@@ -40,13 +40,15 @@ Si el formulario no aparece, faltan los datos fiscales de vuestra empresa en **A
 
 Puedes apuntar varios cobros parciales: el saldo baja con cada uno. Si te equivocas o hay que devolver dinero, usa el movimiento «Registrar devolución o corregir cobro». Los movimientos no se borran, se compensan.
 
+Las facturas que se registraron sin preparar la ficha fiscal se pueden marcar también como cobradas cambiando su estado en «Facturación», al final de la página. Se guarda el día en que la marcas, que puede no ser el del ingreso. Para que consten el importe y el concepto, apunta el cobro.
+
 ![Los movimientos de una factura](imagenes/cobro.webp)
 
 ## Anular una factura con una rectificativa
 <!-- ruta: /crm/cobros | permiso: rectificativas.crear | palabras: rectificativa, abono, anular factura, factura mal, equivocada, devolver, corregir factura, cancelar factura, me equivoque en una factura -->
 Cuando hay que anular una factura entera, emite primero la rectificativa fuera del CRM. Después:
 
-1. Si la factura ya tiene cobros, registra antes su devolución en los movimientos.
+1. Si la factura ya tiene cobros, registra antes su devolución en los movimientos. Si solo la habías marcado como cobrada, cambia su estado a «Pendiente» en «Facturación», al final de la página.
 2. Abre la ficha fiscal de la original y despliega «Registrar una rectificativa de abono total».
 3. Escribe el motivo, el importe neto en positivo, el número y la fecha. Marca las casillas y pulsa «Registrar abono total».
 

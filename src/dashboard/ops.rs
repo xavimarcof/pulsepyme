@@ -140,6 +140,14 @@ fn payment(settings: &mut Settings, a: &Edit, c: &Contact) -> Res<()> {
         }
         .into());
     }
+    // Sin movimientos que lo digan, no quedaría en ningún sitio cuándo se cobró.
+    if changes {
+        invoice.paid_on = if state == Payment::Paid {
+            chrono::Local::now().date_naive().to_string()
+        } else {
+            String::new()
+        };
+    }
     invoice.payment = state;
     invoice.due = a.due.clone();
     Ok(())
@@ -193,6 +201,7 @@ fn invoice(settings: &mut Settings, a: &Edit, c: &Contact) -> Res<()> {
             credit: None,
             fiscal: None,
             receipts: vec![],
+            paid_on: String::new(),
             payment: Payment::Unverified,
             due: String::new(),
             reference: value.into(),

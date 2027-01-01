@@ -161,6 +161,8 @@ fn sheet(s: &Settings, (c, idx, q): (&Contact, usize, &Quote), rev: &str) -> Str
                 web::kept(money(-i.total)),
                 esc(&cr.reason)
             );
+        } else if may(FiscalOp::Credit) && i.settled() && i.receipts.is_empty() {
+            h += "<p>Consta como cobrada, sin movimientos. Para anotar un abono total, cambia antes su estado de cobro a «Pendiente» en «Facturación», al final de Facturación y cobros.</p>";
         } else if may(FiscalOp::Credit) && i.paid() != 0 {
             h += "<p>Hay cobros registrados. Para anotar un abono total, registra antes la devolución efectiva en movimientos.</p>";
         } else if may(FiscalOp::Credit) {

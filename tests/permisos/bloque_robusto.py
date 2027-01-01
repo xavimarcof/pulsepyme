@@ -105,9 +105,14 @@ def dinero(b, c, ana, n):
     fila = next(x for x in csv.splitlines() if "F-901" in x)
     b.ok("En el archivo de facturas salen su cliente, su NIF, la base y el IVA", all(x in fila for x in ("Rosa Doble", "12345678Z", "100,00", "21,00")), fila)
     b.estado("(se marca como cobrada)", mando(op="payment", key=k2, value="F-901", payment="Cobrada", due=""), 303)
+    guardada = lambda: c.estado()["dashboard"]["invoices"][k2]
+    b.igual("y se guarda el día", guardada().get("paid_on"), dia(0))
+    b.estado("(se cambia solo el vencimiento)", mando(op="payment", key=k2, value="F-901", payment="Cobrada", due=dia(9)), 303)
+    b.igual("y el día sigue", (guardada().get("paid_on"), guardada()["due"]), (dia(0), dia(9)))
     r = mando(op="undo", key=k2, value="F-901", confirm="yes")
     b.ok("Una factura cobrada no se retira de un toque", r.status == 400 and k2 in c.estado()["dashboard"]["invoices"], r.status)
     mando(op="payment", key=k2, value="F-901", payment="Pendiente", due="")
+    b.ok("Si deja de estar cobrada, el día se quita", "paid_on" not in guardada(), guardada())
     b.estado("Si no lo estaba, se corrige y entonces sí", mando(op="undo", key=k2, value="F-901", confirm="yes"), 303)
 
 

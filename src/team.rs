@@ -264,5 +264,5 @@ pub fn metrics(cs: &[Contact]) -> serde_json::Value {
             .map(|q| q.total as i128)
             .sum::<i128>()
     };
-    serde_json::json!({"fecha":today,"leads":cs.iter().filter(|c|c.stage==Stage::Lead).count(),"oportunidades":cs.iter().filter(|c|c.stage==Stage::Deal).count(),"clientes":cs.iter().filter(|c|c.stage==Stage::Client).count(),"pendiente_centimos":sum(QuoteStatus::Sent),"aceptado_centimos":sum(QuoteStatus::Accepted),"borradores":quotes().filter(|q|q.status==QuoteStatus::Draft).count(),"tareas_hasta_hoy":cs.iter().flat_map(|c|&c.tasks).filter(|t|t.pending()&&t.date<=today).count()})
+    serde_json::json!({"fecha":today,"leads":cs.iter().filter(|c|c.stage==Stage::Lead).count(),"oportunidades":cs.iter().filter(|c|c.stage==Stage::Deal).count(),"clientes":cs.iter().filter(|c|c.stage==Stage::Client).count(),"pendiente_centimos":sum(QuoteStatus::Sent),"aceptado_centimos":sum(QuoteStatus::Accepted),"borradores":quotes().filter(|q|q.status==QuoteStatus::Draft).count(),"tareas_hasta_hoy":cs.iter().filter(|c|c.stage!=Stage::Archived).flat_map(|c|&c.tasks).filter(|t|t.pending()&&t.date<=today).count()})
 }

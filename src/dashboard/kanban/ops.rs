@@ -268,7 +268,7 @@ fn sheet(p: &mut Project, f: &Edit, cols: &[String], assigns: bool) -> ResultK<S
         || !valid(&f.title, 140)
         || !valid(&f.tag, 32)
         || f.priority >= 4
-        || f.brief.chars().count() > 3000
+        || contacts::letters(&f.brief) > 3000
         || f.phase >= cols.len()
         || !date(&f.start)
         || !date(&f.due)

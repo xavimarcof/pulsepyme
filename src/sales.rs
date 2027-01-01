@@ -152,9 +152,10 @@ pub fn product(db: &Database, a: Action) -> Res<u64> {
                 return Err("Servicio inexistente".into());
             }
             let clean = |v: &str, max: usize| {
-                let v = v.trim();
+                // El navegador manda cada salto de renglón como dos letras.
+                let v = v.trim().replace("\r\n", "\n");
                 (v.chars().count() <= max && !v.chars().any(|c| c.is_control() && c != '\n'))
-                    .then(|| v.to_owned())
+                    .then_some(v)
                     .ok_or("Revisa la referencia, la categoría y la descripción")
             };
             Product {

@@ -176,8 +176,9 @@ fn billed(
         );
     }
     format!(
-        "<details><summary><span>{reference} · {amount} · {} · {state}{overdue}</span></summary>{title}{payment}{}</details>",
+        "<details><summary><span>{reference} · {amount} · {} · {state}{overdue}</span></summary>{title}{}{payment}{}</details>",
         ui::date(&inv.date),
+        marked(inv),
         undo_form(settings, c, q, inv)
     )
 }
@@ -220,6 +221,16 @@ fn payment_form(c: &Contact, q: &Quote, inv: &Invoice) -> String {
             (true, false) => "Guardar estado de cobro",
             _ => "Guardar vencimiento",
         }
+    )
+}
+/// Cuándo se marcó como cobrada, si se hizo a mano. Las marcadas antes de apuntarlo no lo dicen.
+fn marked(inv: &Invoice) -> String {
+    if !inv.settled() || inv.paid_on.is_empty() {
+        return String::new();
+    }
+    format!(
+        "<p class=muted>Marcada como cobrada el {}</p>",
+        ui::date(&inv.paid_on)
     )
 }
 /// ¿Se puede retirar todavía el registro de esta factura? No, si ya tiene algo detrás.

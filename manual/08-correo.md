@@ -94,7 +94,7 @@ Viene apagado. Para encenderlo hacen falta dos permisos, porque el contenido de 
 
 Desde ese momento, la IA lee cada correo nuevo de ese buzón, dice qué es y lo resume. Si es una consulta comercial, crea la ficha de quien escribe, si no la tenía, y deja una propuesta en **Por revisar**. No contesta, no envía y no mueve nada.
 
-No lee lo que llegó antes de encenderlo, ni los avisos automáticos, ni los boletines, ni los buzones personales. Si la IA no contesta o se acaba el límite del día, los correos entran igual y esperan su turno: en la configuración de la cuenta dice cuántos.
+No lee lo que llegó antes de encenderlo, ni los avisos automáticos, ni los boletines, ni lo que escribe alguien de tu equipo u otro de vuestros buzones, ni los buzones personales. Si la IA no contesta o se acaba el límite del día, los correos entran igual y esperan su turno: en la configuración de la cuenta dice cuántos.
 
 ## Reglas para clasificar el correo
 <!-- ruta: /crm/ajustes/correo/reglas | permiso: correo_reglas.configurar | palabras: reglas, clasificar, etiquetas, categoria automatica, filtro automatico, ordenar correo, remitente, colocar solos, carpeta -->

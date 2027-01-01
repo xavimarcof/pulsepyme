@@ -74,12 +74,29 @@ pub async fn receive(
     match take(&db, &form, &sent) {
         Ok(Outcome::Thanks) => Redirect::to(&format!("{}?gracias=1", form.path())).into_response(),
         Ok(Outcome::Wrong(why)) => blank_form(&form, &sent, why),
-        Ok(Outcome::Full) => apology(StatusCode::TOO_MANY_REQUESTS),
+        // Lo escrito vuelve con él: que no lo tenga que repetir.
+        Ok(Outcome::Full) => {
+            let mut back = blank_form(&form, &sent, &full());
+            *back.status_mut() = StatusCode::TOO_MANY_REQUESTS;
+            back
+        }
         Err(e) => {
             eprintln!("Formulario de la web: {e}");
             apology(StatusCode::INTERNAL_SERVER_ERROR)
         }
     }
+}
+/// Han llegado demasiados mensajes seguidos.
+fn full() -> String {
+    let mail = control::current().sender;
+    let other = if mail.is_empty() {
+        String::new()
+    } else {
+        format!(", o escríbenos a {mail}")
+    };
+    format!(
+        "Tu mensaje no se ha enviado: ahora mismo nos llegan demasiados. Prueba otra vez dentro de una hora{other}."
+    )
 }
 /// No se ha podido guardar: que no crea que ha llegado.
 fn apology(code: StatusCode) -> Response {
@@ -199,7 +216,7 @@ fn markup(form: &Form) -> String {
         )
     };
     format!(
-        "<form method=\"post\" action=\"{}\">\n  <label>Nombre <input name=\"nombre\" maxlength=\"80\" required></label>\n  <label>Correo (o teléfono, lo que prefieras) <input type=\"email\" name=\"correo\" maxlength=\"200\"></label>\n  <label>Teléfono <input type=\"tel\" name=\"telefono\" maxlength=\"30\"></label>\n  <label>Mensaje <textarea name=\"mensaje\" maxlength=\"{LONG}\" required></textarea></label>\n  <input name=\"dejar_vacio\" tabindex=\"-1\" autocomplete=\"off\" aria-hidden=\"true\" style=\"position:absolute;left:-9999px\">\n{accept}  <button>Enviar</button>\n</form>",
+        "<form method=\"post\" action=\"{}\" accept-charset=\"utf-8\">\n  <label>Nombre <input name=\"nombre\" maxlength=\"80\" required></label>\n  <label>Correo (o teléfono, lo que prefieras) <input type=\"email\" name=\"correo\" maxlength=\"200\"></label>\n  <label>Teléfono <input type=\"tel\" name=\"telefono\" maxlength=\"30\"></label>\n  <label>Mensaje <textarea name=\"mensaje\" maxlength=\"{LONG}\" required></textarea></label>\n  <input name=\"dejar_vacio\" tabindex=\"-1\" autocomplete=\"off\" aria-hidden=\"true\" style=\"position:absolute;left:-9999px\">\n{accept}  <button>Enviar</button>\n</form>",
         form.address()
     )
 }

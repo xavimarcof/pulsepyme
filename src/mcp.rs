@@ -14,6 +14,7 @@ mod store;
 mod tools;
 pub use pages::{edit, page};
 pub use store::KEYS;
+pub(crate) use tools::start;
 
 choices! {
     /// Lo que se puede hacer con una conexión, o con lo que ha dejado esperando.

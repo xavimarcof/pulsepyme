@@ -270,8 +270,11 @@ impl<'a> Lot<'a> {
         {
             return Err(STALE.into());
         }
-        c.history
-            .push(self.line(&format!("Ficha creada al importar «{}»", self.file)));
+        let mut said = format!("Ficha creada al importar «{}»", self.file);
+        if c.stage != Stage::Lead {
+            said += &format!(" · {}", c.stage)
+        }
+        c.history.push(self.line(&said));
         save(&mut self.contacts, id, &c)?;
         self.tmp.insert(tmp, id);
         let hash = core(&c, self.id, &self.made_deals)?;
@@ -286,9 +289,15 @@ impl<'a> Lot<'a> {
             return Err(STALE.into());
         }
         let fields = CONTACTS.patch(&mut c, set);
-        let names: Vec<&str> = fields
+        // De la fase se dice a cuál: es lo que cuenta cuándo pasó a cliente.
+        let names: Vec<String> = fields
             .iter()
-            .map(|f| records::label(Kind::Clients, &f.0))
+            .map(
+                |(k, _, now)| match (records::label(Kind::Clients, k), k.as_str()) {
+                    (label, "stage") => format!("{label} · {now}"),
+                    (label, _) => label.to_owned(),
+                },
+            )
             .collect();
         c.history
             .push(self.line(&format!("Datos actualizados: {}", names.join(", "))));
@@ -377,6 +386,7 @@ impl<'a> Lot<'a> {
         let fields = vec![("stage".into(), c.stage.to_string(), next.to_string())];
         self.changed(Entry::Contact, id, 0, Origin { row, label }, fields);
         c.stage = next;
+        c.history.push(self.line(&format!("Fase · {next}")));
     }
     fn patch_deal(
         &mut self,

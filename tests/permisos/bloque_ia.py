@@ -225,6 +225,9 @@ def ejecutar(b):
         # ── acaba la pausa ──
         if c.archivo_reloj:
             c.adelantar(fechas=6 * 3600 + 60)
+            # La noche de fin de año, esas seis horas cambian de año y la fecha ya no lo dice.
+            año = time.localtime(time.time() + 6 * 3600 + 60).tm_year
+            fecha, frase = (x.replace(f" {año} a las", " a las") for x in (fecha, frase))
             t = pagina()
             b.ok("A las seis horas se le puede volver a preguntar, aunque dijera que tardaría días, y se dice así", lista(t)[0][2] == "Por comprobar" and "La próxima petición prueba con OpenAI" in visible(seccion(t)), lista(t))
             b.contiene("…pero el aviso no se va: nada ha cambiado todavía", ana.get(CONTROL), frase)

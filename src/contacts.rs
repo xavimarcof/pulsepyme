@@ -229,3 +229,46 @@ impl Task {
         Ok(format!("seg-{:032x}", u128::from_be_bytes(bytes)))
     }
 }
+/// ¿Tiene algo atrasado o para hoy? `today`, en AAAA-MM-DD.
+pub(crate) fn due(c: &Contact, today: &str) -> bool {
+    (c.tasks.iter()).any(|t| t.pending() && t.date.as_str() <= today)
+}
+/// Las letras de un texto, contadas como las cuenta el campo en el que se escribe: el salto de renglón es una,
+/// aunque el navegador lo mande como dos.
+pub(crate) fn letters(text: &str) -> usize {
+    text.chars().filter(|c| *c != '\r').count()
+}
+/// El día en que se aceptó un presupuesto, en AAAA-MM-DD. Lo dice el historial de la ficha; si no lo dice, el de
+/// su emisión.
+pub(crate) fn accepted_on(c: &Contact, q: &Quote) -> String {
+    let event = format!(" · {} · {}", q.number, QuoteStatus::Accepted);
+    let line = c.history.iter().rev().find(|h| h.contains(&event));
+    line.and_then(|h| crate::dates::split(h)).map_or_else(
+        || q.date.clone(),
+        |(at, _)| at.format("%Y-%m-%d").to_string(),
+    )
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn un_salto_de_renglon_es_una_letra() {
+        assert_eq!((letters("año\r\nuno"), letters("año\nuno")), (7, 7));
+    }
+    #[test]
+    fn el_dia_de_la_aceptacion_lo_dice_el_historial() {
+        let q: Quote = serde_json::from_value(serde_json::json!({
+            "number": "P-0001-001", "date": "2027-01-20", "item": "Web", "qty": 1, "unit": 100, "rate": 21,
+            "tax": 21, "total": 121, "status": "Aceptado"
+        }))
+        .unwrap();
+        let mut c = Contact::default();
+        assert_eq!(accepted_on(&c, &q), "2027-01-20");
+        c.history = vec![
+            "20/01/2027 10:00 UTC · ana · P-0001-001 · Enviado".into(),
+            "03/02/2027 10:00 UTC · ana · P-0001-001 · Aceptado".into(),
+            "05/02/2027 10:00 UTC · ana · P-0001-002 · Aceptado".into(),
+        ];
+        assert_eq!(accepted_on(&c, &q), "2027-02-03");
+    }
+}
