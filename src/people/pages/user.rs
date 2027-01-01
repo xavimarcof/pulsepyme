@@ -395,9 +395,15 @@ impl Card<'_> {
             return String::new();
         }
         let mut state = String::new();
+        // Lo que dejó programado sale a su hora aunque ya no entre: se dice antes de darle de baja.
+        let waiting = match crate::mail::scheduled_by(&u.login) {
+            0 => String::new(),
+            1 => "<p><b>Tiene un correo programado, que saldrá a su hora.</b> Si no debe salir, cancélalo antes en la bandeja de salida.</p>".into(),
+            n => format!("<p><b>Tiene {n} correos programados, que saldrán a su hora.</b> Si no deben salir, cancélalos antes en la bandeja de salida.</p>"),
+        };
         if matches!(u.status, Status::Active | Status::Pending) && g.can(M::Usuarios, A::Archivar) {
             state += &format!(
-                "<details><summary>Suspender el acceso</summary><p>Deja de poder entrar en este instante: se cierran sus sesiones, se borran su contraseña y su doble factor y se revocan sus conectores y dispositivos. Sus clientes, documentos e historial no se tocan.</p>{}{to}<label><input type=checkbox required> Confirmo la suspensión</label>{}</form></details>",
+                "<details><summary>Suspender el acceso</summary><p>Deja de poder entrar en este instante: se cierran sus sesiones, se borran su contraseña y su doble factor y se revocan sus conectores y dispositivos. Sus clientes, documentos e historial no se tocan.</p>{waiting}{}{to}<label><input type=checkbox required> Confirmo la suspensión</label>{}</form></details>",
                 post("/usuarios"),
                 button(Op::Suspend, "danger", "Suspender")
             );
@@ -414,7 +420,7 @@ impl Card<'_> {
         }
         if u.status != Status::Archived && g.can(M::Usuarios, A::Archivar) {
             state += &format!(
-                "<details><summary>Archivar</summary><p>Para personas que ya no trabajan en la empresa. Desaparece de las listas y no puede entrar; su historial y sus registros se conservan.</p>{}{to}<label><input type=checkbox required> Confirmo el archivado</label>{}</form></details>",
+                "<details><summary>Archivar</summary><p>Para personas que ya no trabajan en la empresa. Desaparece de las listas y no puede entrar; su historial y sus registros se conservan.</p>{waiting}{}{to}<label><input type=checkbox required> Confirmo el archivado</label>{}</form></details>",
                 post("/usuarios"),
                 button(Op::Archive, "danger", "Archivar")
             );

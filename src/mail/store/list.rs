@@ -314,6 +314,8 @@ struct Thread {
     wait: bool,
     mine: bool,
     linked: bool,
+    /// Hay algo más que borradores.
+    real: bool,
 }
 type Threads = HashMap<u64, Thread, Fast>;
 /// Mensajes que aún tienen que encontrar algo de lo buscado en el cuerpo, con lo que ya se sabe de ellos.
@@ -343,7 +345,10 @@ impl<'a> Search<'a> {
             {
                 continue;
             }
+            // Un borrador a medias no es lo último de la conversación: sigue esperando respuesta.
+            let draft = r.folder == DRAFTS;
             let t = threads.entry(r.thread).or_insert_with(|| Thread {
+                real: !draft,
                 count: 0,
                 unread: 0,
                 att: false,
@@ -355,6 +360,12 @@ impl<'a> Search<'a> {
                 mine: false,
                 linked: false,
             });
+            if !draft && !t.real {
+                t.real = true;
+                t.latest_in = !r.is(OUTBOUND);
+                t.latest_date = r.date;
+                t.wait = awaits(r, cards, now)
+            }
             t.count += 1;
             t.unread += r.is(UNREAD) as u32;
             t.att |= r.is(ATT);

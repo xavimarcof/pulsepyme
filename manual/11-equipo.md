@@ -49,7 +49,7 @@ Todo está en su ficha, en **Equipo y permisos**:
 - **Estará fuera un tiempo:** «Suspender». Deja de poder entrar en ese instante, y a su móvil no le llegan más avisos. Al volver, pulsa «Reactivar con un enlace nuevo»: tendrá que elegir otra contraseña, vincular otra vez su aplicación y activar de nuevo los avisos.
 - **Ya no trabaja aquí:** «Archivar». Desaparece de las listas y su historial se conserva.
 
-Al suspender o archivar, pasa sus clientes y proyectos a otra persona con «Reasignar sus registros». Las personas no se borran: así se sabe siempre quién hizo cada cosa.
+Al suspender o archivar, pasa sus clientes y proyectos a otra persona con «Reasignar sus registros». Si tiene correos programados, saldrán a su hora: el CRM te lo dice antes, por si quieres cancelarlos. Las personas no se borran: así se sabe siempre quién hizo cada cosa.
 
 ## Quién puede entrar: dominios y empresas de fuera
 <!-- ruta: /crm/ajustes/equipo/dominios | permiso: seguridad.ver | palabras: dominio, dominios, quien puede entrar, quien puede acceder, solo mi empresa, limitar acceso, restringir, correo de la empresa, gente de fuera, externo, externos, gestoria, asesoria, colaborador, autonomo, proveedor, empresa externa, solo un modulo, dar acceso a alguien de fuera -->

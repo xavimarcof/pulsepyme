@@ -21,9 +21,9 @@ Con el teclado: **J** y **K** para moverte, **E** archiva, **R** responde y **/*
 
 1. **Responder** y reenviar, dentro de la misma conversación.
 2. **La ficha** de quien escribe, si su dirección coincide exactamente con la de un contacto. Si no hay ficha, desde aquí se crea un lead o se vincula a una que ya exista.
-3. **Los tres puntos** guardan el resto: asignar la conversación a alguien del equipo, cambiar la categoría, marcarla como spam…
+3. **Los tres puntos** guardan el resto: asignar la conversación a alguien del equipo que vea esa bandeja (lo que llegue después será también suyo), cambiar la categoría, marcarla como spam…
 
-En la columna de la ficha también puedes dejar una **nota interna**, que solo ve el equipo. Las categorías con borde de puntos son una sugerencia del CRM.
+En la columna de la ficha también puedes dejar una **nota interna**, que solo ve el equipo y sale al abrir la conversación. Las categorías con borde de puntos son una sugerencia del CRM.
 
 ## Escribir y enviar un correo
 <!-- ruta: /crm/buzon/redactar | permiso: correo.enviar | palabras: escribir correo, redactar, enviar correo, adjuntar, adjunto, archivo, borrador, cc, cco, copia, firma, deshacer envio, tamaño, mandar un correo, escribir a un cliente, desde el crm -->
@@ -109,7 +109,7 @@ Lo que los clientes escriben al WhatsApp de la empresa llega a **WhatsApp**, en 
 ![Una conversación de WhatsApp](imagenes/whatsapp.webp)
 
 - **Contestar:** abre la conversación, escribe y pulsa el botón de enviar. Debajo de «Mandar un archivo» puedes mandar una foto, un PDF, un documento de Office, un audio o un vídeo, de hasta 16 MB.
-- **Escribir tú primero:** en la ficha, pulsa «Escribirle por WhatsApp». Hace falta que tenga puesto el teléfono.
+- **Escribir tú primero:** en la ficha, pulsa «Escribirle por WhatsApp». Hace falta que tenga puesto el teléfono. Si lo cambias y ya hablabais en el de antes, la ficha te deja elegir.
 - **Las 24 horas:** WhatsApp deja escribir lo que quieras durante las 24 horas que siguen al último mensaje del cliente. Pasadas, o si todavía no te ha escrito, hay que empezar con una **plantilla**: un texto que Meta ha aprobado antes. Elige una, rellena los huecos y pulsa «Enviar». En cuanto conteste, vuelves a escribir con libertad.
 - **¿Le ha llegado?** Cada mensaje dice «Enviado», «Entregado» o «Leído». Si pone «No ha llegado», dice por qué y se puede repetir con «Volver a intentarlo». Si pone «No se sabe si ha llegado», pregúntale antes de repetirlo.
 

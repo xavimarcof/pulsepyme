@@ -392,11 +392,11 @@ fn projects(db: &Database) -> Res<Data> {
             ("coste_hora", 14.0),
             ("presupuesto", 16.0),
             ("id_externo", 14.0),
+            ("archivado", 10.0),
         ],
     );
     cols.push(("hechas", "Tareas completadas".into(), 12.0));
     cols.push(("origen", "Presupuesto de origen".into(), 16.0));
-    cols.push(("archivado", "Archivado".into(), 10.0));
     let s = dashboard::read(db)?;
     let cs = kanban::pool(db)?;
     let names = kanban::column_names(&s);
@@ -430,20 +430,21 @@ fn project(p: &kanban::Sheet, customer: &str, quote: Option<String>, names: &[St
             date(&p.due),
             who(&p.assigned),
             V::text(&p.tag),
+            // Una en cada renglón y con su casilla: así vuelven a entrar como estaban.
             V::text(
                 &p.tasks
                     .iter()
-                    .map(|t| t.0.as_str())
+                    .map(|(what, done)| format!("[{}] {what}", if *done { 'x' } else { ' ' }))
                     .collect::<Vec<_>>()
-                    .join("; "),
+                    .join("\n"),
             ),
             known(p.minutes != 0, V::Hours(p.minutes)),
             known(p.rate != 0, V::Money(p.rate)),
             known(p.budget != 0, V::Money(p.budget)),
             V::text(&p.ext),
+            V::Bool(p.archived),
             V::Int(p.tasks.iter().filter(|t| t.1).count() as i64),
             V::text(quote.as_deref().unwrap_or_default()),
-            V::Bool(p.archived),
         ],
     }
 }

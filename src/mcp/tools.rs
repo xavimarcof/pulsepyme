@@ -113,7 +113,7 @@ fn invoke(db: &Database, name: &str, args: Value) -> Res<Value> {
     match name{
  "listar_proyectos"|"mover_proyecto"|"agregar_tarea_proyecto"=>kanban::rpc(db,name,args),
  "ficha"=>{
- let c=contacts::find(db,args["id"].as_u64().ok_or("Indica id")?).map_err(|_|"Ficha inexistente")?;
+ let c=contacts::find(db,chat::whole(&args["id"]).ok_or("Indica el id de la ficha, un número entero")?).map_err(|_|"Ficha inexistente")?;
  Ok(json!({"id":c.id,"nombre":c.name,"empresa":c.company,"email":c.email,"telefono":c.phone,"fase":c.stage}))
  }
  "presupuestos"=>Ok(paged(all(db)?.iter().filter(|c|team::on(M::Presupuestos,A::Ver,c)).flat_map(|c|c.quotes.iter().enumerate().map(move|(i,q)|json!({"id":c.id,"index":i,"numero":q.number,"fecha":q.date,"caducidad":(!q.expires.is_empty()).then_some(&q.expires),"caducado":q.expired(),"revision_dias":q.review_days,"estado":q.status,"centimos":team::priced(M::Presupuestos,c).then_some(q.total)}))).collect(),start(&args))),
@@ -202,6 +202,7 @@ impl Caller {
         }
         let args = params
             .get("arguments")
+            .filter(|a| !a.is_null())
             .cloned()
             .unwrap_or_else(|| json!({}));
         if one_time(name)
@@ -226,9 +227,16 @@ impl Caller {
         } else if name.starts_with("equipo_") {
             equipo::call(&self.db, &self.grant, &self.label, name, &args)
         } else {
-            // El detalle de un fallo al tocar los datos no sale del CRM.
-            self.act(name, args)
-                .map_err(|_| "Revisa los datos de la operación".into())
+            let print = replies::print(&reg.keys[pos].id, name, &args);
+            if let Some(said) = print.and_then(replies::done) {
+                self.log(&mut reg, &format!("{action} · Repetida, sin efecto"))?;
+                return Ok(Some(text_result(false, &said.to_string())));
+            }
+            let done = self.act(name, args);
+            if let (Some(print), Ok(said)) = (print, &done) {
+                replies::keep(print, said)
+            }
+            done.map_err(|why| replies::told(&why))
         };
         let state = if r.is_ok() { "Correcto" } else { "Error" };
         self.log(&mut reg, &format!("{action} · {state}"))?;

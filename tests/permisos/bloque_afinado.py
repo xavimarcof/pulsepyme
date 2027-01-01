@@ -171,6 +171,27 @@ def conector(b, c, ana):
         inicio = int(re.search(r"inicio (\d+)", aviso)[1])
     b.igual("Con más de cien presupuestos, el programa conectado sabe que hay más y llega a todos", (len(todos) > 100, todos - vistos), (True, set()))
 
+    nota = lambda **d: c.usar(clave2, "nota", **dict(dict(id=2, text="Quiere carteles"), **d))
+    clave2, _ = c.clave_mcp("ana", "Otro programa", ["contacts", "create", "follow", "draft", "history"])
+    primera, segunda = nota(), nota()
+    b.ok("Una petición que el programa repite porque no le llegó la respuesta no se hace dos veces, y se le dice", primera[0] and segunda[0] and "no se ha repetido" in segunda[1].get("aviso", "") and sum("Quiere carteles" in h for h in c.ficha(2)["history"]) == 1, (primera, segunda))
+    b.ok("otra distinta, sí", nota(text="Quiere carteles grandes")[0] and "Quiere carteles grandes" in "".join(c.ficha(2)["history"]))
+    casos = {
+        "caben 1000 letras": ("nota", dict(id=1, text="a" * 1200)),
+        "ya tiene ficha": ("alta", dict(name="Marta F.", email=c.ficha(1)["email"])),
+        "Falta «text»": ("nota", dict(id=1)),
+        "Sobra «nota»": ("nota", dict(id=1, text="a", nota="b")),
+        "«id» tiene que ser un número entero": ("nota", dict(id="uno", text="a")),
+        "se escribe como": ("tarea", dict(id=1, text="Llamar", date="31/12/2026")),
+        "como 09:30": ("tarea", dict(id=1, text="Llamar", date=dia(1), tipo="Llamada", hora="9:30")),
+        "está cerrado": ("linea", dict(id=1, index=0, text="x", qty=1, price="10", rate=21)),
+        "No se entiende el importe": ("presupuesto", dict(id=1, text="x", qty=1, price="diez", rate=21)),
+        "Ficha inexistente": ("nota", dict(id=999, text="a")),
+    }
+    dichos = {k: c.usar(clave2, n, **d) for k, (n, d) in casos.items()}
+    b.igual("Si algo no vale, se le dice qué", {k: v for k, v in dichos.items() if v[0] or k not in str(v[1])}, {})
+    b.igual("Un número escrito como texto se entiende", nota(id="3", text="Con comillas")[0] and "Con comillas" in "".join(c.ficha(3)["history"]), True)
+
 
 def formulario(b):
     with Empresa(env={"CRM_ACCESS": "internet"}) as c:

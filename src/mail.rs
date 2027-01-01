@@ -214,6 +214,32 @@ fn writes(a: &Account, login: &str, groups: &[u64], preview: bool) -> bool {
         && listed(a, login, groups)
         && (!a.personal || (a.owner == login && !preview))
 }
+/// Personas que ven esta cuenta en su bandeja: a las demás no se les puede asignar un correo de ella.
+pub(crate) fn readers(a: &Account) -> Vec<(String, String)> {
+    let live = org::live();
+    let mut list = org::assignable();
+    list.retain(|(login, _)| {
+        let Some(g) = live.grant(login) else {
+            return false;
+        };
+        let role = if a.personal {
+            g.can(M::BuzonPersonal, A::Ver)
+        } else {
+            g.scope(M::Buzon, A::Ver) > perms::NONE
+        };
+        role && listed(a, login, &groups_of(&live, g.id))
+    });
+    list
+}
+/// Correos que ha dejado programados y aún no han salido.
+pub fn scheduled_by(login: &str) -> usize {
+    if !ready() {
+        return 0;
+    }
+    let outs = store().outs().unwrap_or_default();
+    let waits = |o: &&store::Out| o.author == login && o.state == store::OutState::Scheduled;
+    outs.iter().filter(waits).count()
+}
 fn groups_of(live: &org::Live, id: u64) -> Vec<u64> {
     live.org
         .groups

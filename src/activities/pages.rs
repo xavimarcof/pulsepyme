@@ -70,7 +70,7 @@ pub(crate) fn actions(id: u64, i: usize, t: &Task, reschedule: bool, cancel: boo
     );
     if reschedule {
         s += &format!(
-            "{}{key}<label class=wide>Qué hay que hacer<input name=text maxlength=1000 value='{}'></label>{}<button>Guardar cambios</button></form>",
+            "{}{key}<label class=wide>Qué hay que hacer<textarea name=text rows=2 maxlength=1000>{}</textarea></label>{}<button>Guardar cambios</button></form>",
             web::start(id, Op::Reschedule),
             esc(&t.text),
             fields(Some(t))

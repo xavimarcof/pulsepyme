@@ -194,12 +194,11 @@ fn address(a: &Account, m: &Msg, all: bool, o: &mut Out) {
         o.to = m.to.clone();
     } else {
         let body = store().body(m.id).unwrap_or_default();
-        let target = if address_ok(&body.reply_to) {
-            Addr::new("", &body.reply_to)
-        } else {
-            m.from.clone()
-        };
-        o.to = vec![target];
+        // Puede pedir que se le responda a más de una dirección.
+        o.to = address::read(&body.reply_to).0;
+        if o.to.is_empty() {
+            o.to = vec![m.from.clone()]
+        }
     }
     if all {
         let own = |x: &Addr| x.a == a.address || a.aliases.contains(&x.a);

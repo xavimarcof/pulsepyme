@@ -154,6 +154,7 @@ impl Caso {
             mapping: filas[0].iter().map(|k| Some(*k)).collect(),
             numbers: Numbers::Auto,
             dates: Dates::Auto,
+            parts: HashSet::new(),
             fixes: HashMap::new(),
             excluded: HashSet::new(),
             decisions: HashMap::new(),

@@ -71,12 +71,15 @@ impl Schedule {
             }
             0
         } else {
-            let time = NaiveTime::parse_from_str(&a.hora, "%H:%M").map_err(|_| "Hora inválida")?;
-            if a.hora != time.format("%H:%M").to_string()
-                || Local
-                    .from_local_datetime(&date.and_time(time))
-                    .single()
-                    .is_none()
+            let time = NaiveTime::parse_from_str(&a.hora, "%H:%M")
+                .map_err(|_| "Hora no válida: escríbela como 09:30")?;
+            if a.hora != time.format("%H:%M").to_string() {
+                return Err("Hora no válida: escríbela como 09:30".into());
+            }
+            if Local
+                .from_local_datetime(&date.and_time(time))
+                .single()
+                .is_none()
             {
                 return Err("Elige otra hora por el cambio horario".into());
             }

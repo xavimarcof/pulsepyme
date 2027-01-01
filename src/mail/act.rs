@@ -249,8 +249,15 @@ fn change(me: &Me, ids: &[u64], op: MailOp, arg: &str, undoable: bool) -> Vec<Ms
         MailOp::Label | MailOp::Unlabel if arg.is_empty() || arg.chars().count() > 30 => {
             return vec![];
         }
-        MailOp::Assign if !arg.is_empty() && !org::assignable().iter().any(|(l, _)| l == arg) => {
-            return vec![];
+        // A quien no ve esa bandeja no le llegaría nunca.
+        MailOp::Assign if !arg.is_empty() => {
+            allowed.retain(|m| {
+                let a = me.account(m.account);
+                a.is_some_and(|a| readers(a).iter().any(|(l, _)| l == arg))
+            });
+            if allowed.is_empty() {
+                return vec![];
+            }
         }
         _ => {}
     }

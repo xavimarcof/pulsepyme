@@ -63,6 +63,7 @@ BLOQUES = [
     ("whatsapp", "33. WhatsApp de la empresa: cada mensaje una vez, en su ficha y solo para quien la lleva", "bloque_whatsapp"),
     ("robusto", "34. Dos toques, dos pestañas, conexiones que se cortan: nada se pierde ni se repite", "bloque_robusto"),
     ("afinado", "35. Lo que ya había, afinado: firmas, textos largos, preguntas de clientes, agentes y formulario", "bloque_afinado"),
+    ("repaso", "36. Repaso de lo de cada día: pestañas viejas, Excel, proyectos entre instalaciones y WhatsApp", "bloque_repaso"),
 ]
 
 

@@ -73,7 +73,7 @@ impl Item {
         let detail = r.text("descripcion");
         let category = r.text("categoria");
         let unit = price(r);
-        let rate = r.typed("iva", true, values::percent);
+        let rate = r.percent("iva", true);
         let active = r.typed("activo", true, values::boolean).map(u8::from);
         let ext = r.id("id_externo");
         let own = r.text("id_crm");

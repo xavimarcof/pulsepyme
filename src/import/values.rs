@@ -568,6 +568,11 @@ pub fn money(c: Cell, style: Numbers) -> Result<(i64, bool), &'static str> {
 }
 /// Porcentaje entero entre 0 y 100. Acepta «21 %», «21» y la fracción «0,21».
 pub fn percent(c: Cell) -> Result<i64, &'static str> {
+    percent_of(c, false)
+}
+/// `parts`: toda la columna viene en tanto por uno, como la guarda Excel con formato de porcentaje. Entonces «1» es
+/// el 100 %.
+pub fn percent_of(c: Cell, parts: bool) -> Result<i64, &'static str> {
     if matches!(c.kind, CellKind::Error | CellKind::Date | CellKind::Bool) {
         return Err("no es un porcentaje");
     }
@@ -575,7 +580,7 @@ pub fn percent(c: Cell) -> Result<i64, &'static str> {
     let text = c.v.replace('%', "");
     let text = text.trim().replace(',', ".");
     let value: f64 = text.parse().map_err(|_| "no es un porcentaje")?;
-    let value = if !marked && value > 0.0 && value < 1.0 {
+    let value = if !marked && value > 0.0 && (value < 1.0 || parts && value == 1.0) {
         value * 100.0
     } else {
         value
@@ -826,17 +831,33 @@ pub fn date(c: Cell, order: Dates) -> Result<String, &'static str> {
     Err(BAD)
 }
 
-/// Etiquetas separadas por coma, punto y coma, barra vertical o salto de línea.
-pub fn tags(v: &str) -> Vec<String> {
-    let mut out: Vec<String> = vec![];
+/// Cuántas etiquetas caben y con cuántas letras.
+pub const TAGS: usize = 20;
+pub const TAG: usize = 40;
+/// Lo que `tags` no guarda de lo escrito: las que sobran y las demasiado largas.
+pub fn tags_lost(v: &str) -> Vec<String> {
+    let all = split_tags(v);
+    let over = |(i, t): &(usize, &str)| *i >= TAGS || t.chars().count() > TAG;
+    (all.into_iter().enumerate())
+        .filter(over)
+        .map(|(_, t)| t.to_owned())
+        .collect()
+}
+fn split_tags(v: &str) -> Vec<&str> {
+    let mut out: Vec<&str> = vec![];
     for t in v.split([',', ';', '|', '\n']) {
         let t = t.trim();
         if !t.is_empty() && !out.iter().any(|o| fold(o) == fold(t)) {
-            out.push(t.chars().take(40).collect())
+            out.push(t)
         }
     }
-    out.truncate(20);
     out
+}
+/// Etiquetas separadas por coma, punto y coma, barra vertical o salto de línea.
+pub fn tags(v: &str) -> Vec<String> {
+    (split_tags(v).into_iter().take(TAGS))
+        .map(|t| t.chars().take(TAG).collect())
+        .collect()
 }
 pub fn url(v: &str) -> Result<String, &'static str> {
     let v = v.trim();

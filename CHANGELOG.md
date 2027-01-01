@@ -2,6 +2,51 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.12
+
+Sigue sin traer nada nuevo: arregla lo de cada día, sobre todo el correo y lo que pasa cuando dos personas trabajan a la vez.
+
+**El correo**
+
+- Se puede escribir y responder a quien lleva una coma en el nombre, como «Reformas López, S.L.». Antes el CRM rellenaba la dirección y luego no la aceptaba.
+- También a direcciones con signos poco corrientes, como el apóstrofo. Y a un dominio con ñ no se le propone el de otra empresa.
+- Lo que decides para una conversación vale para lo que llegue después: a quién está asignada, de qué ficha es o que no es de ninguna.
+- Solo se asigna una conversación a quien ve esa bandeja.
+- La nota interna se ve al abrir la conversación, aunque el cliente haya contestado.
+- Un borrador a medias ya no quita al cliente de «Pendientes de respuesta».
+- El adjunto de un borrador se abre aunque su nombre lleve tildes o «€».
+- Dos correos iguales enviados seguidos ya no salen repetidos en Enviados.
+- Si te piden que respondas a dos direcciones, se responde a las dos.
+- Al buscar hasta un día se busca el día entero, también cuando cambia la hora.
+
+**WhatsApp**
+
+- Si corriges el teléfono de una ficha, se escribe al nuevo. Si ya hablabais en el de antes, la ficha lo dice y te deja elegir.
+
+**Trabajar entre varios**
+
+- Guardar una tarifa o las condiciones de un presupuesto desde una pestaña abierta hace rato ya no deshace lo que haya cambiado otra persona: te dice cómo está ahora.
+- Completar dos veces un seguimiento se apunta una sola vez.
+- Antes de suspender o archivar a alguien, el CRM dice si tiene correos programados, que saldrán a su hora.
+
+**Contactos, agenda y proyectos**
+
+- Cambiar la fecha de un mensaje que llegó de tu web no le pega los renglones, y se puede aunque sea muy largo.
+- Las etiquetas que no caben se dicen, en lugar de cortarse.
+- Un nombre largo con muchas tildes cabe si caben sus letras.
+- Al proyecto de un presupuesto se le puede poner la fecha sin tener que ponerle antes un nombre.
+- Al pasar de mes o de vista en los proyectos se sigue con lo que estabas buscando.
+
+**Importar y exportar**
+
+- Un 100 % de Excel entra como 100 %. Antes entraba como 1 %.
+- Los proyectos que exportas vuelven a entrar como estaban: con sus tareas enteras, las hechas como hechas y los archivados, archivados.
+
+**Claude y otras aplicaciones conectadas**
+
+- Una misma orden repetida en menos de un minuto no crea dos fichas, dos notas ni dos presupuestos.
+- Si una orden está mal, se dice qué dato falta, sobra o no se entiende. Antes la respuesta era siempre la misma.
+
 ## 0.1.0-beta.11
 
 Otra versión sin nada nuevo: arregla lo que hay, probado con datos y despistes corrientes.

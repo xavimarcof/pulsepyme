@@ -185,6 +185,7 @@ Todas contra proveedores simulados.
 | `tests/correo/prueba_lectura.py` | Listas, conversaciones, limpieza, adjuntos, buscador y quién ve qué |
 | `tests/correo/prueba_envio.py` | Envío único, respuestas, fallos, reinicios a mitad y la IA a petición |
 | `tests/correo/prueba_redactor.py` | Que lo escrito no se pierda |
+| `tests/correo/prueba_seguido.py` | Lo que llega después: asignación, ficha, notas, pendientes y nombres con comas |
 | `tests/correo/prueba_presupuesto.py` | Enviar un presupuesto y deshacerlo |
 | `tests/correo/prueba_rebotes.py` | Avisos de verdad y falsos |
 | `tests/correo/prueba_revision.py` | La revisión con IA |

@@ -264,7 +264,9 @@ fn web_link(url: &str) -> bool {
 /// Alta o edición: sustituye los datos de la ficha del proyecto.
 fn sheet(p: &mut Project, f: &Edit, cols: &[String], assigns: bool) -> ResultK<String> {
     let create = f.op == ProjectOp::Create;
-    if f.title.trim().is_empty()
+    // Uno que viene de un presupuesto no tiene nombre propio hasta que se le pone.
+    let unnamed = !create && p.title.is_empty();
+    if f.title.trim().is_empty() && !unnamed
         || !valid(&f.title, 140)
         || !valid(&f.tag, 32)
         || f.priority >= 4

@@ -430,17 +430,25 @@ fn unsee(db: &Database, id: u64) -> Result<(), Halt> {
         Ok(d.put(&t)?)
     })
 }
-/// La conversación con una ficha, para escribirle. Si no la hay, se empieza una vacía.
-fn begin(db: &Database, card: u64) -> Result<u64, Halt> {
+/// Los números de una ficha a los que se puede escribir.
+fn numbers(c: &Contact) -> Vec<String> {
+    let phones = [&c.phone, &c.profile.phone2];
+    phones.iter().filter_map(|p| dial(p)).collect()
+}
+/// La conversación con una ficha, para escribirle. Si no la hay, se empieza una vacía. `now`: con el número que
+/// tiene hoy, aunque ya se hablara con ella en otro.
+fn begin(db: &Database, card: u64, now: bool) -> Result<u64, Halt> {
     let c = contacts::find_on(db, card, M::Whatsapp, A::Enviar)?;
     if !may(A::Enviar, Some(&c)) {
         return Err(Halt::Denied);
     }
-    // La última que haya con ella, aunque después haya cambiado de teléfono en la ficha.
+    // La última que haya con ella. En un número que ya no es el suyo, solo si desde él ha contestado.
     let own = store::threads(db)?;
     let own = own.iter().filter(|t| t.card == card);
     let phones = [&c.phone, &c.profile.phone2];
-    let numbers: Vec<String> = phones.iter().filter_map(|p| dial(p)).collect();
+    let numbers = numbers(&c);
+    let own =
+        own.filter(|t| numbers.is_empty() || numbers.contains(&t.wa) || (!now && t.heard > 0));
     if let Some(t) = own.max_by_key(|t| (numbers.contains(&t.wa), t.last)) {
         return Ok(t.id);
     }

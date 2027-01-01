@@ -95,8 +95,18 @@ fn tasks(r: &mut Row) -> Tasks {
     if !single.is_empty() {
         tasks.push((single, done))
     }
-    for t in r.text("tareas").split([';', '\n']) {
-        let t = t.trim();
+    let many = r.text("tareas");
+    // Nuestra exportación pone una por renglón, con su casilla: ahí un punto y coma es parte de la tarea.
+    let boxes = many.starts_with("[ ] ") || many.starts_with("[x] ");
+    let marks: &[char] = if boxes { &['\n'] } else { &[';', '\n'] };
+    for t in many.split(marks) {
+        let (t, done) = match t.trim() {
+            t if !boxes => (t, false),
+            t => match t.strip_prefix("[x] ") {
+                Some(t) => (t.trim(), true),
+                None => (t.trim_start_matches("[ ]").trim(), false),
+            },
+        };
         if t.chars().count() > 160 {
             r.error(
                 "tareas",
@@ -106,7 +116,7 @@ fn tasks(r: &mut Row) -> Tasks {
                 ),
             )
         } else if !t.is_empty() {
-            tasks.push((t.to_owned(), false))
+            tasks.push((t.to_owned(), done))
         }
     }
     tasks
@@ -148,7 +158,11 @@ fn sheet(r: &mut Row, columns: &[String]) -> kanban::Sheet {
     if rate < 0 || budget < 0 {
         r.error("presupuesto", "Los costes no pueden ser negativos.".into())
     }
+    let archived = r
+        .typed("archivado", false, values::boolean)
+        .unwrap_or(false);
     kanban::Sheet {
+        archived,
         assigned,
         tag,
         priority,

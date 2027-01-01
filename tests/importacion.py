@@ -1722,7 +1722,7 @@ def proyectos_y_tareas(c):
     pro = filas(c, "proyectos")
     web = next(p for p in pro if p["Proyecto"] == "Nueva web corporativa")
     igual(web["Cliente"], "Clínica Ejemplo 1 S.L.")
-    assert web["Tareas"].count(";") >= 2, "las tres filas del proyecto se agrupan en un proyecto con tres tareas: " + web["Tareas"]
+    assert web["Tareas"].count("\n") >= 2 and all(t[:4] in ("[x] ", "[ ] ") for t in web["Tareas"].split("\n")), "las tres filas del proyecto se agrupan en un proyecto con tres tareas: " + web["Tareas"]
     igual(sum(p["Proyecto"] == "Nueva web corporativa" for p in pro), 1)
     assert len(pro) > antes
     tareas = filas(c, "tareas")

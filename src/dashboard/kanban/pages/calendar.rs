@@ -43,8 +43,9 @@ impl Month {
             "Diciembre",
         ];
         let around = |d: Option<NaiveDate>| Ok::<_, StatusCode>(d.ok_or(BAD)?.format("%Y-%m"));
+        let keep = view.keep();
         Ok(format!(
-            "<div class=kmonth><a href='{BASE}?view={}&amp;month={}' aria-label='Mes anterior'>{}</a><b>{} {}</b><a href='{BASE}?view={}&amp;month={}' aria-label='Mes siguiente'>{}</a></div>",
+            "<div class=kmonth><a href='{BASE}?view={}{keep}&amp;month={}' aria-label='Mes anterior'>{}</a><b>{} {}</b><a href='{BASE}?view={}{keep}&amp;month={}' aria-label='Mes siguiente'>{}</a></div>",
             view.view,
             around(self.first.checked_sub_days(Days::new(1)))?,
             ui::icon("chevron-left"),

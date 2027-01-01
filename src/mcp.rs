@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 pub(crate) mod consultas;
 mod equipo;
 mod pages;
+mod replies;
 mod store;
 mod tools;
 pub use pages::{edit, page};

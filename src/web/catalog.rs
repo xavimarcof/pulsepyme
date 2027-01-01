@@ -33,7 +33,7 @@ pub async fn catalog(State(db): State<Db>) -> Result<Html<String>, StatusCode> {
     if team::can(M::Catalogo, A::Crear) && !frozen {
         s += &format!(
             "<article><h2>Nuevo producto o servicio</h2>{}</article>",
-            product_form(0, "", "", "21", [""; 3])
+            product_form((0, ""), "", "", "21", [""; 3])
         );
     }
     Ok(Html(page(&(s + "</div>"))))
@@ -85,7 +85,7 @@ fn row(p: &sales::Product, frozen: bool) -> String {
         s += &format!(
             "<details><summary>Editar tarifa</summary>{}</details>",
             product_form(
-                p.id,
+                (p.id, &sales::product_print(p)),
                 &p.name,
                 &dashboard::facturas::decimal(p.unit),
                 &p.rate.to_string(),
@@ -102,7 +102,14 @@ fn row(p: &sales::Product, frozen: bool) -> String {
     }
     s
 }
-fn product_form(id: u64, name: &str, price: &str, rate: &str, extra: [&str; 3]) -> String {
+/// `seen`: la huella de la tarifa que se cambia.
+fn product_form(
+    (id, seen): (u64, &str),
+    name: &str,
+    price: &str,
+    rate: &str,
+    extra: [&str; 3],
+) -> String {
     let used = extra.iter().any(|v| !v.is_empty());
     let [reference, category, detail] = extra;
     let rest = format!(
@@ -112,7 +119,7 @@ fn product_form(id: u64, name: &str, price: &str, rate: &str, extra: [&str; 3]) 
         esc(detail)
     );
     format!(
-        "{}<input type=hidden name=product value={id}><label>Nombre<input name=text value='{}' required maxlength=160></label><label>Precio sin IVA (€)<input name=price inputmode=decimal value='{price}' required></label><label>IVA (%)<input type=number name=rate min=0 max=100 value='{rate}' required></label>{}<button>Guardar</button></form>",
+        "{}<input type=hidden name=product value={id}><input type=hidden name=seen value='{seen}'><label>Nombre<input name=text value='{}' required maxlength=160></label><label>Precio sin IVA (€)<input name=price inputmode=decimal value='{price}' required></label><label>IVA (%)<input type=number name=rate min=0 max=100 value='{rate}' required></label>{}<button>Guardar</button></form>",
         start(0, Op::Product),
         esc(name),
         ui::more(&rest, used)

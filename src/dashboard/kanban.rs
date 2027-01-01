@@ -82,6 +82,7 @@ impl Project {
             rate: d.rate,
             budget: d.budget,
             ext: d.ext,
+            archived: d.archived,
             ..Default::default()
         }
     }

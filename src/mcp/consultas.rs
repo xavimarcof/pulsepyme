@@ -28,7 +28,7 @@ pub(crate) struct Page {
 }
 impl Page {
     fn parse(args: &Value) -> Res<Self> {
-        let q: Self = serde_json::from_value(args.clone()).map_err(|_| "Filtros inválidos")?;
+        let q: Self = serde_json::from_value(args.clone()).map_err(|_| "Revisa los filtros: desde y hasta van como AAAA-MM-DD; inicio y limite son números enteros")?;
         if !matches!(q.limite, None | Some(1..=100))
             || matches!((q.desde,q.hasta),(Some(a),Some(b)) if a>b)
         {

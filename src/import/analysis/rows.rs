@@ -248,6 +248,11 @@ impl<'a> Row<'a> {
             }
         }
     }
+    pub fn percent(&mut self, key: &str, required: bool) -> Option<i64> {
+        // Lo escrito a mano en la revisión se lee como está: «1» es el 1 %.
+        let parts = self.input.parts.contains(key) && self.fix(key).is_none();
+        self.typed(key, required, |c| values::percent_of(c, parts))
+    }
     pub fn date(&mut self, key: &str, required: bool) -> String {
         let order = self.input.dates;
         if let Some((kind, v)) = self.cell(key) {

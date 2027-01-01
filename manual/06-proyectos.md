@@ -32,7 +32,7 @@ Abre el proyecto en el apartado **Proyectos** del menú. Por dentro tiene estas 
 
 1. **Plan de trabajo**: pulsa una tarea para darla por hecha. Con «Nueva tarea» añades otra, y con «Depende de» la cuelgas de una principal. La principal no se puede completar mientras le queden subtareas.
 2. **Actividad**: comentarios del equipo e historial.
-3. **Detalles**: responsable, columna, prioridad, fechas y descripción.
+3. **Detalles**: nombre, responsable, columna, prioridad, fechas y descripción. El de un presupuesto se llama como su concepto mientras no le pongas otro nombre.
 4. **Tiempo**: apunta los minutos dedicados y en qué.
 5. **Enlaces y archivos**: PDF, JPEG o PNG de hasta 5 MB, o la dirección de un documento.
 

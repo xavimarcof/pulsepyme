@@ -5,6 +5,9 @@ use super::store::{Addr, fold};
 /// Más destinatarios de los que caben en un campo.
 const MOST: usize = 50;
 
+/// Signos que pueden ir antes de la arroba.
+const SIGNS: &[u8] = b"._+-!#$%&'*/=?^`{|}~";
+
 /// ¿Es una dirección completa? La misma regla para las que se escriben, las que se guardan y las que se leen.
 pub fn address_ok(s: &str) -> bool {
     let Some((name, domain)) = s.split_once('@') else {
@@ -17,7 +20,7 @@ pub fn address_ok(s: &str) -> bool {
         && !name.contains("..")
         && name
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"._+-".contains(&b))
+            .all(|b| b.is_ascii_alphanumeric() || SIGNS.contains(&b))
         && domain.contains('.')
         && domain.split('.').all(|label| {
             (1..=63).contains(&label.len())
@@ -41,14 +44,14 @@ pub struct Slip {
 /// Destinatarios escritos a mano: «Ana <ana@x.es>, b@y.es; c@z.es». Devuelve los que valen y los que no.
 pub fn read(s: &str) -> (Vec<Addr>, Vec<Slip>) {
     let (mut out, mut bad): (Vec<Addr>, Vec<Slip>) = (vec![], vec![]);
-    let mut parts = s
-        .split([',', ';', '\n'])
+    let mut parts = split(s)
+        .into_iter()
         .map(str::trim)
         .filter(|p| !p.is_empty())
         .peekable();
     while let Some(part) = parts.next() {
         let (name, raw) = match (part.rfind('<'), part.rfind('>')) {
-            (Some(a), Some(b)) if a < b => (part[..a].trim(), part[a + 1..b].trim()),
+            (Some(a), Some(b)) if a < b => (bare(&part[..a]), part[a + 1..b].trim()),
             _ => ("", part),
         };
         let addr = raw.to_ascii_lowercase();
@@ -93,24 +96,70 @@ pub fn read(s: &str) -> (Vec<Addr>, Vec<Slip>) {
     }
     (out, bad)
 }
+/// El nombre, sin las comillas que lo envuelven.
+fn bare(name: &str) -> &str {
+    let name = name.trim();
+    let inner = name.strip_prefix('"').and_then(|n| n.strip_suffix('"'));
+    inner.unwrap_or(name).trim()
+}
 /// Parece el final de un dominio: «com», «es».
 fn ending(s: &str) -> bool {
     (2..=4).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphabetic())
+}
+/// El primer signo que no puede ir ahí.
+fn odd(part: &str, signs: &[u8]) -> Option<char> {
+    part.chars()
+        .find(|c| !(c.is_ascii_alphanumeric() || c.is_ascii() && signs.contains(&(*c as u8))))
+}
+/// Una lista de direcciones tal como se escribe a mano: el nombre que lleva signos va entre comillas.
+pub fn show(list: &[Addr]) -> String {
+    let one = |a: &Addr| {
+        let name: String = a.n.chars().filter(|c| !"\"\\\n\r".contains(*c)).collect();
+        let name = name.trim();
+        if name.is_empty() {
+            a.a.clone()
+        } else if name.contains([',', ';', '<', '>', '@']) {
+            format!("\"{name}\" <{}>", a.a)
+        } else {
+            format!("{name} <{}>", a.a)
+        }
+    };
+    list.iter().map(one).collect::<Vec<_>>().join(", ")
+}
+/// Separa lo escrito por comas, puntos y comas y renglones, menos dentro de un nombre entre comillas.
+fn split(s: &str) -> Vec<&str> {
+    let (mut out, mut from, mut inside) = (vec![], 0, false);
+    for (i, c) in s.char_indices() {
+        match c {
+            // Abren un nombre si empiezan el trozo y se cierran antes de acabar el renglón.
+            '"' if !inside => {
+                let rest = s[i + 1..].lines().next().unwrap_or_default();
+                inside = s[from..i].trim().is_empty() && rest.contains('"')
+            }
+            '"' => inside = false,
+            ',' | ';' | '\n' if !inside => {
+                out.push(&s[from..i]);
+                from = i + 1
+            }
+            _ => {}
+        }
+    }
+    out.push(&s[from..]);
+    out
 }
 /// Qué le pasa a una dirección que no vale.
 pub fn flaw(raw: &str) -> String {
     let s = raw.trim();
     let mut halves = s.split('@');
     let (name, domain) = (halves.next().unwrap_or_default(), halves.next());
-    let odd = |c: &char| !(c.is_ascii_alphanumeric() || "._+-@".contains(*c));
     let said = match domain {
         None => "Falta la @",
         Some(_) if halves.next().is_some() => "Hay más de una @",
         Some(_) if name.is_empty() => "Falta el nombre antes de la @",
         Some("") => "Falta el dominio después de la @",
         _ if s.contains(char::is_whitespace) => "Sobra un espacio",
-        _ if s.chars().any(|c| odd(&c)) => {
-            let c = s.chars().find(odd).unwrap_or_default();
+        Some(d) if odd(name, SIGNS).or(odd(d, b".-")).is_some() => {
+            let c = odd(name, SIGNS).or(odd(d, b".-")).unwrap_or_default();
             return format!("«{}» no puede ir en una dirección", c.escape_debug());
         }
         Some(d) if s.contains("..") || d.starts_with('.') || d.ends_with('.') => {
@@ -212,6 +261,10 @@ fn near(a: &str, b: &str) -> bool {
 fn mend(addr: &str) -> Option<String> {
     let tight: String = addr.split_whitespace().collect();
     let plain = fold(tight.trim_matches(|c: char| ".,:'\"()[]<>".contains(c)));
+    // «info@muñoz.es» y «info@munoz.es» son de dos dueños: ahí no se propone nada.
+    if tight.split_once('@').is_some_and(|(_, d)| !d.is_ascii()) {
+        return None;
+    }
     let mut good = plain.clone();
     if let Some((name, domain)) = plain.split_once('@') {
         // «pepe@gmail» o «pepe@gmial»
@@ -287,8 +340,49 @@ mod tests {
         for raw in ["esto no es una dirección", "pepe@", "pepe@empresa", "@x.es"] {
             assert_eq!(read(raw).1[0].good, None, "{raw}");
         }
+        // Otro dominio es otra empresa.
+        assert_eq!(read("info@muñoz.example").1[0].good, None);
         // Lo que sigue a una coma y no es un final de dominio es otra dirección.
         assert_eq!(read("pepe@empresa, luis@y.es").0.len(), 1);
+    }
+    #[test]
+    fn un_nombre_con_comas_va_entre_comillas_y_vuelve_entero() {
+        for name in [
+            "Reformas López, S.L.",
+            "Pérez, Juan",
+            "A; B <C>",
+            "Ana",
+            "yo@casa",
+        ] {
+            let list = [Addr::new(name, "a@x.es"), Addr::new("", "b@y.es")];
+            let (ok, bad) = read(&show(&list));
+            assert!(bad.is_empty(), "{name}: {bad:?}");
+            assert_eq!(ok.len(), 2);
+            assert_eq!((ok[0].n.as_str(), ok[0].a.as_str()), (name, "a@x.es"));
+        }
+        // Unas comillas sueltas no se comen al siguiente.
+        assert_eq!(read("\"Ana <a@x.es>, b@y.es").0.len(), 2);
+    }
+    #[test]
+    fn se_puede_escribir_a_direcciones_con_signos() {
+        for a in [
+            "d'angelo@x.es",
+            "info&ventas@x.es",
+            "a=b@x.es",
+            "o'hara+1@x.es",
+        ] {
+            assert!(address_ok(a) && read(a).1.is_empty(), "{a}");
+        }
+        for a in [
+            "a b@x.es",
+            "a,b@x.es",
+            "a\"b@x.es",
+            "a<b@x.es",
+            "a@x'y.es",
+            "a(b)@x.es",
+        ] {
+            assert!(!address_ok(a), "{a}");
+        }
     }
     #[test]
     fn se_cambia_solo_la_que_se_pide() {

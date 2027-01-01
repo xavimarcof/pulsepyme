@@ -82,7 +82,7 @@ impl Terms {
             name,
             amount,
             status: r.choice("estado", deal_state, "Abierta, Ganada o Perdida"),
-            prob: r.typed("probabilidad", false, values::percent).unwrap_or(0),
+            prob: r.percent("probabilidad", false).unwrap_or(0),
             close: r.date("cierre", false),
             owner: r.user("responsable"),
             notes: r.text("observaciones"),

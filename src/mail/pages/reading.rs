@@ -29,6 +29,7 @@ pub(super) async fn reading(db: &Db, me: &Me, ask: &Ask, prefs: &Prefs, id: u64)
             items += &notices(&same, m.about == x.about, show)
         }
     }
+    items = notes(me, thread.iter().filter(|x| x.id != m.id)) + &items;
     let brief = bounce::brief(me, &m, true);
     // Junto a un aviso se ve la ficha de a quien se escribió, no la del servidor.
     let subject = me.msg(m.about).filter(|_| brief.is_some());
@@ -62,6 +63,23 @@ pub(super) async fn reading(db: &Db, me: &Me, ask: &Ask, prefs: &Prefs, id: u64)
             .map(|l| format!("<option value='{}'>", esc(l)))
             .collect::<String>(),
     ))
+}
+/// Las notas internas de los demás mensajes de la conversación, que están plegados: se apuntan para toda ella.
+fn notes<'a>(me: &Me, rest: impl Iterator<Item = &'a Msg>) -> String {
+    rest.filter(|x| me.may(Do::Read, x))
+        .flat_map(|x| store().body(x.id).unwrap_or_default().notes)
+        .map(|n| note_line(&n))
+        .collect()
+}
+fn note_line(n: &str) -> String {
+    format!(
+        "<p class=minote>{}<span>{}</span></p>",
+        ui::icon("sticky-note"),
+        crate::dates::split(n).map_or_else(
+            || esc(n),
+            |(at, rest)| format!("{} · {}", crate::dates::moment(at), esc(rest))
+        )
+    )
 }
 fn subject_of(title: &str) -> String {
     match title.trim() {
@@ -296,14 +314,7 @@ pub(super) fn item_body(
         )
     }
     for n in &body.notes {
-        out += &format!(
-            "<p class=minote>{}<span>{}</span></p>",
-            ui::icon("sticky-note"),
-            crate::dates::split(n).map_or_else(
-                || esc(n),
-                |(at, rest)| format!("{} · {}", crate::dates::moment(at), esc(rest))
-            )
-        );
+        out += &note_line(n);
     }
     out
 }

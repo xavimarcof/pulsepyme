@@ -216,8 +216,9 @@ impl Card<'_> {
         let edit = self.may(M::Seguimientos, A::Editar);
         let complete = if edit {
             format!(
-                "{}<button class=sm name=index value={i}>{}Completar</button></form>",
+                "{}<input type=hidden name=reference value='{}'><button class=sm name=index value={i}>{}Completar</button></form>",
                 start(id, Op::Done),
+                esc(&t.uid),
                 ui::icon("check")
             )
         } else {

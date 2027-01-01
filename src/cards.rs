@@ -108,8 +108,13 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
         authorize(&a, &c)?;
         let long = matches!(a.op, Op::Contract | Op::Mail);
         let most = if long { 16000 } else { 1000 };
+        // Lo que ya decía un seguimiento no se vuelve a medir: uno que llega de la web puede ser más largo.
+        let kept = a.op == Op::Reschedule
+            && c.tasks
+                .iter()
+                .any(|t| t.uid == a.reference && same_text(&t.text, &a.text));
         // Se cuentan letras, como en la pantalla: con octetos, una tilde valdría por dos.
-        if contacts::letters(a.text.trim()) > most {
+        if !kept && contacts::letters(a.text.trim()) > most {
             return Err(format!("El texto es demasiado largo: caben {most} letras"));
         }
         let now = Utc::now();
@@ -119,7 +124,7 @@ pub(crate) fn change(db: &Database, a: Action) -> Res<u64> {
         // Guardar lo que ya había no es un cambio: ni se escribe ni se anota.
         if matches!(
             a.op,
-            Op::Assign | Op::Stage | Op::Share | Op::Edit | Op::Profile
+            Op::Assign | Op::Stage | Op::Share | Op::Edit | Op::Profile | Op::Done
         ) && serde_json::to_string(&c).map_err(err)? == before
         {
             return Ok(c.id);
@@ -366,9 +371,9 @@ fn identity(t: &Table, c: &mut Contact, a: &Action) -> Res<String> {
     };
     let [name, company, phone] = [name, company, phone].map(|v| v.trim().to_owned());
     if name.is_empty()
-        || name.len() > 160
-        || phone.len() > 60
-        || company.len() > 160
+        || contacts::letters(&name) > 160
+        || contacts::letters(&phone) > 60
+        || contacts::letters(&company) > 160
         || email.len() > 255
         || (!email.is_empty() && !email.contains('@'))
     {
@@ -524,7 +529,7 @@ pub(crate) fn day(text: &str) -> Res<NaiveDate> {
     NaiveDate::parse_from_str(text, "%Y-%m-%d")
         .ok()
         .filter(|d| (1900..=2100).contains(&d.year()))
-        .ok_or_else(|| "Fecha inválida: revisa el año".into())
+        .ok_or_else(|| "Revisa la fecha: se escribe como 2027-01-31".into())
 }
 /// Alguien que escribe desde la web de la empresa.
 #[derive(Default)]
@@ -710,8 +715,8 @@ fn reschedule(c: &mut Contact, a: &Action) -> Res<String> {
     t.date = date.to_string();
     // Un conector no lo manda: entonces dice lo que decía.
     let text = a.text.trim();
-    if !text.is_empty() {
-        t.text = text.into()
+    if !text.is_empty() && !same_text(text, &t.text) {
+        t.text = text.replace("\r\n", "\n")
     }
     let now = t.when();
     Ok(match (t.text == said, now == before) {
@@ -720,8 +725,17 @@ fn reschedule(c: &mut Contact, a: &Action) -> Res<String> {
         (false, false) => format!("Reprogramada · {said} → {} · {before} → {now}", t.text),
     })
 }
+/// ¿Dicen lo mismo, aunque el navegador haya quitado o cambiado los renglones?
+fn same_text(a: &str, b: &str) -> bool {
+    let bare = |v: &str| v.trim().replace(['\r', '\n'], "");
+    bare(a) == bare(b)
+}
 fn done(c: &mut Contact, a: &Action) -> Res<String> {
     let t = c.tasks.get_mut(a.index).ok_or("Tarea inexistente")?;
+    // En una pantalla vieja, su puesto puede ser ahora de otro.
+    if !a.reference.is_empty() && a.reference != t.uid {
+        return Err("Actualiza la ficha para revisar la actividad".into());
+    }
     if t.cancelled {
         return Err("Actividad cancelada".into());
     }

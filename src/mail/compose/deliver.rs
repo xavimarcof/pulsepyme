@@ -312,8 +312,8 @@ fn sent_copy(
     }
 }
 /// Une las copias provisionales de Enviados con las que trae la sincronización (proveedores
-/// que no devuelven identificador al enviar). Empareja por asunto, primer destinatario y
-/// una ventana de quince minutos; si hay duda, no une.
+/// que no devuelven identificador al enviar). Empareja por su Message-ID y, si el proveedor lo ha
+/// cambiado, por asunto, primer destinatario y una ventana de quince minutos; si hay duda, no une.
 pub fn reconcile(account: u64) {
     let mut locals: Vec<Msg> = vec![];
     let mut sent: Vec<u64> = vec![];
@@ -333,11 +333,23 @@ pub fn reconcile(account: u64) {
             locals.push(m.clone())
         }
     }
+    // Dos correos iguales seguidos solo se distinguen por su identificador: primero, los que lo conservan.
+    let mut used: Vec<u64> = vec![];
+    locals.retain(|l| {
+        let same = |m: &&Msg| !m.pid.starts_with("local:") && !l.mid.is_empty() && m.mid == l.mid;
+        let Some(real) = all.iter().find(same) else {
+            return true;
+        };
+        used.push(real.id);
+        let _ = store().absorb(real.id, l.id);
+        false
+    });
     for l in locals {
         let twins: Vec<&Msg> = all
             .iter()
             .filter(|m| {
                 !m.pid.starts_with("local:")
+                    && !used.contains(&m.id)
                     && m.subject.trim() == l.subject.trim()
                     && m.to.first().map(|a| &a.a) == l.to.first().map(|a| &a.a)
                     && (m.date - l.date).abs() <= 900

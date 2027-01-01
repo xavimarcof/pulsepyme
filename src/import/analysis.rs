@@ -133,6 +133,8 @@ pub struct Input {
     pub mapping: Vec<Option<&'static str>>,
     pub numbers: Numbers,
     pub dates: Dates,
+    /// Columnas con los porcentajes en tanto por uno: ahí, «1» es el 100 %.
+    pub parts: HashSet<&'static str>,
     pub fixes: HashMap<(u32, String), String>,
     pub excluded: HashSet<u32>,
     pub decisions: HashMap<u32, Action>,

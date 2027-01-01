@@ -200,9 +200,10 @@ fn totals(q: &Quote) -> String {
 /// Añadir un concepto y cambiar las condiciones de un borrador.
 fn edit(db: &Database, q: &Quote, id: u64, idx: usize) -> Result<String, StatusCode> {
     Ok(format!(
-        "<div class=cols><article><h2>Añadir concepto</h2>{}</article><article><h2>Condiciones y validez</h2>{}<input type=hidden name=index value={idx}><label>Válido hasta<input type=date name=expires min='{}' value='{}'></label><label>Revisar tras el envío (días)<input type=number name=review_days min=1 max=365 required value={}></label><textarea class=wide aria-label='Condiciones y validez' maxlength=1000 name=text rows=4>{}</textarea><button>Guardar condiciones</button></form></article></div>",
+        "<div class=cols><article><h2>Añadir concepto</h2>{}</article><article><h2>Condiciones y validez</h2>{}<input type=hidden name=index value={idx}><input type=hidden name=seen value={}><label>Válido hasta<input type=date name=expires min='{}' value='{}'></label><label>Revisar tras el envío (días)<input type=number name=review_days min=1 max=365 required value={}></label><textarea class=wide aria-label='Condiciones y validez' maxlength=1000 name=text rows=4>{}</textarea><button>Guardar condiciones</button></form></article></div>",
         line_form(db, id, Some(idx))?,
         start(id, Op::Terms),
+        sales::terms_print(q),
         esc(&q.date),
         esc(&q.expires),
         q.review_days,

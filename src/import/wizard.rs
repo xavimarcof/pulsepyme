@@ -323,6 +323,40 @@ async fn read(job: worker::Job) -> worker::Meta {
     .await
     .unwrap_or_else(|_| Trouble::Internal.into())
 }
+/// Las columnas de porcentaje que vienen en tanto por uno: con alguna fracción, o con números de Excel, y sin nada
+/// mayor que uno.
+fn parts(input: &Input) -> HashSet<&'static str> {
+    let cols: Vec<(usize, &'static str)> = (input.mapping.iter().enumerate())
+        .filter_map(|(i, key)| key.map(|k| (i, k)))
+        .filter(|(_, k)| fields::field(input.kind, k).is_some_and(|f| f.ty == Ty::Percent))
+        .collect();
+    let (mut hint, mut whole) = (HashSet::new(), HashSet::new());
+    let file = (!cols.is_empty()).then(|| std::fs::File::open(&input.rows).ok());
+    let Some(Some(file)) = file else {
+        return hint;
+    };
+    for line in BufReader::new(file)
+        .lines()
+        .skip(input.header_row + 1)
+        .map_while(Result::ok)
+    {
+        let Ok(cells) = serde_json::from_str::<Vec<String>>(&line) else {
+            continue;
+        };
+        for (i, key) in &cols {
+            let Some(c) = cells.get(*i).map(|c| Cell::raw(c)) else {
+                continue;
+            };
+            match c.v.trim().replace(',', ".").parse::<f64>() {
+                Ok(v) if v > 1.0 => whole.insert(*key),
+                Ok(v) if v > 0.0 && (v < 1.0 || c.kind == CellKind::Number) => hint.insert(*key),
+                _ => false,
+            };
+        }
+    }
+    hint.retain(|k| !whole.contains(k));
+    hint
+}
 /// Con formato automático, deduce del archivo entero el orden de las fechas y el estilo numérico.
 fn styles(input: &Input) -> (Numbers, Dates) {
     let mut numbers = input.numbers;
@@ -443,6 +477,7 @@ fn launch(db: &Db, d: &mut Draft) {
         mapping: d.mapping.clone(),
         numbers: d.numbers,
         dates: d.dates,
+        parts: Default::default(),
         fixes: d.fixes.clone(),
         excluded: d.excluded.clone(),
         decisions: d.decisions.clone(),
@@ -465,6 +500,7 @@ fn launch(db: &Db, d: &mut Draft) {
         let (numbers, dates) = styles(&input);
         input.numbers = numbers;
         input.dates = dates;
+        input.parts = parts(&input);
         let check = || analysis::run(&db, &input, &p);
         let result = match who {
             Some(who) => team::USER.sync_scope(who, check),

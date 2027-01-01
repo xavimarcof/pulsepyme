@@ -42,6 +42,14 @@ pub fn profile(a: &Action, old: &Profile) -> Res<Profile> {
     if notes.chars().count() > 4000 {
         return Err("Observaciones: el texto es demasiado largo (máximo 4000 caracteres).".into());
     }
+    if let Some(t) = values::tags_lost(&a.tags).first() {
+        return Err(format!(
+            "Etiquetas: caben {} de {} letras como mucho, y sobra «{}».",
+            values::TAGS,
+            values::TAG,
+            t.chars().take(60).collect::<String>()
+        ));
+    }
     Ok(Profile {
         tax,
         address: short(&a.address, 200, "Dirección")?,

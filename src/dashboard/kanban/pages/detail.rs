@@ -15,12 +15,13 @@ fn form(key: &str, p: &Project, op: ProjectOp) -> String {
         p.log.len()
     )
 }
-/// `clients`: en uno nuevo, el campo para elegir cliente. `assigns`: si la persona puede elegir quién lo lleva.
+/// `clients`: en uno nuevo, el campo para elegir cliente. `shown`: cómo se llama el que no tiene nombre propio. `assigns`: si la persona puede elegir quién lo lleva.
 pub(super) fn editor(
     key: &str,
     p: &Project,
     cols: &[String],
     clients: &str,
+    shown: &str,
     assigns: bool,
 ) -> String {
     let new = key.is_empty();
@@ -31,8 +32,15 @@ pub(super) fn editor(
     };
     let mut out = form(key, p, op);
     out += &format!(
-        "<label class=wide>Nombre del proyecto<input required name=title maxlength=140 value='{}' placeholder='Ej. Rediseño de tienda online'></label>",
-        esc(&p.title)
+        "<label class=wide>Nombre del proyecto<input {} name=title maxlength=140 value='{}' placeholder='{}'></label>",
+        // El de un presupuesto se llama como su concepto mientras no se le ponga otro nombre.
+        if shown.is_empty() { "required" } else { "" },
+        esc(&p.title),
+        if shown.is_empty() {
+            "Ej. Rediseño de tienda online".into()
+        } else {
+            esc(shown)
+        }
     );
     if new {
         out += clients
@@ -103,7 +111,8 @@ pub(super) fn detail(r: &Item, cols: &[String]) -> String {
     h += &activity(r, edits);
     h += "</section><section><article><h2>Detalles</h2>";
     h += &if edits {
-        editor(r.key, r.p, cols, "", r.reach(A::Asignar))
+        let shown = if r.p.title.is_empty() { r.title } else { "" };
+        editor(r.key, r.p, cols, "", shown, r.reach(A::Asignar))
     } else {
         facts(r, cols)
     };

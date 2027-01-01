@@ -106,7 +106,7 @@ pub(crate) fn call(db: &Database, name: &str, mut args: Value) -> Res<Value> {
     if args.is_null() {
         args = json!({})
     }
-    check(name, &args)?;
+    check(name, &mut args)?;
     match name {
         "reprogramar_seguimiento" | "cancelar_seguimiento" => follow_up(db, name, &args),
         "informe" => report(db),
@@ -121,21 +121,36 @@ pub(crate) fn call(db: &Database, name: &str, mut args: Value) -> Res<Value> {
         _ => write(db, name, args),
     }
 }
-/// Los parámetros tienen que ser los del esquema publicado: ni faltar los obligatorios ni sobrar.
-fn check(name: &str, args: &Value) -> Res<()> {
+/// Los parámetros tienen que ser los del esquema publicado: ni faltar los obligatorios ni sobrar. Un número
+/// escrito como texto, o al revés, se entiende.
+fn check(name: &str, args: &mut Value) -> Res<()> {
     let spec = tools()
         .into_iter()
         .find(|t| t["name"] == name)
         .ok_or("Herramienta desconocida")?;
     let schema = &spec["inputSchema"];
-    let fields = args.as_object().ok_or("Se esperaba un objeto")?;
+    let fields = args.as_object_mut().ok_or("Se esperaba un objeto")?;
+    fields.retain(|_, v| !v.is_null());
     let required = schema["required"].as_array().ok_or("Esquema inválido")?;
-    if required
-        .iter()
-        .any(|k| k.as_str().is_none_or(|key| !fields.contains_key(key)))
-        || fields.keys().any(|k| schema["properties"].get(k).is_none())
-    {
-        return Err("Revisa los parámetros".into());
+    let needed = required.iter().filter_map(Value::as_str);
+    if let Some(k) = needed.into_iter().find(|k| !fields.contains_key(*k)) {
+        return Err(format!("Falta «{k}»"));
+    }
+    for (k, v) in fields {
+        let kind = &schema["properties"][k.as_str()]["type"];
+        match (kind.as_str(), &v) {
+            (None, _) => return Err(format!("Sobra «{k}»")),
+            (Some("integer"), _) => {
+                let n = chat::whole(v)
+                    .ok_or_else(|| format!("«{k}» tiene que ser un número entero, sin signo"))?;
+                *v = json!(n)
+            }
+            (Some("string"), Value::Number(n)) => *v = json!(n.to_string()),
+            (Some("string"), v) if !v.is_string() => {
+                return Err(format!("«{k}» tiene que ser un texto"));
+            }
+            _ => {}
+        }
     }
     Ok(())
 }

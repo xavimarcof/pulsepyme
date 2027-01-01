@@ -20,6 +20,16 @@ pub struct View {
     p: usize,
     ver: String,
 }
+impl View {
+    /// Lo que se está buscando, para los enlaces a otro mes o a otra vista.
+    pub(super) fn keep(&self) -> String {
+        [("q", &self.q), ("filter", &self.filter)]
+            .iter()
+            .filter(|(_, v)| !v.is_empty())
+            .map(|(k, v)| format!("&amp;{k}={}", web::urlencode(v)))
+            .collect()
+    }
+}
 /// Cada vista es un módulo.
 fn allowed(view: &str) -> bool {
     match view {
@@ -52,6 +62,7 @@ pub async fn projects(State(db): State<Db>, Query(mut view): Query<View>) -> Ans
                 &empty,
                 &cols,
                 &clients,
+                "",
                 team::can(M::Proyectos, A::Asignar)
             )
         )));
@@ -165,7 +176,8 @@ impl Board<'_> {
                 continue;
             }
             h += &format!(
-                "<a href='{BASE}?view={k}' {}>{}{n}</a>",
+                "<a href='{BASE}?view={k}{}' {}>{}{n}</a>",
+                self.view.keep(),
                 if self.view.view == k {
                     "aria-current=page"
                 } else {

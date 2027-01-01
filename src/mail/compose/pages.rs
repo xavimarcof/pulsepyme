@@ -205,7 +205,7 @@ fn forwarded(signature: &str, m: &Msg) -> String {
         cited_sender(m),
         when_full(m.date),
         esc(&m.subject),
-        esc(&show_addrs(&m.to)),
+        esc(&address::show(&m.to)),
         quoted(m)
     )
 }
@@ -217,18 +217,6 @@ fn answered(signature: &str, m: &Msg) -> String {
         cited_sender(m),
         quoted(m)
     )
-}
-fn show_addrs(list: &[Addr]) -> String {
-    list.iter()
-        .map(|a| {
-            if a.n.is_empty() {
-                a.a.clone()
-            } else {
-                format!("{} <{}>", a.n, a.a)
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
 }
 /// Texto de un aviso, escrito para una dirección.
 fn quote(text: &str) -> String {
@@ -429,7 +417,7 @@ fn preview(me: &Me, o: &Out) -> Html<String> {
 fn written(o: &Out, i: usize) -> String {
     match o.typed.get(i).filter(|t| !t.is_empty()) {
         Some(t) => t.clone(),
-        None => show_addrs([&o.to, &o.cc, &o.bcc][i]),
+        None => address::show([&o.to, &o.cc, &o.bcc][i]),
     }
 }
 /// Sube un adjunto al borrador.
@@ -506,10 +494,7 @@ pub async fn attachment(State(db): State<Db>, Path((id, i)): Path<(u64, usize)>)
             ("content-type", "application/octet-stream".to_owned()),
             (
                 "content-disposition",
-                format!(
-                    "attachment; filename=\"{}\"",
-                    files::safe_name(&a.name).replace('"', "")
-                ),
+                files::disposition("attachment", &a.name),
             ),
             ("x-content-type-options", "nosniff".to_owned()),
         ],

@@ -38,14 +38,15 @@ def ejecutar(b):
             entrega(c, HOLA, asunto, de)
         c.sincronizar(cuentas[HOLA])
         ids = {k: busca(c, cuentas[HOLA], asunto)[0]["id"] for k, (asunto, _) in correos.items()}
-        accion(c, "asignar", [ids["asignado"]], persona=login("carlos"))
+        b.igual("No se asigna a quien no ve ese buzón", accion(c, "asignar", [ids["asignado"]], persona=login("carlos"))[1].get("n"), 0)
         rol_corto(c)
+        b.igual("y a quien ya lo ve, sí", accion(c, "asignar", [ids["asignado"]], persona=login("carlos"))[1].get("n"), 1)
         carlos, dato = c.como("carlos"), lambda k: c.mensaje(correos[k][0])
         b.ok("Preparación: Carlos ve los cuatro correos, y dos son suyos", all(pide(c, "GET", f"/buzon/m/{i}?parcial=2", who="carlos").status == 200 for i in ids.values()) and [dato(k).get("contact") for k in ids] == [1, 2, None, None], {k: dato(k) for k in ids})
 
         # ── la bandeja ──
         bandeja = [("destacar", {}), ("nodestacar", {}), ("leido", {}), ("noleido", {}), ("categoria", dict(cat="factura")), ("etiquetar", dict(etiqueta="obra")), ("quitar", dict(quitar="obra")),
-                   ("asignar", dict(persona=login("oscar"))), ("asignar", dict(persona="")), ("archivar", {}), ("recuperar", {}), ("papelera", {}), ("recuperar", {}), ("spam", {}), ("recuperar", {})]
+                   ("asignar", dict(persona=login("ana"))), ("asignar", dict(persona="")), ("archivar", {}), ("recuperar", {}), ("papelera", {}), ("recuperar", {}), ("spam", {}), ("recuperar", {})]
         b.igual("Todas las acciones de la bandeja están clasificadas", sorted(set(enum[0]) ^ ({x for x, _ in bandeja} | set(APARTE))), [])
         coladas, rotas = [], []
         for op, extra in bandeja:

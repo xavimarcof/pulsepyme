@@ -205,7 +205,11 @@ fn assign(me: &Me, m: &Msg) -> String {
     if !me.may(Do::Assign, m) {
         return String::new();
     }
-    let people: String = org::assignable()
+    let mut people = me.account(m.account).map(readers).unwrap_or_default();
+    if !m.assigned.is_empty() && !people.iter().any(|(l, _)| *l == m.assigned) {
+        people.push((m.assigned.clone(), org::name_of(&m.assigned)))
+    }
+    let people: String = people
         .iter()
         .map(|(login, name)| {
             format!(

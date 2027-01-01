@@ -1099,7 +1099,7 @@ static DEALS: [Field; 12] = [
         &["id pulsepyme", "id crm", "id del crm"],
     ),
 ];
-static PROJECTS: [Field; 17] = [
+static PROJECTS: [Field; 18] = [
     req(f(
         "proyecto",
         "Proyecto",
@@ -1383,6 +1383,18 @@ static PROJECTS: [Field; 17] = [
             "~codigo",
             "identificador",
         ],
+    ),
+    opts(
+        f(
+            "archivado",
+            "Archivado",
+            Ty::Bool,
+            10,
+            "Sí o No. Vacío: No.",
+            ["", ""],
+            &["archivado", "archived", "arxivat"],
+        ),
+        &YES_NO,
     ),
 ];
 static INVOICES: [Field; 18] = [

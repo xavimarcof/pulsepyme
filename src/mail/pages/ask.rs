@@ -135,7 +135,10 @@ impl Ask {
             assigned: self.asg.trim().to_owned(),
             contact: self.ct,
             since: parse_day(&self.desde).unwrap_or(0),
-            until: parse_day(&self.hasta).map_or(0, |t| t + 86400),
+            until: (self.hasta.parse::<NaiveDate>().ok())
+                .and_then(|d| d.succ_opt())
+                .and_then(|d| parse_day(&d.to_string()))
+                .unwrap_or(0),
             ..Default::default()
         };
         if self.has("7d") {

@@ -27,10 +27,21 @@ pub struct Line {
 }
 /// Huella de unos conceptos, para saber si siguen siendo los que se enseñaron.
 pub fn print(lines: &[Line]) -> String {
+    hash(&lines)
+}
+fn hash<T: serde::Serialize>(what: &T) -> String {
     use sha2::{Digest, Sha256};
-    let text = serde_json::to_vec(lines).unwrap_or_default();
+    let text = serde_json::to_vec(what).unwrap_or_default();
     let d = Sha256::digest(text);
     d[..8].iter().map(|b| format!("{b:02x}")).collect()
+}
+/// La de una tarifa, tal como está.
+pub fn product_print(p: &Product) -> String {
+    hash(p)
+}
+/// La de las condiciones, la validez y los días de seguimiento de un presupuesto.
+pub fn terms_print(q: &Quote) -> String {
+    hash(&(&q.terms, &q.expires, q.review_days))
 }
 impl Line {
     pub fn tax(&self) -> i64 {
@@ -141,7 +152,10 @@ pub fn product(db: &Database, a: Action) -> Res<u64> {
             p.active = !p.active;
             p
         } else {
-            if a.text.trim().is_empty() || a.text.len() > 160 || !(0..=100).contains(&a.rate) {
+            if a.text.trim().is_empty()
+                || contacts::letters(a.text.trim()) > 160
+                || !(0..=100).contains(&a.rate)
+            {
                 return Err("Revisa el concepto y el IVA".into());
             }
             let previous: Option<Product> = match t.get(id).map_err(err)? {
@@ -158,12 +172,29 @@ pub fn product(db: &Database, a: Action) -> Res<u64> {
                     .then_some(v)
                     .ok_or("Revisa la referencia, la categoría y la descripción")
             };
+            // Una pestaña abierta antes no deshace lo que haya cambiado otra persona.
+            if let Some(old) = previous.as_ref().filter(|_| !a.seen.is_empty()) {
+                if a.seen != product_print(old) {
+                    return Err(format!(
+                        "La tarifa ha cambiado mientras la tenías abierta: ahora es «{}», {} + {} % de IVA{}. Comprueba lo que has escrito. Si guardas otra vez, queda lo tuyo",
+                        old.name,
+                        web::money(old.unit),
+                        old.rate,
+                        if old.active {
+                            ""
+                        } else {
+                            ", y está archivada"
+                        }
+                    ));
+                }
+            }
+            let active = previous.as_ref().is_none_or(|p| p.active);
             Product {
                 id,
                 name: a.text.trim().into(),
                 unit: cents(&a.price)?,
                 rate: a.rate,
-                active: true,
+                active,
                 reference: clean(&a.reference, 60)?,
                 detail: clean(&a.detail, 1000)?,
                 category: clean(&a.category, 60)?,
@@ -230,6 +261,17 @@ pub fn update(db: &Database, c: &mut Contact, a: &Action, date: String) -> Res<S
         });
     }
     let q = c.quotes.get_mut(idx).ok_or("Presupuesto inexistente")?;
+    if a.op == Op::Terms && !a.seen.is_empty() && a.seen != terms_print(q) {
+        let now: String = q.terms.chars().take(120).collect();
+        return Err(format!(
+            "Las condiciones han cambiado mientras las tenías abiertas. Ahora pone: «{now}»{}. Si guardas otra vez, queda lo tuyo",
+            if q.expires.is_empty() {
+                String::new()
+            } else {
+                format!(", válido hasta el {}", ui::date(&q.expires))
+            }
+        ));
+    }
     if q.status == QuoteStatus::Draft && matches!(a.op, Op::Quote | Op::Terms) {
         if let Some(expires) = &a.expires {
             if !expires.is_empty()

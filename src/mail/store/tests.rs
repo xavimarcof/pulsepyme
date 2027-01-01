@@ -91,6 +91,18 @@ fn list_ref(
         t.mine |= !me.is_empty() && &*r.assigned == me;
         t.linked |= card(r, cards) != 0;
     }
+    // Un borrador a medias no cuenta como lo último: manda el mensaje más reciente que no lo sea.
+    for (id, t) in &mut threads {
+        let real = idx.rows.iter().filter(|r| r.thread == *id && vis.sees(r));
+        let mut real = real.filter(|r| r.folder != DRAFTS).filter(|r| {
+            r.folder != SPAM && r.folder != TRASH || matches!(q.view, View::Spam | View::Trash)
+        });
+        if let Some(r) = real.next() {
+            t.latest_in = !r.is(OUTBOUND);
+            t.latest_date = r.date;
+            t.wait = awaits(r, cards, now)
+        }
+    }
     let waiting = |t: &Thread| t.wait;
     let follow = |t: &Thread| !t.latest_in && t.linked && now - t.latest_date > 3 * 86400;
     // Primer filtro: lo que se resuelve con el índice.

@@ -151,10 +151,11 @@ fn trouble(db: &Database) -> String {
 #[serde(default)]
 pub struct Start {
     id: u64,
+    nuevo: u8,
 }
 /// Desde una ficha: abre su conversación, o la empieza.
 pub async fn act_all(State(db): State<Db>, Form(f): Form<Start>) -> Result<Redirect, Halt> {
-    Ok(Redirect::to(&talk_url(begin(&db, f.id)?)))
+    Ok(Redirect::to(&talk_url(begin(&db, f.id, f.nuevo == 1)?)))
 }
 
 // ── Una conversación ──
@@ -748,9 +749,18 @@ pub fn card(db: &Database, c: &Contact) -> String {
                 n => format!(" ({n} sin leer)"),
             };
             format!(
-                "<ol class=tl>{lines}</ol><p class=toolbar><a class='btn sm' href='{}'>{}Abrir la conversación{fresh}</a></p>",
+                "<ol class=tl>{lines}</ol><p class=toolbar><a class='btn sm' href='{}'>{}Abrir la conversación{fresh}</a></p>{}",
                 talk_url(t.id),
-                ui::icon("message-square")
+                ui::icon("message-square"),
+                // El teléfono de la ficha ha cambiado: se dice, y se ofrece el de ahora.
+                match numbers(c).first() {
+                    Some(now) if write && !numbers(c).contains(&t.wa) => format!(
+                        "<p><small>Esa conversación es con el {}, que no es el teléfono de la ficha.</small></p><form method=post action='{HERE}'><input type=hidden name=id value={}><input type=hidden name=nuevo value=1><button class=sm>Escribir al +{now}</button></form>",
+                        esc(&t.number()),
+                        c.id
+                    ),
+                    _ => String::new(),
+                }
             )
         }
         None if write && !(c.phone.is_empty() && c.profile.phone2.is_empty()) => format!(

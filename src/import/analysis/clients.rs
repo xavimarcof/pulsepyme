@@ -181,7 +181,20 @@ impl Card {
             .unwrap_or_default();
         let stage = r.choice("estado", stage_of, "Lead, Oportunidad, Cliente o Archivado");
         let source = r.text("origen");
-        let tags = values::tags(&r.text("etiquetas")).join(", ");
+        let tags = r.text("etiquetas");
+        for t in values::tags_lost(&tags) {
+            r.discard(format!("Etiquetas: {t}"), false);
+            r.warn(
+                "etiquetas",
+                format!(
+                    "Etiquetas: caben {} de {} letras como mucho. «{}» no se guarda entera.",
+                    values::TAGS,
+                    values::TAG,
+                    short(&t)
+                ),
+            )
+        }
+        let tags = values::tags(&tags).join(", ");
         let notes = r.text("observaciones");
         let since = r.date("alta", false);
         let assigned = r.user("responsable");

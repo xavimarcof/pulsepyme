@@ -288,8 +288,9 @@ fn row(db: &Database, id: u64, i: usize, today: &str) -> Result<String, StatusCo
     let may = |a| team::on(M::Seguimientos, a, &c);
     let complete = if may(A::Editar) {
         format!(
-            "{}<button class=sm name=index value={i}>{}Completar</button></form>",
+            "{}<input type=hidden name=reference value='{}'><button class=sm name=index value={i}>{}Completar</button></form>",
             start(c.id, Op::Done),
+            esc(&t.uid),
             ui::icon("check")
         )
     } else {

@@ -425,6 +425,9 @@ impl Store {
         };
         let found = entry.threads(&names)?;
         msg.thread = found.first().copied().unwrap_or(id);
+        if !found.is_empty() {
+            self.inherit(entry, &mut msg)?
+        }
         // Dos ramas de la misma conversación que llegaron por separado se funden.
         for other in found.iter().skip(1) {
             let ids = self.branch(account, *other)?;
@@ -445,6 +448,30 @@ impl Store {
         }
         entry.save_text(id, &search)?;
         Ok(msg)
+    }
+    /// Lo que se decidió a mano para la conversación vale también para lo que llega después: a quién está
+    /// asignada y de qué ficha es, o que no es de ninguna.
+    fn inherit(&self, entry: &Entry, msg: &mut Msg) -> Res<()> {
+        // De la más reciente a la más antigua: la primera es lo último que se sabe de la conversación.
+        let near = |r: &&Row| r.account == msg.account && r.thread == msg.thread;
+        let last = self
+            .idx
+            .read()
+            .map_err(err)?
+            .rows
+            .iter()
+            .find(near)
+            .map(|r| r.id);
+        let Some(last) = last.map(|id| load(&entry.msgs, id)).transpose()?.flatten() else {
+            return Ok(());
+        };
+        msg.assigned = last.assigned;
+        // Quien ya tiene su ficha sigue en ella, salvo que se haya dicho que la conversación no es de nadie.
+        if last.link == 3 || last.link == 2 && msg.contact.is_none() {
+            msg.contact = last.contact;
+            msg.link = last.link
+        }
+        Ok(())
     }
     /// Lleva un mensaje suelto a la conversación de otro de su cuenta.
     pub fn gather(&self, id: u64, with: u64) -> Res<()> {
