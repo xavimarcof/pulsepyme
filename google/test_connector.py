@@ -1671,6 +1671,13 @@ class Peticiones(unittest.TestCase):
         self.assertEqual(K.text_of("año".encode("utf-16"), "utf-16"), "año")
         self.assertEqual(K.folder_of(["SENT"]), "sent")
 
+    def test_se_escribe_a_direcciones_con_signos(self):
+        for a in ("d'angelo@x.es", "info&ventas@x.es", "a=b@x.es", "Ana.Gil+web@sub.x.es"):
+            self.assertEqual([p.addr_spec for p in K.people_out([{"n": "Pérez, Juan", "a": a}])], [a])
+        for a in ("a b@x.es", "a,b@x.es", 'a"b@x.es', "a<b@x.es", "a@x'y.es", "a..b@x.es", ".a@x.es", "a@x", "a@x.es\r\nBcc: b@y.es"):
+            with self.assertRaises(K.Failure, msg=a):
+                K.people_out([{"n": "", "a": a}])
+
 
 class Memoria(unittest.TestCase):
     def test_envio_de_24_mb_y_adjunto_de_25_mb_caben_en_128_mb(self):

@@ -196,6 +196,10 @@ def atomic(path, data, mode=0o600):
 def address(s):
     return bool(re.fullmatch(r"[a-z0-9_+.-]+@[a-z0-9.-]+\.[a-z0-9-]+",s)) and len(s)<=254
 
+def recipient(s):
+    """A quién se escribe: la misma regla que el CRM, con signos como el apóstrofo que una cuenta de Google no lleva."""
+    return bool(re.fullmatch(r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)+",s)) and len(s)<=254
+
 # ── Scopes and capabilities ──
 
 def short(scope): return scope[len(SCOPE):] if scope.startswith(SCOPE) else scope
@@ -426,7 +430,7 @@ def display(value):
 def people_out(items):
     out=[]
     for p in items or []:
-        if not isinstance(p,dict) or not isinstance(p.get("a"),str) or not address(p["a"].lower()): raise Failure("invalid")
+        if not isinstance(p,dict) or not isinstance(p.get("a"),str) or not recipient(p["a"].lower()): raise Failure("invalid")
         out.append(Address(display_name=display(p.get("n") or ""),addr_spec=p["a"]))
     return out
 

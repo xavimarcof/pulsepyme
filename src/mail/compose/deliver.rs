@@ -313,7 +313,7 @@ fn sent_copy(
 }
 /// Une las copias provisionales de Enviados con las que trae la sincronización (proveedores
 /// que no devuelven identificador al enviar). Empareja por su Message-ID y, si el proveedor lo ha
-/// cambiado, por asunto, primer destinatario y una ventana de quince minutos; si hay duda, no une.
+/// cambiado, por asunto, primer destinatario y una ventana de quince minutos (`pairs`); si hay duda, no une.
 pub fn reconcile(account: u64) {
     let mut locals: Vec<Msg> = vec![];
     let mut sent: Vec<u64> = vec![];
@@ -344,26 +344,76 @@ pub fn reconcile(account: u64) {
         let _ = store().absorb(real.id, l.id);
         false
     });
-    for l in locals {
-        let twins: Vec<&Msg> = all
-            .iter()
-            .filter(|m| {
-                !m.pid.starts_with("local:")
-                    && !used.contains(&m.id)
-                    && m.subject.trim() == l.subject.trim()
-                    && m.to.first().map(|a| &a.a) == l.to.first().map(|a| &a.a)
-                    && (m.date - l.date).abs() <= 900
-            })
+    // Los que ya se han unido a otro envío no vuelven a contar.
+    used.extend(store().outs().unwrap_or_default().iter().map(|o| o.sent));
+    let free: Vec<&Msg> = (all.iter())
+        .filter(|m| !m.pid.starts_with("local:") && !used.contains(&m.id))
+        .collect();
+    let alike = |a: &Msg, b: &Msg| {
+        a.subject.trim() == b.subject.trim()
+            && a.to.first().map(|x| &x.a) == b.to.first().map(|x| &x.a)
+    };
+    while let Some(l) = locals.first().cloned() {
+        let (mine, rest): (Vec<Msg>, Vec<Msg>) = locals.into_iter().partition(|x| alike(x, &l));
+        locals = rest;
+        let when = |m: &Msg| (m.id, m.date);
+        let mine: Vec<_> = mine.iter().map(when).collect();
+        let real: Vec<_> = (free.iter())
+            .filter(|m| alike(m, &l) && mine.iter().any(|x| (x.1 - m.date).abs() <= NEAR))
+            .map(|m| when(m))
             .collect();
-        let [real] = twins.as_slice() else { continue };
         // La copia provisional se funde con la definitiva: no queda un duplicado.
-        let _ = store().absorb(real.id, l.id);
+        for (real, local) in pairs(mine, real) {
+            let _ = store().absorb(real, local);
+        }
     }
+}
+/// Lo que puede tardar un correo en aparecer en Enviados, en segundos.
+const NEAR: i64 = 900;
+
+/// Qué copia provisional es cada correo de verdad, entre los que se parecen: la más cercana en el tiempo. Con más
+/// correos que copias, alguno ha salido de otro programa: no se sabe cuál y no se une ninguno.
+fn pairs(mut local: Vec<(u64, i64)>, mut real: Vec<(u64, i64)>) -> Vec<(u64, u64)> {
+    if real.len() > local.len() {
+        return vec![];
+    }
+    for v in [&mut local, &mut real] {
+        v.sort_by_key(|x| (x.1, x.0))
+    }
+    let mut out = vec![];
+    for (id, date) in real {
+        let far = |x: &(u64, i64)| (x.1 - date).abs();
+        let Some(at) = (0..local.len()).min_by_key(|i| far(&local[*i])) else {
+            break;
+        };
+        if far(&local[at]) <= NEAR {
+            out.push((id, local.remove(at).0))
+        }
+    }
+    out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cada_correo_con_su_copia_provisional() {
+        // Uno, dos iguales seguidos, y dos de los que solo ha llegado el segundo.
+        assert_eq!(pairs(vec![(1, 100)], vec![(9, 130)]), [(9, 1)]);
+        let two = vec![(1, 100), (2, 160)];
+        assert_eq!(
+            pairs(two.clone(), vec![(8, 162), (7, 103)]),
+            [(7, 1), (8, 2)]
+        );
+        assert_eq!(pairs(two.clone(), vec![(8, 161)]), [(8, 2)]);
+        // En el mismo segundo, por orden.
+        let same = vec![(1, 100), (2, 100)];
+        assert_eq!(pairs(same, vec![(7, 101), (8, 101)]), [(7, 1), (8, 2)]);
+        // Uno de más, o demasiado lejos: no se une.
+        assert!(pairs(vec![(1, 100)], vec![(7, 90), (8, 110)]).is_empty());
+        assert!(pairs(vec![(1, 100)], vec![(7, 5000)]).is_empty());
+    }
 
     fn fail(code: &str, sent: Option<bool>) -> Fail {
         Fail {

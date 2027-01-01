@@ -2,6 +2,14 @@
 
 Aquí se cuenta lo que nota quien usa PulsePyme. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## 0.1.0-beta.13
+
+Completa tres arreglos del correo de la versión anterior.
+
+- Desde una cuenta de Gmail también se puede escribir a direcciones con apóstrofo y otros signos poco corrientes.
+- Si te piden que respondas a dos direcciones, puedes hacerlo aunque solo tengas permiso para escribir a tus contactos.
+- Dos correos iguales enviados seguidos no salen repetidos en Enviados, tampoco con los servidores que les cambian el identificador.
+
 ## 0.1.0-beta.12
 
 Sigue sin traer nada nuevo: arregla lo de cada día, sobre todo el correo y lo que pasa cuando dos personas trabajan a la vez.

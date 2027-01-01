@@ -152,3 +152,15 @@ def ejecutar(b):
         b.igual("Desde entonces tampoco se descarga ni se ofrece", [(baja(1, x), marcados(x)) for x in ("carlos", "ana")], [(403, ["0"])] * 2)
         r = pide(c, "POST", "/buzon/enviar", formulario(origen=ident, tipo="reenvio", asunto="RV con falta", html="<p>Lo escrito</p>", fw=1, op="enviar"))
         b.ok("y al volver al redactor está lo escrito, con el aviso", falta in aviso(r) and "Lo escrito" in html.unescape(pide(c, "GET", r.headers["location"].removeprefix("/crm")).text), r.headers.get("location"))
+
+        # ── quien solo ve lo suyo responde a quien se lo pide, aunque sea en dos direcciones ──
+        nombre = "Solo ve lo suyo"
+        c.como("ana").post(EQ + "/roles", dict(op="rol_duplicar", id="administrador", nombre=nombre))
+        rol = rol_por_nombre(c, nombre)["id"]
+        guardar_rol(c, "ana", rol, nombre, alcance={f"{x}.{m}": 1 for m, si in Catalogo().con_alcance.items() if si for x in "vwi"})
+        c.como("ana").post(US, dict(op="rol", id=c.ids["laura"], rol=rol))
+        entrega(c, HOLA, "AJ dos respuestas", correos["ajeno"][1], reply_to="uno@y.example, dos@y.example")
+        c.sincronizar(cuentas[HOLA])
+        ident = busca(c, cuentas[HOLA], "AJ dos respuestas")[0]["id"]
+        responde = lambda para: pide(c, "POST", "/buzon/enviar", formulario(ct=2, origen=ident, tipo="respuesta", op="enviar", para=para, asunto="Re: AJ dos respuestas"), who="laura", js=True).status
+        b.igual("Quien solo ve lo suyo responde a las dos direcciones que se lo piden, y a ninguna más", (responde("uno@y.example, tres@y.example"), responde("uno@y.example, dos@y.example")), (403, 200))

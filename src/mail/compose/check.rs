@@ -317,9 +317,8 @@ fn allowed(me: &Me, a: &Account, o: &Out) -> Result<(), (Field, String)> {
                 known.insert(x.a.clone());
             }
             let rt = store().body(m.id).map(|b| b.reply_to).unwrap_or_default();
-            if !rt.is_empty() {
-                known.insert(rt);
-            }
+            // Puede pedir la respuesta en más de una dirección.
+            known.extend(address::read(&rt).0.into_iter().map(|x| x.a));
         }
     }
     for (field, _, list) in fields(o) {
