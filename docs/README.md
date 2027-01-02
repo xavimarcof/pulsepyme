@@ -8,7 +8,7 @@
 **Para usarlo**
 
 - [Manual](../manual/): el mismo que lee el asistente. En el CRM, pregúntale a él «¿cómo hago…?».
-- [Conectores](conectores.md): manejarlo desde Claude, ChatGPT u otra aplicación, y avisar a n8n, Make o Zapier.
+- [Conectores](conectores.md): manejarlo desde Claude u otra aplicación, y avisar a n8n, Make o Zapier.
 
 **Para quien administra**
 

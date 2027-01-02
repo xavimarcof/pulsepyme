@@ -32,7 +32,7 @@ Conéctala en un minuto con tu clave, o usa un modelo en tu propio equipo sin ma
 
 <p align="center"><img src="docs/imagenes/ia.webp" alt="Los proveedores de IA que se pueden conectar"></p>
 
-Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude, ChatGPT u otra aplicación, por [MCP](docs/conectores.md): ahí eliges tú qué puede apuntar sin preguntarte, como una nota o un borrador.
+Responde sobre tus clientes, prepara respuestas y presupuestos, lee el correo que llega y propone qué hacer. **Nunca envía, firma ni factura por su cuenta**: propone, y confirmas tú. También se puede manejar desde Claude u otra aplicación, por [MCP](docs/conectores.md): ahí eliges tú qué puede apuntar sin preguntarte, como una nota o un borrador.
 
 ## Se adapta a quien lo usa
 

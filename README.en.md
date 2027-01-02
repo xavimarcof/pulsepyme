@@ -35,7 +35,7 @@ Connect one in a minute with your own key, or run a model on your own machine an
 
 <p align="center"><img src="docs/imagenes/ia.webp" alt="The AI providers you can connect"></p>
 
-It answers questions about your customers, drafts replies and quotes, reads incoming email and suggests what to do. **It never sends, signs or invoices on its own**: it proposes, and you confirm. You can also use PulsePyme from Claude, ChatGPT or another app, through [MCP](docs/conectores.md).
+It answers questions about your customers, drafts replies and quotes, reads incoming email and suggests what to do. **It never sends, signs or invoices on its own**: it proposes, and you confirm. You can also use PulsePyme from Claude or another app, through [MCP](docs/conectores.md).
 
 ## It adapts to whoever is using it
 

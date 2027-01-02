@@ -1,4 +1,4 @@
-# Usarlo desde Claude, ChatGPT u otra aplicación
+# Usarlo desde Claude u otra aplicación
 
 PulsePyme habla [MCP](https://modelcontextprotocol.io), que es como las aplicaciones de IA usan otros programas. Conectada, puedes pedirle a tu asistente de siempre «¿qué tengo pendiente esta semana?» o «crea una ficha para Marta, de la clínica».
 
@@ -17,6 +17,8 @@ claude mcp add --transport http pulsepyme https://tu-direccion/mcp --header "Aut
 ```
 
 **Otra aplicación.** Cualquiera que admita MCP por HTTP con una clave en la cabecera `Authorization`.
+
+**ChatGPT, de momento no.** [No admite claves propias](https://developers.openai.com/plugins/build/auth), y PulsePyme solo entra con clave. Sí puedes poner a OpenAI como IA del CRM, con una clave de su API.
 
 Si lo estás probando en tu ordenador, la dirección es `http://localhost:8080/mcp`, y solo llegan las aplicaciones instaladas en ese mismo ordenador, no las que se abren en la web.
 
